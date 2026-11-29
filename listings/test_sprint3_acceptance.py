@@ -6,6 +6,7 @@ from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from reports.models import SearchLog
 
 from .models import Listing, ListingPhoto, ListingStatus, Neighborhood, PriceRange, PropertyType
 
@@ -75,3 +76,32 @@ class VisitorAcceptanceTests(TestCase):
     def test_browse_shows_each_property_city(self):
         response = self.client.get(reverse("public:listing_list"))
         self.assertContains(response, "Papillion")
+
+    def test_submitted_price_search_records_one_completed_search(self):
+        band = PriceRange.objects.get(lower_value=300000)
+        self.client.get(reverse("public:listing_list"), {"band": band.pk, "search": "1"})
+        entry = SearchLog.objects.get()
+        self.assertTrue(entry.is_completed)
+        self.assertEqual(entry.price_range, band)
+        self.assertIsNone(entry.neighborhood)
+        self.assertIsNone(entry.property_type)
+
+    def test_unfiltered_or_invalid_search_is_not_counted(self):
+        for params in ({}, {"search": "1"}, {"band": "invalid", "search": "1"}):
+            self.client.get(reverse("public:listing_list"), params)
+        self.assertEqual(SearchLog.objects.count(), 0)
+
+    def test_filter_link_without_submitting_search_is_not_counted(self):
+        self.client.get(reverse("public:listing_list"), {"hood": "Benson"})
+        self.assertEqual(SearchLog.objects.count(), 0)
+
+    def test_combined_search_records_the_selected_lookups(self):
+        band = PriceRange.objects.get(lower_value=300000)
+        home = self.homes["Lower"]
+        self.client.get(reverse("public:listing_list"), {
+            "hood": home.neighborhood.name, "type": home.property_type.name,
+            "band": band.pk, "search": "1",
+        })
+        entry = SearchLog.objects.get()
+        self.assertEqual((entry.neighborhood, entry.property_type, entry.price_range),
+                         (home.neighborhood, home.property_type, band))

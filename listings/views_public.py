@@ -5,6 +5,8 @@ from decimal import Decimal
 from django.db.models import Count, Q
 from django.shortcuts import render
 
+from reports.models import SearchLog
+
 from .models import Listing, Neighborhood, PriceRange, PropertyType
 
 BAND = Decimal("50000")
@@ -78,7 +80,7 @@ def photo_credits(request):
 def listing_list(request):
     """US-05 browse page. The three filters (US-10 to US-12) are plain GET parameters.
 
-    Search logging for the report (US-21, US-22) is not wired yet.
+    A submitted search is completed only after a filtered results page renders (D5).
     """
     listings = _cards()
     ptype = request.GET.get("type", "")
@@ -96,10 +98,19 @@ def listing_list(request):
             listings = listings.filter(
                 price__gte=chosen_band.lower_value, price__lt=chosen_band.upper_value
             )
-    return render(request, "public/listing_list.html", {
+    response = render(request, "public/listing_list.html", {
         "listings": listings,
         "filters": {"type": ptype, "hood": hood, "band": band},
         "chosen_band": chosen_band,
         "filtered": bool(ptype or hood or chosen_band),
         **_search_options(),
     })
+    if request.GET.get("search") == "1":
+        selected_type = PropertyType.objects.filter(name=ptype).first() if ptype else None
+        selected_hood = Neighborhood.objects.filter(name=hood).first() if hood else None
+        if selected_type or selected_hood or chosen_band:
+            SearchLog.objects.create(
+                property_type=selected_type, neighborhood=selected_hood,
+                price_range=chosen_band, is_completed=True,
+            )
+    return response

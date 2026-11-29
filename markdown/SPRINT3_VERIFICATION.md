@@ -10,11 +10,15 @@ Listing cards open the new details page. It displays the listing fields and all 
 
 ## Local results
 
-I ran 90 Django tests, nine notification timer tests and seven deployment-helper tests; all passed. Django's configuration check passed, and the migration check found no missing migrations. JavaScript syntax and diff checks passed.
+I ran 94 Django tests, nine notification timer tests and seven deployment-helper tests; all passed. Django's configuration check passed, and the migration check found no missing migrations. JavaScript syntax and diff checks passed.
 
 In Chrome, I checked the details page in both themes and at a 390-pixel phone width. All four fixture images loaded, and the page had no horizontal overflow. The mobile Listings menu opened and navigated to the browse page. The $300,000 to $350,000 filter included $300,000 and $349,999, excluded $350,000 and hidden listings, and displayed two matches in the isolated fixture database.
 
 For US-03, I checked empty-field messages, the editable City field, the publish confirmation and a saved Millard listing on the public site. Automated tests separately cover missing required fields saving nothing, administrator attribution, Available status, audit recording, city validation and Papillion/La Vista values. I backed up the local database before applying migration 0003.
+
+I filled the course's original test-case layout in `docs/sprint3/US03_Course_Test_Case.docx`. I rendered and inspected the one-page record using installed Word; the bundled renderer could not run because LibreOffice is unavailable. The source template and all package parts outside the edited document content remain unchanged. The record distinguishes the local pass from the pending hosted browser sign-in check.
+
+Trello's US-12 checklist also required search logging. I added it through the existing `SearchLog` table: a submitted Show homes search with a valid filter is recorded after the results page renders. Unfiltered visits, invalid-only submissions and ordinary filter links do not create completed-search rows. Four automated checks pass. One browser submission produced one completed row with the selected price band in the isolated database.
 
 ## Dependencies still open
 
@@ -26,6 +30,8 @@ For US-03, I checked empty-field messages, the editable City field, the publish 
 
 ## Hosting and review
 
-`gigson2.pythonanywhere.com` is the test environment. Before updating it, I verified its clean checkout and created `db.before-sprint3-20261129-214355.sqlite3`; SQLite reported `integrity ok`. The database contained zero listings at that point. Hosted migration and browser results will be recorded after deployment.
+`gigson2.pythonanywhere.com` is the test environment. Before updating it, I verified its clean checkout and created `db.before-sprint3-20261129-214355.sqlite3`; SQLite reported `integrity ok`. The database contained zero listings at that point. I deployed commit `606aa44`, applied migration 0003, ran Django's configuration check, collected static files and reloaded the app. All 90 tests in that revision passed on Python 3.13 in 61.756 seconds. The updated public header and demo address are visible over HTTPS. The later search-logging addition requires a focused hosted check. Protected browser acceptance still requires the user's administrator sign-in; I have not claimed that step passed.
+
+I updated the Trello implementation checklists and moved US-05, US-12 and US-13 to Review / Test alongside US-06. US-14 is In Progress with its missing destinations recorded. US-03 is in Review / Test with its old completion marker removed. The fixes card records the backup and local course-template retest; its final hosted acceptance and handoff items remain open until verified. I preserved other team members' cards and the Gantt owner's assignment.
 
 Ethan owns the project deployment to `ejvincent10`. These changes remain subject to teammate review before merging into `main`; testing on gigson2 does not establish production acceptance.
