@@ -148,7 +148,7 @@ FIELD_IDS = {
     "street_address": "aStreet", "neighborhood": "aHood", "zip_code": "aZip", "property_type": "aType",
     "bedrooms": "aBeds", "bathrooms": "aBaths", "square_feet": "aSqft", "lot_size": "aLot",
     "year_built": "aYear", "garage_spaces": "aGarage", "features": "aFeat", "price": "aPrice",
-    "description": "aDesc", "latitude": "aMap", "longitude": "aMap",
+    "description": "aDesc", "city": "aCity",
 }
 
 

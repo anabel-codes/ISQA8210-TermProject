@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load ck %}
+{% block title %}Home not available | CK Real Estate{% endblock %}
+{% block page %}detail{% endblock %}
+{% block content %}
+<section class="sec"><div class="wrap d-gone">
+  <div class="ei">{% icon 'search' %}</div>
+  <h1 class="title">This home is no longer listed</h1>
+  <p class="lead">It may have been sold or taken off the market. Browse the homes that are available now.</p>
+  <a class="btn btn-accent" href="{% url 'public:listing_list' %}">See homes for sale</a>
+</div></section>
+{% endblock %}

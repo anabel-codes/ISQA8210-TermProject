@@ -20,7 +20,7 @@
   <div class="card-body">
     <ul class="specs"><li>{% icon 'bed' %}{{ l.bedrooms }} bed{{ l.bedrooms|pluralize }}</li><li>{% icon 'bath' %}{{ l.bathrooms|baths }} bath{% if l.bathrooms != 1 %}s{% endif %}</li><li>{% icon 'area' %}{{ l.square_feet|intcomma }} sqft</li></ul>
     <b class="c-price">{{ l.price|money }}</b>
-    <h3 class="c-name">{{ name }}</h3>
+    <h3 class="c-name"><a class="c-link" href="{% url 'public:listing_detail' l.pk %}">{{ name }}</a></h3>
     <p class="addr">{% icon 'pin' %}<span>{{ l.neighborhood }}, {{ l.city }}, {{ l.state }} {{ l.zip_code }}</span></p>
   </div>
 </article>

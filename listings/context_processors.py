@@ -4,7 +4,7 @@ from django.conf import settings
 
 from siteprofile.models import SiteProfile
 
-PLACEHOLDER = {"email": "[Office email]", "phone": "[Office phone]", "hours": "[Office hours]"}
+PLACEHOLDER = {"email": "office@ckrealestate.example", "demo_email": True, "phone": "[Office phone]", "hours": "[Office hours]"}
 
 
 def site(request):
@@ -17,7 +17,8 @@ def site(request):
     profile = SiteProfile.load()
     office = dict(PLACEHOLDER)
     if profile:
-        office.update(email=profile.email, phone=profile.phone)
+        office.update(email=profile.email, phone=profile.phone, demo_email=profile.email.endswith(".example"))
     elif getattr(settings, "OFFICE_EMAIL", "") and "example" not in settings.OFFICE_EMAIL:
         office["email"] = settings.OFFICE_EMAIL
+        office["demo_email"] = False
     return {"office": office, **extra}

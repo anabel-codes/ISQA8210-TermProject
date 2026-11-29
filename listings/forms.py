@@ -6,7 +6,7 @@ rules first (static/js/admin.js), but this form is what decides.
 
 import datetime
 import re
-from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation
 
 import nh3
 from django import forms
@@ -15,11 +15,13 @@ from django.utils.html import strip_tags
 from .models import Listing
 
 ZIP_RE = re.compile(r"^\d{5}$")
+CITY_RE = re.compile(r"^[A-Za-z][A-Za-z .'-]*$")
 RICH_TAGS = {"p", "br", "strong", "em", "b", "i", "u", "ol", "ul", "li", "a"}
 RICH_ATTRS = {"a": {"href"}}
 FEATURE_SEPARATOR = ";"
 REQUIRED = {
     "street_address": "Enter the street address, for example 4812 Underwood Avenue.",
+    "city": "Enter the city, for example Omaha, Millard or Papillion.",
     "neighborhood": "Pick the neighborhood.",
     "zip_code": "Enter the five-digit ZIP code.",
     "property_type": "Pick the home type.",
@@ -30,7 +32,6 @@ REQUIRED = {
     "price": "Enter the asking price, at least $1,000.",
     "description": "Write at least a few sentences (40 characters or more).",
 }
-SIX_PLACES = Decimal("0.000001")
 
 
 def clean_rich_text(html):
@@ -54,10 +55,9 @@ class ListingForm(forms.ModelForm):
         model = Listing
         fields = [
             "street_address",
+            "city",
             "neighborhood",
             "zip_code",
-            "latitude",
-            "longitude",
             "property_type",
             "bedrooms",
             "bathrooms",
@@ -71,6 +71,7 @@ class ListingForm(forms.ModelForm):
         ]
         labels = {
             "street_address": "Street address",
+            "city": "City",
             "zip_code": "ZIP code",
             "property_type": "Home type",
             "square_feet": "Finished size",
@@ -80,8 +81,6 @@ class ListingForm(forms.ModelForm):
         }
         widgets = {
             "description": forms.Textarea(attrs={"rows": 8}),
-            "latitude": forms.HiddenInput(),
-            "longitude": forms.HiddenInput(),
         }
 
     def __init__(self, *args, **kwargs):
@@ -103,6 +102,13 @@ class ListingForm(forms.ModelForm):
             raise forms.ValidationError("Enter the full street address, like 4812 Underwood Avenue.")
         return value
 
+    def clean_city(self):
+        """Normalize whitespace and accept a Nebraska city name such as Omaha, Millard or Papillion."""
+        value = " ".join((self.cleaned_data.get("city") or "").split())
+        if not 2 <= len(value) <= 60 or not CITY_RE.match(value):
+            raise forms.ValidationError("Enter the city name using letters only, like Papillion.")
+        return value
+
     def clean_price(self):
         """Parse a finite asking price from $1,000 to $50,000,000 and round to whole dollars."""
         raw = (self.cleaned_data.get("price") or "").replace(",", "").replace("$", "").strip()
@@ -119,7 +125,7 @@ class ListingForm(forms.ModelForm):
         return value.quantize(Decimal("1"))
 
     def clean_zip_code(self):
-        """Require the five-digit ZIP format used by Omaha listings."""
+        """Require a five-digit ZIP code."""
         value = self.cleaned_data["zip_code"].strip()
         if not ZIP_RE.match(value):
             raise forms.ValidationError("Use 5 digits, like 68132.")
@@ -197,27 +203,3 @@ class ListingForm(forms.ModelForm):
         if plain_length(html) < 40:
             raise forms.ValidationError("Write at least 40 characters so buyers know what the house is like.")
         return html
-
-    def _clean_coord(self, name, limit):
-        """Validate a geographic coordinate and preserve six decimal places."""
-        value = self.cleaned_data.get(name)
-        if value is None:
-            return None
-        if not -limit <= value <= limit:
-            raise forms.ValidationError("That map pin is off the map. Click the map again.")
-        return value.quantize(SIX_PLACES, rounding=ROUND_HALF_UP)
-
-    def clean_latitude(self):
-        """Validate the optional north/south coordinate within ninety degrees of the equator."""
-        return self._clean_coord("latitude", 90)
-
-    def clean_longitude(self):
-        """Validate the optional east/west coordinate within one hundred eighty degrees."""
-        return self._clean_coord("longitude", 180)
-
-    def clean(self):
-        """Discard a partial map pin so latitude and longitude are always stored together."""
-        data = super().clean()
-        if (data.get("latitude") is None) != (data.get("longitude") is None):
-            data["latitude"] = data["longitude"] = None
-        return data

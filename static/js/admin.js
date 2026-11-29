@@ -116,8 +116,6 @@ const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/
 const HOODS = ['Benson', 'Downtown', 'Happy Hollow', 'Rockbrook'];
 const TYPES = ['Ranch', 'Tudor', 'Split-Entry', 'Townhome', 'Condominium'];
 const STATUSES = ['Available', 'Pending', 'Sold'];
-const HOOD_LL = {'Benson':[41.2853, -96.0031], 'Downtown':[41.2587, -95.9378], 'Happy Hollow':[41.2664, -95.9887], 'Rockbrook':[41.2386, -96.0752]};
-const OMAHA = [41.2565, -95.9945];
 
 const FEAT_BY_TYPE = {
   Ranch:['Single-level living','Attached garage','Finished basement','Fenced backyard','Central air','Laundry on the main floor'],
@@ -264,22 +262,6 @@ function richText(ta, {max = 2000, placeholder = ''} = {}){
   return q;
 }
 
-/* ---------- maps ---------- */
-const llOf = x => x.lat != null ? [x.lat, x.lng] : HOOD_LL[x.hood] || OMAHA;
-const tileUrl = () => `https://{s}.basemaps.cartocdn.com/${root.dataset.mode === 'dark' ? 'dark_all' : 'light_all'}/{z}/{x}/{y}{r}.png`;
-function baseMap(el, opts = {}){
-  if (!LIB('L')) { el.innerHTML = `<div class="map-off">${ico('map')}<span>The map could not load. The address still saves.</span></div>`; return null; }
-  const m = L.map(el, {scrollWheelZoom:false, zoomControl:true, attributionControl:true, ...opts});
-  const t = L.tileLayer(tileUrl(), {maxZoom:19, subdomains:'abcd', attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'}).addTo(m);
-  let warned = false;
-  t.on('tileerror', () => { if (warned) return; warned = true; el.classList.add('tiles-off'); el.insertAdjacentHTML('beforeend', `<div class="map-note">${ico('info')}The map background could not load here. Pins and circles still work.</div>`); });
-  new MutationObserver(() => t.setUrl(tileUrl())).observe(root, {attributes:true, attributeFilter:['data-mode']});
-  m.on('focus', () => m.scrollWheelZoom.enable()); m.on('blur', () => m.scrollWheelZoom.disable());
-  setTimeout(() => m.invalidateSize(), 200);
-  return m;
-}
-const pinIcon = () => L.divIcon({className:'ck-pin', html:'<span></span>', iconSize:[30, 40], iconAnchor:[15, 38], tooltipAnchor:[0, -34]});
-
 const maskPrice = el => LIB('IMask') ? IMask(el, {mask:Number, scale:0, thousandsSeparator:',', min:0, max:50000000}) : (el.addEventListener('input', () => { const c = el.value.replace(/[^\d]/g, ''); el.value = c ? (+c).toLocaleString('en-US') : ''; }), null);
 const maskZip = el => LIB('IMask') ? IMask(el, {mask:'00000'}) : (el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, '').slice(0, 5); }), null);
 /* ================= Django glue =================
@@ -325,58 +307,6 @@ function bindShell(){
   $$('[data-thumb]').forEach(el => { el.innerHTML = houseThumb(+el.dataset.thumb, 'big' in el.dataset); });
   /* Django messages */
   // admin-feedback.js presents every Django message, including its severity.
-}
-
-/* ---------- dashboard: listings by status donut ---------- */
-function initDashboard(){
-  const box = $('#donut'); if (!box) return;
-  const st = $$('#donutKey button').map(b => [b.dataset.l, +b.dataset.n, b.dataset.c, b.dataset.href]);
-  const tot = st.reduce((a, b) => a + b[1], 0), C = 2 * Math.PI * 52;
-  let off = 0;
-  box.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="52" fill="none" stroke="var(--card-2)" stroke-width="16"/>${tot ? st.map(([, n, c], i) => { const L = n / tot * C, gap = n && n < tot ? 3 : 0; const s = n ? `<circle class="seg-a" data-i="${i}" cx="64" cy="64" r="52" stroke="${c}" stroke-dasharray="${Math.max(0, L - gap).toFixed(1)} ${(C - L + gap).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" stroke-linecap="round"/>` : ''; off += L; return s; }).join('') : ''}</svg>`);
-  const mid = $('.mid', box);
-  const hl = i => {
-    box.classList.toggle('hl', i !== null);
-    $$('.seg-a', box).forEach(c => c.classList.toggle('on', +c.dataset.i === i));
-    $$('#donutKey button').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
-    mid.innerHTML = i === null ? `<b>${tot}</b><small>listings</small>` : `<b>${st[i][1]}</b><small>${st[i][0].toLowerCase()}</small>`;
-  };
-  const pick = i => { location.href = st[i][3]; };
-  $$('.seg-a', box).forEach(c => { c.addEventListener('mouseenter', () => hl(+c.dataset.i)); c.addEventListener('mouseleave', () => hl(null)); c.addEventListener('click', () => pick(+c.dataset.i)); });
-  $$('#donutKey button').forEach(b => { ['mouseenter', 'focus'].forEach(ev => b.addEventListener(ev, () => hl(+b.dataset.i))); ['mouseleave', 'blur'].forEach(ev => b.addEventListener(ev, () => hl(null))); b.addEventListener('click', () => pick(+b.dataset.i)); });
-}
-
-/* ---------- Dashboard "Newest listings": live search, filters and column sort (the form also works without JS) ---------- */
-function initDashTable(){
-  const f = $('#dashFilter'), tbl = $('#dashTable'); if (!f || !tbl) return;
-  $$('.t-sel select', f).forEach(enhanceSelect);
-  const body = tbl.tBodies[0], none = $('#dashNone'), info = $('#dashInfo');
-  const rows = () => $$('tr[data-addr]', body);
-  const val = id => ($('#' + id).value || '').trim();
-  let sortKey = null, dir = 1;
-  const apply = () => {
-    const q = val('tSearch').toLowerCase(), hood = val('tHood'), type = val('tType'), st = val('tStatus'), band = val('tBand');
-    let shown = 0;
-    rows().forEach(r => {
-      const d = r.dataset;
-      const ok = (!q || d.addr.includes(q) || d.hood.toLowerCase().includes(q)) && (!hood || d.hood === hood) && (!type || d.type === type) && (!st || d.status === st) && (!band || d.band === band);
-      r.hidden = !ok; if (ok) shown++;
-    });
-    if (none) none.hidden = shown > 0 || !rows().length;
-    if (info) info.textContent = rows().length ? `Showing ${shown} of ${rows().length} newest listing${rows().length === 1 ? '' : 's'}` : '';
-  };
-  f.addEventListener('submit', e => { e.preventDefault(); apply(); });
-  f.addEventListener('input', apply);
-  f.addEventListener('change', apply);
-  f.addEventListener('reset', () => setTimeout(() => { $$('.t-sel select', f).forEach(s => { if (s.tomselect) s.tomselect.sync(); s.dispatchEvent(new Event('sync')); }); apply(); }));
-  $$('.th-sort', tbl).forEach(b => b.addEventListener('click', () => {
-    const key = b.dataset.key, num = 'num' in b.dataset;
-    dir = sortKey === key ? -dir : 1; sortKey = key;
-    $$('th', tbl).forEach(th => th.setAttribute('aria-sort', 'none'));
-    b.closest('th').setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
-    rows().sort((a, c) => (num ? (+a.dataset[key] - +c.dataset[key]) : a.dataset[key].localeCompare(c.dataset[key])) * dir).forEach(r => body.insertBefore(r, none));
-  }));
-  apply();
 }
 
 /* ---------- All listings: filters are a GET form, so they work without JavaScript too ---------- */
@@ -442,8 +372,9 @@ function initAdd(){
   document.addEventListener('ck:leaving', () => { dirty = false; });
   const num = el => el.value === '' ? null : +el.value;
   const price = () => +v('aPrice').value.replace(/[^\d]/g, '');
+  const validCity = () => { const city = v('aCity').value.trim().replace(/\s+/g,' '); return city.length >= 2 && city.length <= 60 && /^[A-Za-z][A-Za-z .'-]*$/.test(city); };
   const checks = () => [
-    ['Address and ZIP code', v('aStreet').value.trim().length >= 5 && /^\d{5}$/.test(v('aZip').value.trim())],
+    ['Address, city and ZIP code', v('aStreet').value.trim().length >= 5 && validCity() && /^\d{5}$/.test(v('aZip').value.trim())],
     ['Neighborhood and home type', !!v('aHood').value && !!v('aType').value],
     ['Asking price', price() >= 1000],
     ['Bedrooms, bathrooms and size', v('aBeds').value !== '' && v('aBaths').value !== '' && +v('aSqft').value >= 100],
@@ -459,7 +390,7 @@ function initAdd(){
     $('#pvType').textContent = `${typeName() || 'Home type'} · Available`;
     $('#pvSpecs').innerHTML = `<li>${ico('bed')}${v('aBeds').value || '0'} beds</li><li>${ico('bath')}${v('aBaths').value || '0'} baths</li><li>${ico('area')}${v('aSqft').value ? (+v('aSqft').value).toLocaleString('en-US') : '0'} sqft</li>`;
     $('#pvName').textContent = v('aStreet').value.trim() || 'Street address';
-    $('#pvAddr').textContent = `${hoodName() || 'Neighborhood'}, Omaha, NE ${v('aZip').value || ''}`.trim();
+    $('#pvAddr').textContent = `${hoodName() || 'Neighborhood'}, ${v('aCity').value.trim() || 'City'}, NE ${v('aZip').value || ''}`.trim();
     const c = checks(), done = c.filter(x => x[1]).length;
     $('#ckList').innerHTML = c.map(([l, ok]) => `<li class="${ok ? 'ok' : ''}">${ico(ok ? 'check' : 'close')}<span>${l}</span></li>`).join('');
     $('#ckBar').style.setProperty('--w', (done / c.length * 100) + '%');
@@ -469,33 +400,6 @@ function initAdd(){
   };
   richText(v('aDesc'), {max:2000, placeholder:'Describe the house in plain words: layout, updates, features, what is nearby.'});
   maskPrice(v('aPrice')); maskZip(v('aZip'));
-  /* map pin: picks up the neighborhood, then the address lookup or a click or drag sets it exactly */
-  const latEl = v('id_latitude'), lngEl = v('id_longitude');
-  let ll = latEl.value && lngEl.value ? [+latEl.value, +lngEl.value] : null, moved = !!ll, mk = null;
-  const map = baseMap($('#aMap'), {center: ll || OMAHA, zoom: ll ? 16 : 11});
-  const showLL = () => { $('#aLL').innerHTML = ll ? `${ico('pin')}${ll[0].toFixed(5)}, ${ll[1].toFixed(5)}${moved ? '' : ' (middle of the neighborhood, move it onto the house)'}` : 'No pin yet. Pick a neighborhood, look up the address, or click the map.'; };
-  const place = (p, zoom) => {
-    ll = p; latEl.value = p[0].toFixed(6); lngEl.value = p[1].toFixed(6);
-    if (map){
-      if (!mk){ mk = L.marker(p, {icon: pinIcon(), draggable:true, keyboard:true, title:'Listing location, drag to move'}).addTo(map); mk.on('dragend', () => { const q = mk.getLatLng(); ll = [q.lat, q.lng]; latEl.value = q.lat.toFixed(6); lngEl.value = q.lng.toFixed(6); moved = true; dirty = true; showLL(); }); }
-      else mk.setLatLng(p);
-      map.setView(p, zoom || Math.max(map.getZoom(), 15));
-    }
-    showLL();
-  };
-  if (ll) place(ll, 16); else showLL();
-  if (map) map.on('click', e => { moved = true; dirty = true; place([e.latlng.lat, e.latlng.lng]); });
-  v('aHood').addEventListener('change', () => { if (!moved && HOOD_LL[hoodName()]) place(HOOD_LL[hoodName()], 15); });
-  $('#aFind').addEventListener('click', async () => {
-    const st = v('aStreet').value.trim(); if (st.length < 5){ fErr(v('aStreet'), 'Enter the street address first.'); v('aStreet').focus(); return; }
-    const b = $('#aFind'); b.classList.add('loading');
-    try{
-      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=${encodeURIComponent(`${st}, Omaha, NE ${v('aZip').value}`)}`, {headers:{Accept:'application/json'}});
-      const j = await r.json(); if (!j.length) throw new Error('none');
-      moved = true; dirty = true; place([+j[0].lat, +j[0].lon], 17); toast('Pin placed. Drag it if it is not on the house.', 'info');
-    }catch(e){ toast(e.message === 'none' ? 'That address was not found. Click the map to place the pin.' : 'The address lookup is not available here. Click the map to place the pin.', 'warning'); }
-    finally{ b.classList.remove('loading'); }
-  });
   f.addEventListener('input', e => { dirty = true; if (e.target.matches('input,textarea,select')) fOk(e.target); preview(); });
   f.addEventListener('change', () => { dirty = true; preview(); });
   addEventListener('beforeunload', e => { if (dirty){ e.preventDefault(); e.returnValue = ''; } });
@@ -523,6 +427,7 @@ function initAdd(){
     const need = (id, ok, msg) => { const el = v(id); if (!ok){ fErr(el, msg); errs.push([el, msg]); } else fOk(el); };
     const year = new Date().getFullYear();
     need('aStreet', v('aStreet').value.trim().length >= 5, 'Enter the street address, for example 4812 Underwood Avenue.');
+    need('aCity', validCity(), 'Enter the city name, for example Omaha, Millard or Papillion.');
     need('aHood', !!v('aHood').value, 'Pick the neighborhood.');
     need('aZip', /^\d{5}$/.test(v('aZip').value.trim()), 'Enter the five-digit ZIP code.');
     need('aType', !!v('aType').value, 'Pick the home type.');
@@ -559,9 +464,8 @@ function initAdd(){
   preview();
 }
 
-const INIT = {dashboard: initDashboard, listings: initListings, add: initAdd};
+const INIT = {listings: initListings, add: initAdd};
 bindShell();
-initDashTable();
 (INIT[$('#adm') ? $('#adm').dataset.page : ''] || (() => {}))();
 paintIcons();
 reveal();

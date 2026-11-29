@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load ck humanize %}
+{% block title %}{{ l.street_address }} | CK Real Estate{% endblock %}
+{% block page %}detail{% endblock %}
+{% block content %}
+<section class="sec" style="padding-top:clamp(110px,14vw,150px)">
+  <div class="wrap">
+    <div class="pd-head">
+      <div>
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'public:home' %}">Home</a>{% icon 'chevR' 'sep' %}<a href="{% url 'public:listing_list' %}">Homes for sale</a>{% icon 'chevR' 'sep' %}<span aria-current="page">{{ l.street_address }}</span></nav>
+        <div class="pd-tags"><span class="tag dark">{{ l.current_status }}</span><span class="tag">{% icon l.property_type|type_icon %}{{ l.property_type }}</span><span class="tag">{% icon 'pin' %}{{ l.neighborhood }}</span></div>
+        <h1>{{ l.street_address }}</h1>
+        <p class="addr">{% icon 'pin' %}<span>{{ l.street_address }}, {{ l.city }}, {{ l.state }} {{ l.zip_code }}</span></p>
+      </div>
+      <div class="pd-price"><b>{{ l.price|money }}</b><span>{{ l.current_status }}</span></div>
+    </div>
+
+    {% with photos=l.photos.all %}
+    <div class="d-gallery" aria-label="Photos of {{ l.street_address }}">
+      {% for ph in photos %}<figure><img src="{{ ph.image_file.url }}" alt="{{ ph.alternative_text }}"{% if not forloop.first %} loading="lazy"{% endif %}></figure>
+      {% empty %}<figure>{% include "partials/estate_photo.html" %}</figure><figure>{% include "partials/estate_photo.html" with secondary=True %}</figure>
+      {% endfor %}
+    </div>
+    {% if not photos %}<p class="photo-note">Stock photo. Property photos pending.</p>{% endif %}
+    {% endwith %}
+
+    <div class="pd-grid">
+      <div class="pd-main">
+        <div class="panel"><h3>About this home</h3><div class="d-desc">{{ l.description|safe }}</div></div>
+        <div class="panel"><h3>Features</h3>
+          {% if l.features %}<ul class="d-feats">{% for f in l.features %}<li>{% icon 'check' %}{{ f }}</li>{% endfor %}</ul>{% else %}<p>No features listed.</p>{% endif %}
+        </div>
+        <div class="panel"><h3>Details</h3>
+          <dl class="dl">
+            <div><dt>Status</dt><dd>{{ l.current_status }}</dd></div>
+            <div><dt>Home type</dt><dd>{{ l.property_type }}</dd></div>
+            <div><dt>Neighborhood</dt><dd>{{ l.neighborhood }}</dd></div>
+            <div><dt>Bedrooms</dt><dd>{{ l.bedrooms }}</dd></div>
+            <div><dt>Bathrooms</dt><dd>{{ l.bathrooms|baths }}</dd></div>
+            <div><dt>Square feet</dt><dd>{{ l.square_feet|intcomma }}</dd></div>
+            <div><dt>Garage spaces</dt><dd>{{ l.garage_spaces }}</dd></div>
+            {% if l.lot_size %}<div><dt>Lot size</dt><dd>{{ l.lot_size|intcomma }} sqft</dd></div>{% endif %}
+            {% if l.year_built %}<div><dt>Year built</dt><dd>{{ l.year_built }}</dd></div>{% endif %}
+          </dl>
+        </div>
+      </div>
+      <aside class="pd-side">
+        <div class="side-card" id="contact"><h3>Ask about this home</h3>
+          <p>Write to the office and Carlos or Janet will get back to you.</p>
+          {% if "@" in office.email %}<a class="btn btn-accent lg" href="mailto:{{ office.email }}?subject={{ l.street_address|urlencode }}">{% icon 'mail' %}Email the office</a>{% endif %}
+          {% if office.demo_email %}<p class="photo-note">Demo email address for testing. This inbox is not monitored.</p>{% endif %}
+          <div class="copy-row">{% icon 'phone' %}<span>{{ office.phone }}</span></div>
+          <div class="copy-row">{% icon 'mail' %}<span>{{ office.email }}</span></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

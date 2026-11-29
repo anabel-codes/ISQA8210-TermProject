@@ -26,12 +26,12 @@
 <section class="sec tight" id="featured" aria-label="Featured home">
   <div class="wrap"><div class="fh rv">
     <div class="fh-art">{% if featured.cover_photo %}<img src="{{ featured.cover_photo.image_file.url }}" alt="{{ featured.cover_photo.alternative_text }}" loading="lazy">{% else %}{% include "partials/estate_photo.html" %}<span class="photo-note">Illustrative stock photo. Property photos pending.</span>{% endif %}<span class="fh-flag">{% icon 'star' %}Featured this week</span></div>
-    <div class="fh-tx"><p class="eyebrow">Featured home</p><h2 class="title">{{ featured.street_address }}</h2><p class="addr">{% icon 'pin' %}<span>{{ featured.street_address }}, {{ featured.neighborhood }}, {{ featured.city }}, {{ featured.state }} {{ featured.zip_code }}</span></p>
+    <div class="fh-tx"><p class="eyebrow">Featured home</p><h2 class="title"><a href="{% url 'public:listing_detail' featured.pk %}">{{ featured.street_address }}</a></h2><p class="addr">{% icon 'pin' %}<span>{{ featured.street_address }}, {{ featured.neighborhood }}, {{ featured.city }}, {{ featured.state }} {{ featured.zip_code }}</span></p>
       <div class="pd-tags" style="margin-top:14px"><span class="tag dark">{{ featured.current_status }}</span><span class="tag">{% icon featured.property_type|type_icon %}{{ featured.property_type }}</span><span class="tag">{% icon 'pin' %}{{ featured.neighborhood }}</span></div>
       <b class="fh-price">{{ featured.price|money }}</b>
       <ul class="specs"><li>{% icon 'bed' %}{{ featured.bedrooms }} bed{{ featured.bedrooms|pluralize }}</li><li>{% icon 'bath' %}{{ featured.bathrooms|baths }} baths</li><li>{% icon 'area' %}{{ featured.square_feet|intcomma }} sqft</li></ul>
       <div class="lead">{{ featured.description|safe|truncatewords_html:45 }}</div>
-      <div class="fh-acts"><a class="btn btn-ghost" href="{% url 'public:listing_list' %}">See every listing</a></div></div>
+      <div class="fh-acts"><a class="btn btn-accent" href="{% url 'public:listing_detail' featured.pk %}">View details</a><a class="btn btn-ghost" href="{% url 'public:listing_list' %}">See every listing</a></div></div>
   </div></div>
 </section>
 {% endif %}

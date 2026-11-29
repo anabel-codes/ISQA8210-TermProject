@@ -29,6 +29,7 @@ class US03AddListingTests(TestCase):
     def valid_data(self, **overrides):
         data = {
             "street_address": "4812 Underwood Avenue",
+            "city": "Omaha",
             "zip_code": "68132",
             "price": "425,000",
             "property_type": PropertyType.objects.get(name="Tudor").pk,
@@ -41,8 +42,6 @@ class US03AddListingTests(TestCase):
             "year_built": "1928",
             "description": "<p>A brick Tudor two blocks from Memorial Park, with the original woodwork.</p>",
             "features": "Fireplace; Fenced backyard; Detached garage",
-            "latitude": "41.266400",
-            "longitude": "-95.988700",
         }
         data.update(overrides)
         return data
@@ -57,7 +56,6 @@ class US03AddListingTests(TestCase):
         self.assertEqual(listing.price_range, PriceRange.objects.get(lower_value=400000))
         self.assertEqual(listing.features, ["Fireplace", "Fenced backyard", "Detached garage"])
         self.assertEqual((listing.city, listing.state), ("Omaha", "NE"))
-        self.assertEqual(str(listing.latitude), "41.266400")
 
     def test_ac1_adding_a_listing_is_recorded_in_the_activity_log(self):
         self.client.post(CREATE, self.valid_data())
@@ -101,9 +99,42 @@ class US03AddListingTests(TestCase):
         self.client.post(CREATE, self.valid_data(description="First paragraph about the house.\n\nSecond one about the yard."))
         self.assertEqual(Listing.objects.get().description.count("<p>"), 2)
 
-    def test_map_pin_is_optional(self):
-        self.client.post(CREATE, self.valid_data(latitude="", longitude=""))
-        self.assertIsNone(Listing.objects.get().latitude)
+    def test_city_can_be_any_nebraska_city_not_only_omaha(self):
+        for city in ("Millard", "Papillion", "La Vista"):
+            with self.subTest(city=city):
+                self.client.post(CREATE, self.valid_data(street_address=f"100 {city} Road", city=city))
+                listing = Listing.objects.get(street_address=f"100 {city} Road")
+                self.assertEqual((listing.city, listing.state), (city, "NE"))
+
+    def test_city_is_required_and_flagged_when_missing(self):
+        response = self.client.post(CREATE, self.valid_data(city=""))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("city", response.context["form"].errors)
+        self.assertEqual(Listing.objects.count(), 0)
+
+    def test_city_rejects_digits_and_markup(self):
+        for city in ("68132", "<b>Omaha</b>", "O"):
+            with self.subTest(city=city):
+                response = self.client.post(CREATE, self.valid_data(city=city))
+                self.assertIn("city", response.context["form"].errors)
+        self.assertEqual(Listing.objects.count(), 0)
+
+    def test_city_is_shown_to_visitors_with_the_listing(self):
+        self.client.post(CREATE, self.valid_data(street_address="7 Elm Street", city="Papillion"))
+        html = self.client.get(PUBLIC_LIST).content.decode()
+        self.assertIn("Papillion", html)
+
+    def test_form_page_has_a_city_field_and_no_map_pin(self):
+        html = self.client.get(CREATE).content.decode()
+        self.assertIn('name="city"', html)
+        self.assertNotIn('id="aMap"', html)
+        self.assertNotIn("latitude", html)
+        self.assertNotIn("Omaha, NE\"", html)
+
+    def test_posted_coordinates_are_ignored(self):
+        self.client.post(CREATE, self.valid_data(latitude="41.2", longitude="-95.9"))
+        listing = Listing.objects.get()
+        self.assertFalse(hasattr(listing, "latitude"))
 
     def test_bad_zip_and_zero_price_are_rejected(self):
         response = self.client.post(CREATE, self.valid_data(zip_code="6813", price="0"))
@@ -267,12 +298,104 @@ class AdminListingTableTests(TestCase):
         self.assertContains(r, 'aria-label="Clear filters"')
 
 
-class DashboardTableTests(AdminListingTableTests):
-    """The dashboard's Newest listings table carries the filter form and row data."""
+class AdminLandingTests(AdminListingTableTests):
+    """After log in Carlos and Janet land on All listings. There is no dashboard (not in any user story)."""
 
-    def test_dashboard_has_filter_form_and_row_data(self):
-        r = self.client.get(reverse("listings_admin:dashboard"))
-        for marker in ('id="dashFilter"', 'id="tSearch"', 'id="tBand"', 'id="tStatus"', 'id="tReset"', 'data-key="price"'):
-            self.assertContains(r, marker)
-        self.assertContains(r, 'data-hood="Rockbrook"')
-        self.assertEqual(len(r.context["latest"]), 3)
+    def test_manage_root_goes_to_the_listings_page(self):
+        r = self.client.get(reverse("listings_admin:home"))
+        self.assertRedirects(r, reverse("listings_admin:list"), fetch_redirect_response=False)
+
+    def test_side_menu_has_no_dashboard_link(self):
+        html = self.client.get(self.url).content.decode()
+        self.assertNotIn("Dashboard", html)
+        self.assertIn("All listings", html)
+
+    def test_listing_rows_show_the_listings_own_city(self):
+        Listing.objects.filter(street_address="100 Alpha Street").update(city="Millard")
+        html = self.client.get(self.url).content.decode()
+        self.assertIn("Benson, Millard, NE 68100", html)
+
+
+class US06DetailPageTests(TestCase):
+    """US-06: a visitor opens a listing and sees every detail the story names."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_lookups", stdout=StringIO())
+        cls.carlos = User.objects.create_user("carlos6", password="x-Test-pass-1")
+        cls.listing = Listing.objects.create(
+            street_address="77 Maple Street", city="Millard", zip_code="68137", price=412500,
+            description="<p>Bright corner home</p>", features=["Fireplace", "Fenced backyard"],
+            bedrooms=4, bathrooms=2.5, square_feet=2100,
+            property_type=PropertyType.objects.get(name="Tudor"),
+            neighborhood=Neighborhood.objects.get(name="Rockbrook"),
+            current_status=ListingStatus.objects.get(name="Available"),
+            administrator=cls.carlos, last_modified_by=cls.carlos,
+        )
+
+    def url(self, pk=None):
+        return reverse("public:listing_detail", args=[pk or self.listing.pk])
+
+    def test_page_shows_every_detail_in_the_story(self):
+        html = self.client.get(self.url()).content.decode()
+        for text in ("77 Maple Street", "Millard", "68137", "$412,500", "Available",
+                     "Bright corner home", "Fireplace", "Fenced backyard", "Tudor", "Rockbrook"):
+            self.assertIn(text, html)
+
+    def test_page_offers_a_way_to_contact_the_office(self):
+        html = self.client.get(self.url()).content.decode()
+        self.assertIn("Ask about this home", html)
+
+    def test_listing_cards_link_to_the_details_page(self):
+        for url in (reverse("public:home"), PUBLIC_LIST):
+            with self.subTest(url=url):
+                self.assertIn(self.url(), self.client.get(url).content.decode())
+
+    def test_deactivated_listing_shows_a_friendly_message(self):
+        self.listing.is_active = False
+        self.listing.save()
+        resp = self.client.get(self.url())
+        self.assertEqual(resp.status_code, 404)
+        self.assertContains(resp, "no longer listed", status_code=404)
+        self.assertNotContains(resp, "77 Maple Street", status_code=404)
+
+    def test_unknown_listing_shows_the_same_friendly_message(self):
+        resp = self.client.get(self.url(99999))
+        self.assertContains(resp, "no longer listed", status_code=404)
+
+
+class US13FeaturedOnLandingTests(US06DetailPageTests):
+    """US-13: featured property on the landing page, and the page still loads without one."""
+
+    def test_featured_listing_is_shown_with_price_and_details_link(self):
+        self.listing.is_featured = True
+        self.listing.save()
+        html = self.client.get(reverse("public:home")).content.decode()
+        self.assertIn('id="featured"', html)
+        self.assertIn("$412,500", html)
+        self.assertIn(self.url(), html)
+
+    def test_landing_page_loads_when_nothing_is_featured(self):
+        resp = self.client.get(reverse("public:home"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertNotContains(resp, 'id="featured"')
+
+    def test_deactivated_featured_listing_is_not_shown(self):
+        self.listing.is_featured = True
+        self.listing.is_active = False
+        self.listing.save()
+        resp = self.client.get(reverse("public:home"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertNotContains(resp, "77 Maple Street")
+
+
+class US14MenuTests(TestCase):
+    """US-14: the same menu on every public page, with the broker's name."""
+
+    def test_menu_and_broker_name_on_every_public_page(self):
+        for name in ("public:home", "public:listing_list", "public:photo_credits"):
+            with self.subTest(page=name):
+                html = self.client.get(reverse(name)).content.decode()
+                for label in ("Home", "Listings", "About the Broker", "Carlos Kosala"):
+                    self.assertIn(label, html)
+                self.assertIn('id="burger"', html)  # collapses to a button on a phone
