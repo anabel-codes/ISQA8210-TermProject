@@ -201,12 +201,14 @@ A story is done when its tests pass, it matches the mockup, it works on a phone,
 | --- | --- |
 | Gage Heithold | Scrum Master (Sprint 2), Gantt chart, contact with the product owner |
 | Twumasi Adomako | Frontend and interface design, prototype and mockups, Kanban board, US-01 to US-03 build, Sprint 2 corrections, US-05, US-06, US-12, US-13 and ongoing US-14 work |
-| Ethan Vincent | Deployment to PythonAnywhere, product backlog, first live listings |
+| Ethan Vincent | Scrum Master for Sprint 3, sprint administration and final deployment to PythonAnywhere; product backlog and first live listings |
 | Cole Beiermann | Data model and SQL |
-| Anabel Diaz | Cost-benefit analysis, repository owner |
+| Anabel Diaz | Repository owner and cost-benefit analysis; assigned US-07 Update a Listing's Status, US-08 Update a Listing's Price, US-09 Deactivate a Sold Listing, US-19 Reactivate a Previously Deactivated Listing and US-20 Record Which Administrator Made Each Change for Sprint 3 |
 | Jake Madison | User descriptions and user stories (Sprint 0) |
 
-The product owner is Paul van Vliet. The Scrum Master role rotates each sprint.
+The product owner is Paul van Vliet. Gage was Scrum Master for Sprint 2, and Ethan is Scrum Master for Sprint 3.
+
+Ethan's Sprint 3 plan covers US-04 through US-24 and five user-story test cases using the professor's template. He is handling the sprint administration and final PythonAnywhere deployment. Anabel's five stories above are her Sprint 3 assignments; their current progress is tracked on Trello.
 
 ## Project documents
 
