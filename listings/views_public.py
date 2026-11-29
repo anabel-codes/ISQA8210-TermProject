@@ -57,6 +57,19 @@ def home(request):
     })
 
 
+def listing_detail(request, pk):
+    """US-06 details page: address, price, status, description, features, type, neighborhood, photos.
+
+    Deactivated or unknown listings show a friendly page with a 404 status (Listing.active only).
+    """
+    listing = Listing.active.select_related(
+        "property_type", "neighborhood", "current_status"
+    ).prefetch_related("photos").filter(pk=pk).first()
+    if listing is None:
+        return render(request, "public/listing_unavailable.html", status=404)
+    return render(request, "public/listing_detail.html", {"l": listing})
+
+
 def photo_credits(request):
     """Render the stock-photo credits without implying that those homes are active listings."""
     return render(request, "public/photo_credits.html")

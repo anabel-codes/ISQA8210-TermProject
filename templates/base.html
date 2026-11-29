@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap">
-<link rel="stylesheet" href="{% static 'css/ck.css' %}">
+<link rel="stylesheet" href="{% static 'css/ck.css' %}?v=20261129-stories">
 <link rel="stylesheet" href="{% static 'css/photography.css' %}?v=20261121-kent">
 {% block head %}{% endblock %}
 </head>
@@ -19,6 +19,7 @@
 <a class="sr" href="#main">Skip to content</a>
 <header class="hdr" id="hdr"><div class="wrap hdr-in">
   <a class="logo" href="{% url 'public:home' %}" aria-label="CK Real Estate, home">{% include "partials/logo_mark.html" %}</a>
+  <span class="broker-name">Carlos Kosala, Broker</span>
   <nav class="nav" aria-label="Primary"><ul>
     <li><a href="{% url 'public:home' %}"{% if page == 'home' %} class="on" aria-current="page"{% endif %}>Home</a></li>
     <li class="has-dd"><button type="button" class="dd-btn{% if page == 'listing_list' %} on{% endif %}" aria-expanded="false" aria-controls="ddListings">Listings {% icon 'chev' %}</button>
@@ -27,7 +28,8 @@
         <a href="{% url 'public:home' %}#cities"><span class="di">{% icon 'map' %}</span><span>Browse by neighborhood<small>Four Omaha neighborhoods</small></span></a>
         <a href="{% url 'public:home' %}#featured"><span class="di">{% icon 'star' %}</span><span>Featured home<small>Carlos's current pick</small></span></a>
       </div></li>
-    {# About, Local area and Contact join the menu when US-17, US-23 and US-18 are built (US-14). #}
+    <li><a href="{% url 'public:home' %}#about">About the Broker</a></li>
+    {# Local Area joins the menu when its page is built (US-23, US-14). #}
   </ul></nav>
   <div class="hdr-act">
     <button class="icon-btn" id="themeBtn" aria-label="Switch color theme">{% icon 'moon' %}</button>
@@ -40,6 +42,7 @@
     <div class="d-top"><a class="logo" href="{% url 'public:home' %}">{% include "partials/logo_mark.html" %}</a><button class="icon-btn" data-close-menu aria-label="Close menu">{% icon 'close' %}</button></div>
     <nav class="d-nav" aria-label="Mobile">
       <a href="{% url 'public:home' %}" style="--i:0"{% if page == 'home' %} class="on" aria-current="page"{% endif %}><span class="di">{% icon 'home' %}</span>Home{% icon 'arrow' 'go' %}</a>
+      <a href="{% url 'public:home' %}#about" style="--i:2"><span class="di">{% icon 'users' %}</span>About the Broker{% icon 'arrow' 'go' %}</a>
       <div class="d-grp" style="--i:1">
         <button type="button" class="d-sub-btn{% if page == 'listing_list' %} on{% endif %}" aria-expanded="false" aria-controls="dSubListings"><span class="di">{% icon 'tag' %}</span>Listings{% icon 'chev' 'chv' %}</button>
         <div class="d-sub" id="dSubListings"><div>
@@ -50,6 +53,7 @@
       </div>
     </nav>
     <div class="d-foot">
+      <p class="broker-name-m">Carlos Kosala, Broker</p>
       <div class="d-contact"><span>{% icon 'phone' %}{{ office.phone }}</span><span>{% icon 'mail' %}{{ office.email }}</span><span>{% icon 'clock' %}{{ office.hours }}</span></div>
     </div>
   </aside>

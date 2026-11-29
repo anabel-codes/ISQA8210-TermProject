@@ -15,7 +15,6 @@ from reports.models import AuditLog
 LOGIN = reverse("accounts:login")
 LOGOUT = reverse("accounts:logout")
 ADMIN_HOME = reverse("listings_admin:list")
-DASHBOARD = reverse("listings_admin:dashboard")
 
 
 class AdminAccountsMixin:
@@ -31,7 +30,7 @@ class AdminAccountsMixin:
 class US01LoginTests(AdminAccountsMixin, TestCase):
     def test_ac1_valid_credentials_reach_the_admin_area(self):
         response = self.client.post(LOGIN, {"username": "janet", "password": "Test-pass-456"})
-        self.assertRedirects(response, DASHBOARD)
+        self.assertRedirects(response, ADMIN_HOME)
         self.assertEqual(int(self.client.session["_auth_user_id"]), self.janet.pk)
 
     def test_ac1_login_is_recorded_with_who_and_when(self):
@@ -84,16 +83,16 @@ class US02LogoutTests(AdminAccountsMixin, TestCase):
         self.assertEqual(AuditLog.objects.get(action="logout").administrator, self.carlos)
 
     def test_every_admin_page_needs_login_and_is_never_cached(self):
-        for url in (DASHBOARD, ADMIN_HOME, reverse("listings_admin:create")):
+        for url in (ADMIN_HOME, reverse("listings_admin:create")):
             with self.subTest(url=url):
                 self.assertIn("no-store", self.client.get(url).headers.get("Cache-Control", ""))
         self.client.post(LOGOUT)
-        for url in (DASHBOARD, ADMIN_HOME, reverse("listings_admin:create")):
+        for url in (ADMIN_HOME, reverse("listings_admin:create")):
             with self.subTest(url=url, logged_in=False):
                 self.assertRedirects(self.client.get(url), f"{LOGIN}?next={url}")
 
     def test_side_menu_log_out_is_a_post_form(self):
-        html = self.client.get(DASHBOARD).content.decode()
+        html = self.client.get(ADMIN_HOME).content.decode()
         self.assertIn(f'method="post" action="{LOGOUT}"', html)
 
     def test_ac2_after_logout_admin_page_redirects_to_login(self):
@@ -122,7 +121,7 @@ class AdministratorAccessTests(AdminAccountsMixin, TestCase):
     def test_existing_regular_session_cannot_open_or_post_to_admin_pages(self):
         visitor = User.objects.create_user("visitor", password="Visitor-test-123")
         self.client.force_login(visitor)
-        for url in (DASHBOARD, ADMIN_HOME, reverse("listings_admin:create")):
+        for url in (ADMIN_HOME, reverse("listings_admin:create")):
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 403)
                 self.assertEqual(self.client.post(url, {}).status_code, 403)
@@ -136,7 +135,7 @@ class AdministratorAccessTests(AdminAccountsMixin, TestCase):
     def test_team_superuser_can_use_management(self):
         User.objects.create_superuser("team", password="Team-test-123")
         response = self.client.post(LOGIN, {"username": "team", "password": "Team-test-123"})
-        self.assertRedirects(response, DASHBOARD)
+        self.assertRedirects(response, ADMIN_HOME)
 
     def test_logout_and_create_require_csrf_tokens(self):
         client = Client(enforce_csrf_checks=True)
@@ -147,7 +146,7 @@ class AdministratorAccessTests(AdminAccountsMixin, TestCase):
 
     def test_both_logout_controls_are_post_forms_without_javascript(self):
         self.client.post(LOGIN, {"username": "janet", "password": "Test-pass-456"})
-        html = self.client.get(DASHBOARD).content.decode()
+        html = self.client.get(ADMIN_HOME).content.decode()
         self.assertEqual(html.count(f'method="post" action="{LOGOUT}"'), 2)
 
 

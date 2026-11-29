@@ -12,12 +12,6 @@ from django.core.management.base import BaseCommand, CommandError
 
 from listings.models import Listing, ListingStatus, Neighborhood, PropertyType
 
-HOOD_LL = {
-    "Benson": (41.2853, -96.0031),
-    "Downtown": (41.2587, -95.9378),
-    "Happy Hollow": (41.2664, -95.9887),
-    "Rockbrook": (41.2386, -96.0752),
-}
 FEATURES = {
     "Ranch": ["Single-level living", "Attached garage", "Finished basement", "Fenced backyard", "Central air"],
     "Tudor": ["Original woodwork", "Fireplace", "Detached garage", "Mature trees", "Full basement"],
@@ -54,15 +48,13 @@ class Command(BaseCommand):
         for i, (street, ptype, status, hood, zip_code, price, beds, baths, sqft, featured) in enumerate(SAMPLES, 1):
             if Listing.objects.filter(street_address=street).exists():
                 continue
-            lat, lng = HOOD_LL[hood]
             Listing.objects.create(
                 street_address=street, zip_code=zip_code, price=Decimal(price),
                 description=(
                     f"<p>{street} is a {beds}-bedroom {ptype.lower()} in {hood}. "
                     "This is sample text from the prototype so the pages have something to show.</p>"
                 ),
-                features=FEATURES[ptype], latitude=Decimal(f"{lat + i * 0.0007:.6f}"),
-                longitude=Decimal(f"{lng - i * 0.0006:.6f}"),
+                features=FEATURES[ptype],
                 bedrooms=beds, bathrooms=Decimal(baths), square_feet=sqft,
                 garage_spaces=1 if ptype == "Condominium" else 2, year_built=1922 + (i * 7) % 80,
                 property_type=PropertyType.objects.get(name=ptype),

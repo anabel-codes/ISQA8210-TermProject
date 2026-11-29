@@ -1204,3 +1204,18 @@ Sprint 2 submission (50 pts):
 | Four TikTok videos supplied by the team | Could not be opened automatically (TikTok blocks it). Add screenshots and notes here if they are still wanted | |
 
 Ideas used across the site: a bold featured-home band, quick filter chips, a sticky contact bar on phones, a calm dark mode, and lifted cards that keep each listing's details together.
+
+
+## 22. Scope decisions after the Sprint 2 evaluation (November 29, 2026)
+
+Paul's Sprint 2 evaluation said the interface designs and the finished pages went beyond the user stories and the case. These decisions replace anything earlier in this document that says otherwise. Rule from here on: build a feature only if the case and an acceptance criterion ask for it, and ask Paul before adding anything else.
+
+| Ref | Decision | Replaces |
+|---|---|---|
+| S3-1 | Add listing has a City field the administrator types (Omaha is the starting value). The state stays NE. Carlos can list homes in Millard, Papillion and other towns. | "The city is always Omaha, NE." |
+| S3-2 | The map pin is removed from the Add listing form and the data model (`latitude` and `longitude`, migration `0003_remove_map_pin`). It is not in any user story. | D11 |
+| S3-3 | The administrator dashboard is removed. After log in the administrator lands on All listings. `/manage/` redirects there. | D15 and the dashboard page |
+| S3-4 | The landing page shows the Featured Property (US-13). The admin picks it in US-15. | |
+| S3-5 | Not asked for in the case, so not built: requesting a showing, similar homes, separate mobile screens, a map on listings, and report options beyond the three search frequencies. | Matching parts of sections 11 and 12 |
+
+Open question for Paul: the neighborhood list is fixed to four neighborhoods. The case names neighborhoods "such as" Downtown, Benson, Happy Hollow and Rockbrook, so Carlos may need a way to add neighborhoods for listings outside those four.

@@ -1,14 +1,13 @@
-"""Admin views under /manage/ (dashboard, US-01 landing page, US-03 add listing)."""
+"""Admin views under /manage/ (listings page after log in, US-03 add listing)."""
 
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Q
 from django.shortcuts import redirect, render
 
 from accounts.mixins import admin_required
 from reports.audit import record
-from reports.models import AuditLog
 
 from .forms import ListingForm
 from .models import Listing, ListingStatus, Neighborhood, PriceRange, PropertyType
@@ -43,40 +42,6 @@ def status_counts():
         "sold": counts.get(ListingStatus.SOLD, 0),
         "hidden": Listing.objects.filter(is_active=False).count(),
     }
-
-
-@admin_required
-def dashboard(request):
-    """Overview with real counts. Not a story (D15); the sales and search charts come later."""
-    counts = status_counts()
-    recent = (
-        AuditLog.objects.exclude(action__in=["login", "logout"])
-        .select_related("administrator")[:6]
-    )
-    latest = Listing.objects.filter(is_active=True).select_related(
-        "property_type", "neighborhood", "current_status", "price_range"
-    )[:10]
-    featured = Listing.active.filter(is_featured=True).select_related("neighborhood").first()
-    on_site = Listing.objects.filter(is_active=True)
-    sold = on_site.filter(current_status__name=ListingStatus.SOLD).aggregate(v=Sum("price"))["v"] or 0
-    pending = on_site.filter(current_status__name=ListingStatus.PENDING).aggregate(v=Sum("price"))["v"] or 0
-    money = {
-        "sold": sold,
-        "pending": pending,
-        "sold_pct": round(sold / (sold + pending) * 100, 1) if sold + pending else 0,
-    }
-    return render(request, "manage/dashboard.html", {
-        "counts": counts,
-        "recent": recent,
-        "latest": latest,
-        "hoods": Neighborhood.objects.all(),
-        "types": PropertyType.objects.all(),
-        "statuses": [ListingStatus.AVAILABLE, ListingStatus.PENDING, ListingStatus.SOLD],
-        "bands": PriceRange.objects.all(),
-        "featured": featured,
-        "money": money,
-        "nav": "dashboard",
-    })
 
 
 @admin_required
