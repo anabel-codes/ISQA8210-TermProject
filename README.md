@@ -19,27 +19,36 @@ The administrator accounts are shared privately. Ask the team if you need one. N
 
 | Sprint | Stories | Status |
 | --- | --- | --- |
-| Sprint 2 (Nov 2 to Nov 23) | US-01 Log in, US-02 Log out, US-03 Add a listing | Done and live since Nov 21, 2026 |
-| Sprint 2 stretch | US-05 Browse all listings | Landing page and listings page built. Real listing photos wait on US-04 |
-| Sprint 3 (Nov 23 to Dec 14) | Next stories by backlog priority | Planned |
+| Sprint 2 (Nov 2 to Nov 23) | US-01 Log in, US-02 Log out, US-03 Add a listing | Original release deployed Nov 21. US-03 reopened in Review / Test after the evaluation |
+| Sprint 2 stretch | US-05 Browse all listings | Review / Test. Photo uploads depend on US-04; the course test record and project-site performance check remain open |
+| Sprint 2 fixes | Editable City, map pin and database coordinates removed, dashboard removed | Deployed to gigson2 after a database backup. Protected browser retest and teammate review remain open |
+| Sprint 3 (Nov 23 to Dec 14) | US-06 Listing details, US-12 Price filter and completed-search logging, US-13 Featured home | Implemented on this branch and deployed to gigson2; in Review / Test |
+| Sprint 3 navigation | US-14 Site menu | In Progress. About currently opens the landing-page section; the broker profile and Local Area destinations depend on US-17 and US-23 |
+| Other Sprint 3 work | Photos (US-04), price and status changes, featured selection (US-15), inquiries, monthly report | See Trello for each owner's progress and remaining tasks |
 
-This table was last updated on November 22, 2026. The Scrum Master updates it at the end of each sprint.
+This table was last updated on November 29, 2026. The Scrum Master updates it at the end of each sprint.
 
-## What the site does today
+I tested the changes below on `twumasi-development` and the gigson2 testing account. They are in [draft PR #10](https://github.com/anabel-codes/ISQA8210-TermProject/pull/10) and have not been merged into `main` or deployed to the project account. Ethan owns deployment to `ejvincent10` after review. The [verification report](markdown/SPRINT3_VERIFICATION.md) records the tests and open items.
 
-Visitors can see the landing page and the featured home, and they can browse every active listing. They can filter the listings by neighborhood, home type and $50,000 price range. The site works on a phone, and it has a light and a dark mode.
+## What this branch includes
 
-Carlos and Janet can log in and log out of the admin area. The dashboard shows counts for their listings, and the listings page has search, filters and paging. They can add a new listing with its features, an optional map pin and a formatted description. The site records every log in, log out and new listing, with who did it and when.
+Visitors can browse active listings and open a details page with the address, price, status, description, features, home type, neighborhood, stored photos and a link to email the office. The landing page shows the featured home when an active listing has been selected, and loads without one. Administrator selection still depends on US-15; photo uploads depend on US-04. Listings without photos use labeled stock images.
 
-The next stories are listing photos (US-04), the listing details page (US-06), price and status changes, choosing the featured home, inquiries by email and the monthly search report. The product backlog and the Trello board list every story.
+The shared menu includes Home, Listings, About the Broker and the broker's name. About currently opens the landing-page section. The full broker profile and Local Area links remain open. Visitors can filter listings by neighborhood, home type and $50,000 price range. A submitted Show homes search with a valid filter records a completed search for reporting. The site has phone layouts and light and dark themes.
+
+Carlos and Janet can log in and log out of the admin area. After logging in they land on the listings page, which has search, filters and paging. They can add a new listing with its city, features and a formatted description. The city is typed in, so homes outside Omaha, such as Millard or Papillion, can be listed. The site records every log in, log out and new listing, with who did it and when.
+
+The office address is still undecided. `office@ckrealestate.example` is a labeled demo address, not a working mailbox. The contact link can open an email draft, but delivery to the office remains unverified.
+
+The next stories are listing photos (US-04), price and status changes, choosing the featured home (US-15), the broker and local area pages, inquiries by email and the monthly search report. The product backlog and the Trello board list every story.
 
 ## Screenshots
 
-These images come from the design mockups. The live site now uses real photography, but the layouts are the same.
+These images are design references, not screenshots of the latest deployed pages. Some details, including the City field and removal of the map pin, have changed since these mockups. The site now uses real stock photography and stored listing photos where available.
 
-| Admin dashboard | Add a listing | Home page on a phone |
+| All listings (admin) | Add a listing | Home page on a phone |
 | --- | --- | --- |
-| ![Admin dashboard](docs/design/mockups/v3/adm-dashboard.jpg) | ![Add a listing](docs/design/mockups/v3/adm-add.jpg) | ![Home page on a phone](docs/design/mockups/v3/mob-home.jpg) |
+| ![All listings in the admin area](docs/design/mockups/v3/adm-listings.jpg) | ![Add a listing](docs/design/mockups/v3/adm-add.jpg) | ![Home page on a phone](docs/design/mockups/v3/mob-home.jpg) |
 
 All of the mockups are in [docs/design/mockups/v3](docs/design/mockups/v3/).
 
@@ -50,7 +59,7 @@ All of the mockups are in [docs/design/mockups/v3](docs/design/mockups/v3/).
 | Backend | Django 5.2 on Python 3.12 |
 | Database | SQLite, built with Django migrations from Cole's data model |
 | Frontend | Django templates, two CSS files and plain JavaScript, with no build step |
-| Libraries | Tom Select, Quill, DOMPurify, Leaflet, IMask, flatpickr and FilePond, stored in `static/vendor/` |
+| Libraries | Tom Select, Quill, DOMPurify, IMask, flatpickr and FilePond, stored in `static/vendor/` |
 | Security | Django authentication, CSRF protection, descriptions cleaned with nh3 |
 | Hosting | PythonAnywhere, with separate testing and live accounts |
 | Version control | GitHub, one branch per member and reviewed pull requests into `main` |
@@ -136,7 +145,7 @@ The settings live in a `.env` file, which is never committed. The `.env.example`
 | `DJANGO_DEBUG` | `1` for local work, `0` on PythonAnywhere |
 | `DJANGO_ALLOWED_HOSTS` | Addresses the site answers to, such as `127.0.0.1,localhost` |
 | `DJANGO_EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | Outgoing email. Locally, emails print in the terminal |
-| `OFFICE_EMAIL` | The office address that will receive visitor inquiries |
+| `OFFICE_EMAIL` | The real office contact address once agreed. The current demo fallback cannot receive mail |
 | `CK_CARLOS_PASSWORD`, `CK_JANET_PASSWORD` | Optional, for the non-interactive `create_admins` command only |
 
 The `.env` file, `seed/admins.json`, `db.sqlite3` and uploaded media are never committed to the repository.
@@ -151,7 +160,11 @@ python manage.py test
 python manage.py makemigrations --check --dry-run
 ```
 
-The tests cover every acceptance criterion for US-01 to US-03. They also cover security cases such as non-administrator accounts, CSRF protection, logging out without JavaScript and tampered form fields. The admin notification timers have a separate JavaScript test in the `tests/` folder: `node --test tests/admin-feedback.test.cjs`. Deployment helper checks run with `python -m unittest discover -s deploy -p "test_*.py"`.
+I ran all 94 Django tests locally, nine notification timer tests and seven deployment-helper tests; all passed. On gigson2, the first deployed revision passed all 90 tests, and the later search-logging revision passed all 11 focused acceptance tests. Django's configuration and migration checks passed.
+
+The tests check login and logout, valid and invalid listing saves, administrator ownership, active listing visibility, details and four-photo rendering, price boundaries, completed-search logging and featured-home cases. They also check access restrictions, CSRF protection, logout without JavaScript and tampered fields. These results do not close every acceptance criterion: US-14 destinations, real photo uploads, office email delivery and the final protected hosted browser retest remain open.
+
+The notification timer tests run with `node --test tests/admin-feedback.test.cjs`. Deployment-helper tests run with `python -m unittest discover -s deploy -p "test_*.py"`. I kept the browser screenshots and the US-03 course-template test record local in `docs/sprint3/`, as requested.
 
 Every new story comes with its own tests, and all of the tests must pass before a merge.
 
@@ -172,6 +185,8 @@ Ethan reports Python 3.12, `/home/ejvincent10/ck-real-estate` as the project dir
 
 After these steps, reload the web app from the PythonAnywhere Web tab. The database and the uploaded media exist only on the server, so back up `db.sqlite3` before running migrations. The full first-time setup is in [markdown/PYTHONANYWHERE.md](markdown/PYTHONANYWHERE.md).
 
+For this branch, migration `0003_remove_map_pin` removes latitude and longitude. I backed up the gigson2 database before applying it and verified its integrity afterward. City remained present, both coordinate columns were removed, and the listing count was unchanged. Ethan must back up the project database before applying this migration there.
+
 ## Team workflow
 
 Each member works on their own branch, named `<name>-development`, and opens a pull request into `main`. At least one teammate reviews every pull request, and nobody merges their own.
@@ -185,7 +200,7 @@ A story is done when its tests pass, it matches the mockup, it works on a phone,
 | Member | Contribution |
 | --- | --- |
 | Gage Heithold | Scrum Master (Sprint 2), Gantt chart, contact with the product owner |
-| Twumasi Adomako | Frontend and interface design, prototype and mockups, Kanban board, US-01 to US-03 build |
+| Twumasi Adomako | Frontend and interface design, prototype and mockups, Kanban board, US-01 to US-03 build, Sprint 2 corrections, US-05, US-06, US-12, US-13 and ongoing US-14 work |
 | Ethan Vincent | Deployment to PythonAnywhere, product backlog, first live listings |
 | Cole Beiermann | Data model and SQL |
 | Anabel Diaz | Cost-benefit analysis, repository owner |
@@ -200,6 +215,7 @@ The product owner is Paul van Vliet. The Scrum Master role rotates each sprint.
 - [PythonAnywhere deployment](markdown/PYTHONANYWHERE.md): the full server setup
 - [Deployment handoff](markdown/DEPLOYMENT_HANDOFF.md): the notes for the person who deploys
 - [Sprint 2 status](markdown/SPRINT2_STATUS.md): the test evidence and endpoints
+- [Sprint 2 corrections and Sprint 3 verification](markdown/SPRINT3_VERIFICATION.md): current branch results, test deployment and remaining dependencies
 - [Photo credits](markdown/PHOTO_CREDITS.md): the photographers whose images the site uses
 - [Data model SQL](CKRealEstateDatabase.sql): the original SQL script
 - [Trello board](https://trello.com/b/pak3uqXw/ck-real-estate-kanban): the Kanban board for every story
