@@ -149,12 +149,15 @@ FIELD_IDS = {
     "bedrooms": "aBeds", "bathrooms": "aBaths", "square_feet": "aSqft", "lot_size": "aLot",
     "year_built": "aYear", "garage_spaces": "aGarage", "features": "aFeat", "price": "aPrice",
     "description": "aDesc", "latitude": "aMap", "longitude": "aMap",
+    # profile form (US-17)
+    "broker_name": "pName", "biography": "pBio", "portrait_image_file": "pPortrait", "remove_portrait": "pPortrait",
+    "office_address": "pAddress", "phone": "pPhone", "email": "pEmail", "website": "pWebsite",
 }
 
 
 @register.filter
 def field_anchor(name):
-    """Id of the add-listing input for a form field, so the error summary can link to it."""
+    """Id of the add-listing or profile input for a form field, so the error summary can link to it."""
     return FIELD_IDS.get(name, "addForm")
 
 

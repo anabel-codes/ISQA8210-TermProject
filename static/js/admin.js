@@ -559,7 +559,16 @@ function initAdd(){
   preview();
 }
 
-const INIT = {dashboard: initDashboard, listings: initListings, add: initAdd};
+/* ---------- profile page (US-17): the bio box becomes the rich-text editor ---------- */
+function initProfile(){
+  const bio = $('#pBio'); if (!bio) return;
+  richText(bio, {max:2000, placeholder:'Write a few sentences about the broker.'});
+  const count = $('#pBioCount');
+  const show = () => { if (count) count.textContent = `${textLen(bio)} / 2000 characters`; };
+  bio.addEventListener('input', show); show();
+}
+
+const INIT = {dashboard: initDashboard, listings: initListings, add: initAdd, profile: initProfile};
 bindShell();
 initDashTable();
 (INIT[$('#adm') ? $('#adm').dataset.page : ''] || (() => {}))();
