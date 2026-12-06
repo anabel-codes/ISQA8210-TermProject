@@ -4,7 +4,9 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Q, Sum
+from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from accounts.mixins import admin_required
@@ -212,4 +214,30 @@ def listing_status(request, pk):
 
     return render(request, "manage/listing_status.html", {
         "form": form, "listing": listing, "nav": "listings",
+    })
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def listing_hide(request, pk):
+    """Confirm and hide one active Sold listing, preserving its sale and photos."""
+    with transaction.atomic():
+        listing = get_object_or_404(Listing.active.select_for_update(), pk=pk)
+        if listing.current_status.name != ListingStatus.SOLD:
+            return HttpResponseBadRequest("Only Sold listings can be hidden.")
+        if request.method == "POST":
+            listing.is_active = False
+            listing.is_featured = False
+            listing.last_modified_by = request.user
+            listing.save(update_fields=[
+                "is_active", "is_featured", "last_modified_by", "date_updated",
+            ])
+            record(
+                request.user, "hidden", "Listing", listing.pk,
+                f"Hid {listing.street_address} from the public site. Sold listing retained.",
+            )
+            messages.success(request, "Listing hidden from the public site. Its sale date and photos are kept.")
+            return redirect(reverse("listings_admin:list") + "?tab=hidden")
+    return render(request, "manage/listing_hide.html", {
+        "listing": listing, "nav": "listings",
     })
