@@ -10,9 +10,10 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 import nh3
 from django import forms
+from django.utils import timezone
 from django.utils.html import strip_tags
 
-from .models import Listing
+from .models import Listing, ListingStatus
 
 ZIP_RE = re.compile(r"^\d{5}$")
 RICH_TAGS = {"p", "br", "strong", "em", "b", "i", "u", "ol", "ul", "li", "a"}
@@ -221,3 +222,32 @@ class ListingForm(forms.ModelForm):
         if (data.get("latitude") is None) != (data.get("longitude") is None):
             data["latitude"] = data["longitude"] = None
         return data
+
+
+class ListingStatusForm(forms.Form):
+    status = forms.ModelChoiceField(
+        queryset=ListingStatus.objects.filter(
+            name__in=(ListingStatus.AVAILABLE, ListingStatus.PENDING, ListingStatus.SOLD)
+        ).order_by("pk"),
+        empty_label=None,
+    )
+    date_sold = forms.DateField(
+        required=False,
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        help_text="Required for Sold listings. Use today or an earlier date.",
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        status = cleaned.get("status")
+        if status is None:
+            return cleaned
+        if status.name != ListingStatus.SOLD:
+            cleaned["date_sold"] = None
+        elif "date_sold" not in self.errors:
+            date_sold = cleaned.get("date_sold")
+            if date_sold is None:
+                self.add_error("date_sold", "Enter the date the listing sold.")
+            elif date_sold > timezone.localdate():
+                self.add_error("date_sold", "The sale date cannot be in the future.")
+        return cleaned

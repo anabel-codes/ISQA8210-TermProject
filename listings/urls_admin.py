@@ -9,4 +9,5 @@ urlpatterns = [
     path("", views_admin.dashboard, name="dashboard"),
     path("listings/", views_admin.admin_listing_list, name="list"),
     path("listings/new/", views_admin.listing_create, name="create"),
+    path("listings/<int:pk>/status/", views_admin.listing_status, name="status"),
 ]

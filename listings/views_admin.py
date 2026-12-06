@@ -4,13 +4,14 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Q, Sum
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods
 
 from accounts.mixins import admin_required
 from reports.audit import record
 from reports.models import AuditLog
 
-from .forms import ListingForm
+from .forms import ListingForm, ListingStatusForm
 from .models import Listing, ListingStatus, Neighborhood, PriceRange, PropertyType
 
 PER_PAGE = (10, 25, 50)
@@ -169,4 +170,46 @@ def listing_create(request):
         "nav": "add",
         "type_names": {str(t.pk): t.name for t in PropertyType.objects.all()},
         "hood_names": {str(h.pk): h.name for h in Neighborhood.objects.all()},
+    })
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def listing_status(request, pk):
+    """Change an active listing's status and record the administrator's action."""
+    if request.method == "POST":
+        form = ListingStatusForm(request.POST)
+        with transaction.atomic():
+            listing = get_object_or_404(Listing.active.select_for_update(), pk=pk)
+            if form.is_valid():
+                status = form.cleaned_data["status"]
+                date_sold = form.cleaned_data["date_sold"]
+                old_status = listing.current_status
+                old_date = listing.date_sold
+                if (status, date_sold) != (old_status, old_date):
+                    listing.current_status = status
+                    listing.date_sold = date_sold
+                    if status.name != ListingStatus.AVAILABLE:
+                        listing.is_featured = False
+                    listing.last_modified_by = request.user
+                    listing.save(update_fields=[
+                        "current_status", "date_sold", "is_featured",
+                        "last_modified_by", "date_updated",
+                    ])
+                    summary = f"{listing.street_address}: {old_status} → {status}."
+                    if old_date != date_sold:
+                        summary += f" Sale date: {old_date or 'unset'} → {date_sold or 'unset'}."
+                    record(request.user, "status_changed", "Listing", listing.pk, summary)
+                    messages.success(request, "Listing status saved.")
+                else:
+                    messages.info(request, "The listing status and sale date are unchanged.")
+                return redirect("listings_admin:list")
+    else:
+        listing = get_object_or_404(Listing.active, pk=pk)
+        form = ListingStatusForm(initial={
+            "status": listing.current_status_id, "date_sold": listing.date_sold,
+        })
+
+    return render(request, "manage/listing_status.html", {
+        "form": form, "listing": listing, "nav": "listings",
     })

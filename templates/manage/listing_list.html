@@ -2,7 +2,7 @@
 {% load ck humanize %}
 {% block title %}All listings{% endblock %}
 {% block heading %}All listings{% endblock %}
-{% block subheading %}Every listing, on the site or hidden. Price and status changes come with US-07 and US-08.{% endblock %}
+{% block subheading %}Every listing, on the site or hidden.{% endblock %}
 {% block content %}
 <div class="kpis" id="kpis">
   <a class="kpi rv{% if tab == 'active' and not filters.status %} on{% endif %}" href="?"><span class="kpi-ic">{% icon 'list' %}</span><span class="kpi-t"><small>Active listings</small><b>{{ counts.active }}</b><em>On the public site</em></span></a>
@@ -48,7 +48,7 @@
           <td><div class="prop"><span class="thumb" data-thumb="{{ l|thumb_seed }}"></span><span><b>{{ l.street_address }}</b><small>{{ l.neighborhood }}, Omaha, NE {{ l.zip_code }}</small></span></div></td>
           <td>{{ l.property_type }}</td>
           <td class="price">{{ l.price|money }}</td>
-          <td><span class="st {{ l.current_status|status_class }}">{{ l.current_status }}</span></td>
+          <td><span class="st {{ l.current_status|status_class }}">{{ l.current_status }}</span>{% if l.is_active %}<br><a href="{% url 'listings_admin:status' l.pk %}" aria-label="Change status for {{ l.street_address }}">Change status</a>{% endif %}</td>
           <td class="cn">{% if l.is_featured %}<span class="star-btn" aria-label="Featured" title="The featured home" aria-pressed="true">{% icon 'star' %}</span>{% else %}<span class="muted-cell" aria-label="Not featured">–</span>{% endif %}</td>
           <td><span class="who"><span class="av sm{% if l.last_modified_by.username == 'janet' %} j{% endif %}">{{ l.last_modified_by|initials }}</span><span>{{ l.last_modified_by.first_name|default:l.last_modified_by.username|capfirst }}<small class="sub">{{ l.date_updated|naturaltime|capfirst }}</small></span></span></td>
         </tr>
