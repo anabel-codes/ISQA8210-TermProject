@@ -241,3 +241,34 @@ def listing_hide(request, pk):
     return render(request, "manage/listing_hide.html", {
         "listing": listing, "nav": "listings",
     })
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def listing_reactivate(request, pk):
+    """Confirm and restore the same hidden listing as Available with an audit event."""
+    if request.method == "POST":
+        with transaction.atomic():
+            listing = get_object_or_404(
+                Listing.objects.select_for_update().filter(is_active=False), pk=pk,
+            )
+            old_status = listing.current_status
+            old_date = listing.date_sold
+            listing.is_active = True
+            listing.current_status = ListingStatus.objects.get(name=ListingStatus.AVAILABLE)
+            listing.date_sold = None
+            listing.last_modified_by = request.user
+            listing.save(update_fields=[
+                "is_active", "current_status", "date_sold", "last_modified_by", "date_updated",
+            ])
+            record(
+                request.user, "reactivated", "Listing", listing.pk,
+                f"Showed {listing.street_address} again: {old_status} → Available. "
+                f"Sale date: {old_date or 'unset'} → unset.",
+            )
+        messages.success(request, "Listing is on the public site again as Available.")
+        return redirect("listings_admin:list")
+    listing = get_object_or_404(Listing.objects.filter(is_active=False), pk=pk)
+    return render(request, "manage/listing_reactivate.html", {
+        "listing": listing, "nav": "listings",
+    })
