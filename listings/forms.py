@@ -44,6 +44,22 @@ def plain_length(html):
     return len(" ".join(strip_tags(html or "").split()))
 
 
+def clean_listing_price(raw):
+    """Validate and normalize asking prices for creation and price changes."""
+    raw = (raw or "").replace(",", "").replace("$", "").strip()
+    try:
+        value = Decimal(raw)
+    except InvalidOperation:
+        raise forms.ValidationError("Enter the price as a number, like 425,000.")
+    if not value.is_finite():
+        raise forms.ValidationError("Enter the price as a number, like 425,000.")
+    if value < 1000:
+        raise forms.ValidationError("Enter the asking price, at least $1,000.")
+    if value > 50_000_000:
+        raise forms.ValidationError("That price looks too high. Check the number of zeros.")
+    return value.quantize(Decimal("1"))
+
+
 class ListingForm(forms.ModelForm):
     price = forms.CharField(label="Price", help_text="Commas are fine, for example 425,000.")
     features = forms.CharField(
@@ -106,18 +122,7 @@ class ListingForm(forms.ModelForm):
 
     def clean_price(self):
         """Parse a finite asking price from $1,000 to $50,000,000 and round to whole dollars."""
-        raw = (self.cleaned_data.get("price") or "").replace(",", "").replace("$", "").strip()
-        try:
-            value = Decimal(raw)
-        except InvalidOperation:
-            raise forms.ValidationError("Enter the price as a number, like 425,000.")
-        if not value.is_finite():
-            raise forms.ValidationError("Enter the price as a number, like 425,000.")
-        if value < 1000:
-            raise forms.ValidationError("Enter the asking price, at least $1,000.")
-        if value > 50_000_000:
-            raise forms.ValidationError("That price looks too high. Check the number of zeros.")
-        return value.quantize(Decimal("1"))
+        return clean_listing_price(self.cleaned_data.get("price"))
 
     def clean_zip_code(self):
         """Require the five-digit ZIP format used by Omaha listings."""
@@ -251,3 +256,14 @@ class ListingStatusForm(forms.Form):
             elif date_sold > timezone.localdate():
                 self.add_error("date_sold", "The sale date cannot be in the future.")
         return cleaned
+
+
+class ListingPriceForm(forms.Form):
+    price = forms.CharField(
+        label="New price", help_text="Commas and a dollar sign are fine, for example $425,000.",
+        error_messages={"required": REQUIRED["price"]},
+    )
+
+    def clean_price(self):
+        """Use the same asking-price rules as listing creation."""
+        return clean_listing_price(self.cleaned_data["price"])

@@ -13,7 +13,7 @@ from accounts.mixins import admin_required
 from reports.audit import record
 from reports.models import AuditLog
 
-from .forms import ListingForm, ListingStatusForm
+from .forms import ListingForm, ListingPriceForm, ListingStatusForm
 from .models import Listing, ListingStatus, Neighborhood, PriceRange, PropertyType
 
 PER_PAGE = (10, 25, 50)
@@ -271,4 +271,38 @@ def listing_reactivate(request, pk):
     listing = get_object_or_404(Listing.objects.filter(is_active=False), pk=pk)
     return render(request, "manage/listing_reactivate.html", {
         "listing": listing, "nav": "listings",
+    })
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def listing_price(request, pk):
+    """Change an active listing's asking price and band with an atomic audit event."""
+    if request.method == "POST":
+        form = ListingPriceForm(request.POST)
+        with transaction.atomic():
+            listing = get_object_or_404(Listing.active.select_for_update(), pk=pk)
+            if form.is_valid():
+                price = form.cleaned_data["price"]
+                old_price = listing.price
+                if price != old_price:
+                    listing.price = price
+                    listing.last_modified_by = request.user
+                    listing.save(update_fields=[
+                        "price", "price_range", "last_modified_by", "date_updated",
+                    ])
+                    record(
+                        request.user, "price_changed", "Listing", listing.pk,
+                        f"{listing.street_address}: ${old_price:,.2f} to ${price:,.2f}.",
+                    )
+                    messages.success(request, "Listing price saved.")
+                else:
+                    messages.info(request, "The listing price is unchanged.")
+                return redirect("listings_admin:list")
+    else:
+        listing = get_object_or_404(Listing.active, pk=pk)
+        form = ListingPriceForm(initial={"price": f"{listing.price:,.0f}"})
+    return render(request, "manage/listing_price.html", {
+        "form": form, "listing": listing, "nav": "listings",
+        "price_bands": list(PriceRange.objects.values("name", "lower_value", "upper_value")),
     })
