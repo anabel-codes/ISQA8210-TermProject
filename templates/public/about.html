@@ -24,4 +24,14 @@
     </div>
   </div>
 </section>
+{# US-18. Same form as the listing page, with no listing. Emailed to the office, never stored. #}
+<section class="sec" id="write" style="padding-top:0">
+  <div class="wrap">
+    <div class="panel" style="max-width:640px">
+      <h2>Send the office a message</h2>
+      <p>Ask a general question and the office will reply by email.</p>
+      {% url 'public:general_inquiry' as contact_url %}{% include "partials/inquiry_form.html" with action=contact_url anchor="write" %}
+    </div>
+  </div>
+</section>
 {% endblock %}

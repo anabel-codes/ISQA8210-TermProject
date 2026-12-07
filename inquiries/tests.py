@@ -82,3 +82,50 @@ class ListingInquiryTests(TestCase):
         with self.settings(OFFICE_EMAIL="front@ckrealestate.com"):
             self.client.post(self.url, self.good)
         self.assertEqual(mail.outbox[0].to, ["front@ckrealestate.com"])
+
+
+class GeneralInquiryTests(TestCase):
+    """US-18: the profile page form reuses the same form and email code, with no listing."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.url = reverse("public:general_inquiry")
+        cls.about = reverse("public:about")
+        cls.good = {"name": "Pat Visitor", "email": "pat@example.org", "message": "Do you work in Papillion?"}
+
+    def test_profile_page_has_the_contact_form(self):
+        response = self.client.get(self.about)
+        self.assertContains(response, f'action="{self.url}#write"')
+        for field in ("name", "email", "message"):
+            self.assertContains(response, f'name="{field}"')
+
+    def test_message_is_emailed_to_the_office_with_contact_details(self):
+        response = self.client.post(self.url, self.good)
+        self.assertRedirects(response, f"{self.about}?inquiry=sent#write", fetch_redirect_response=False)
+        self.assertEqual(len(mail.outbox), 1)
+        sent = mail.outbox[0]
+        self.assertEqual(sent.to, ["office@ckrealestate.example"])
+        self.assertEqual(sent.reply_to, ["pat@example.org"])
+        for text in ("Pat Visitor", "pat@example.org", "Do you work in Papillion?"):
+            self.assertIn(text, sent.body)
+        self.assertNotIn("Listing:", sent.body)
+        self.assertContains(self.client.get(f"{self.about}?inquiry=sent"), "Your message was sent")
+
+    def test_invalid_email_shows_errors_on_the_profile_page(self):
+        response = self.client.post(self.url, {**self.good, "email": "nope"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "does not look right")
+        self.assertContains(response, "About the broker")
+        self.assertContains(response, 'value="Pat Visitor"')
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_sending_failure_is_logged_and_explained(self):
+        with patch("django.core.mail.message.EmailMessage.send", side_effect=SMTPException("down")):
+            with self.assertLogs("inquiries", level="ERROR") as logs:
+                response = self.client.post(self.url, self.good)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "could not be sent")
+        self.assertIn("Do you work in Papillion?", logs.output[0])
+
+    def test_only_post_is_accepted(self):
+        self.assertEqual(self.client.get(self.url).status_code, 405)
