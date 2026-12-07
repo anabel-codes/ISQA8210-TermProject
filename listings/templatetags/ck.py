@@ -148,13 +148,16 @@ FIELD_IDS = {
     "street_address": "aStreet", "neighborhood": "aHood", "zip_code": "aZip", "property_type": "aType",
     "bedrooms": "aBeds", "bathrooms": "aBaths", "square_feet": "aSqft", "lot_size": "aLot",
     "year_built": "aYear", "garage_spaces": "aGarage", "features": "aFeat", "price": "aPrice",
-    "description": "aDesc", "latitude": "aMap", "longitude": "aMap",
+    "description": "aDesc", "city": "aCity",
+    # profile form (US-17)
+    "broker_name": "pName", "biography": "pBio", "portrait_image_file": "pPortrait", "remove_portrait": "pPortrait",
+    "office_address": "pAddress", "phone": "pPhone", "email": "pEmail", "website": "pWebsite",
 }
 
 
 @register.filter
 def field_anchor(name):
-    """Id of the add-listing input for a form field, so the error summary can link to it."""
+    """Id of the add-listing or profile input for a form field, so the error summary can link to it."""
     return FIELD_IDS.get(name, "addForm")
 
 
@@ -171,3 +174,12 @@ def initials(user):
         return ""
     first, last = (user.first_name or user.username).strip(), (user.last_name or "").strip()
     return (first[:1] + last[:1] if last else first[:2]).upper()
+
+
+@register.filter
+def get_item(mapping, key):
+    """Return mapping[key], or None when there is no mapping or key (US-04 photo slots)."""
+    try:
+        return mapping.get(key)
+    except AttributeError:
+        return None

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load ck %}
+{% block title %}About {{ contact.broker_name }} | CK Real Estate{% endblock %}
+{% block description %}Meet {{ contact.broker_name }}, broker at CK Real Estate in Omaha. Read the bio and find the office address, phone number, website and email.{% endblock %}
+{% block page %}about{% endblock %}
+{% block content %}
+{# US-17. Real values come from SiteProfile; until Carlos fills it in, the [bracketed] placeholders show. #}
+<section class="sec" style="padding-top:clamp(110px,14vw,150px)">
+  <div class="wrap ab-intro">
+    <div>
+      <p class="eyebrow">About the broker</p>
+      <h1 class="title">{{ contact.broker_name }}</h1>
+      <div class="lead bio">{% if profile %}{{ bio_html|safe }}{% else %}<p>{{ contact.biography }}</p>{% endif %}</div>
+      <div class="about-rows">
+        <div class="copy-row">{% icon 'pin' %}<span>{{ contact.office_address }}</span><button type="button" class="copy-btn" data-copy="{{ contact.office_address }}" data-copy-label="Address" aria-label="Copy office address">{% icon 'copy' %}</button></div>
+        <div class="copy-row">{% icon 'phone' %}<span>{% if profile %}<a href="tel:{{ phone_href }}">{{ contact.phone }}</a>{% else %}{{ contact.phone }}{% endif %}</span><button type="button" class="copy-btn" data-copy="{{ contact.phone }}" data-copy-label="Phone number" aria-label="Copy phone number">{% icon 'copy' %}</button></div>
+        <div class="copy-row">{% icon 'mail' %}<span>{% if profile %}<a href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% else %}{{ contact.email }}{% endif %}</span><button type="button" class="copy-btn" data-copy="{{ contact.email }}" data-copy-label="Email address" aria-label="Copy email address">{% icon 'copy' %}</button></div>
+        {% if contact.website %}<div class="copy-row">{% icon 'globe' %}<span>{% if profile %}<a href="{{ contact.website }}" target="_blank" rel="noopener noreferrer">{{ contact.website }}</a>{% else %}{{ contact.website }}{% endif %}</span><button type="button" class="copy-btn" data-copy="{{ contact.website }}" data-copy-label="Website" aria-label="Copy website address">{% icon 'copy' %}</button></div>{% endif %}
+      </div>
+    </div>
+    <div class="ab-art portrait">
+      {% if profile and profile.portrait_image_file %}<img src="{{ profile.portrait_image_file.url }}" alt="Portrait of {{ contact.broker_name }}" width="800" height="800" decoding="async" fetchpriority="high">{% else %}{% include "partials/portrait_placeholder.html" %}{% endif %}
+      <div class="ab-badge"><span class="bi">{% icon 'award' %}</span><div><b>{{ contact.broker_name }}</b><small>Broker, CK Real Estate</small></div></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

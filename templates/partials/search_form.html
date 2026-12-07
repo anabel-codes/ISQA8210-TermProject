@@ -12,5 +12,5 @@
     <option value="" data-ic="tag">Any price</option>
     {% for b in bands %}<option value="{{ b.pk }}" data-ic="tag"{% if filters.band == b.pk|stringformat:"s" %} selected{% endif %}>{{ b.name }}</option>{% endfor %}
   </select></div>
-  <button class="btn btn-dark go" type="submit">{% icon 'search' %}Show homes</button>
+  <button class="btn btn-dark go" type="submit" name="search" value="1">{% icon 'search' %}Show homes</button>
 </form>

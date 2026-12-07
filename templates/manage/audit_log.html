@@ -1,0 +1,45 @@
+{% extends "base_admin.html" %}
+{% block title %}Activity{% endblock %}
+{% block heading %}Activity{% endblock %}
+{% block subheading %}Read-only history of administrator changes, log ins, and log outs.{% endblock %}
+{% block content %}
+<section class="card fs">
+  <form method="get" aria-label="Activity filters">
+    {{ form.as_p }}
+    <div class="ck-acts">
+      <button class="pbtn acc" type="submit">Apply filters</button>
+      <a class="pbtn ghost" href="{% url 'reports:activity' %}">Clear filters</a>
+    </div>
+  </form>
+  <p>Dates and times use America/Chicago. Picked ranges include both dates. Last 7 and 30 days include today.</p>
+  {% if form.listing.value %}<p>History for listing #{{ form.listing.value }}. <a href="{% url 'listings_admin:list' %}">Back to listings</a></p>{% endif %}
+  <a class="pbtn ghost" href="?{% if keep %}{{ keep }}&amp;{% endif %}format=csv">Export matching events as CSV</a>
+</section>
+<section class="card c-table pg-card">
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>When (America/Chicago)</th><th>Who</th><th>Action</th><th>Item</th><th>What changed</th></tr></thead>
+      <tbody>
+      {% for event in page %}
+        <tr>
+          <td>{{ event.date_time|date:"M j, Y g:i:s A T" }}</td>
+          <td>{{ event.actor }}</td>
+          <td>{{ event.action }}</td>
+          <td>{% if event.entity_name == 'Listing' %}<a href="{% url 'reports:activity' %}?listing={{ event.entity_id }}">{{ event.item }}</a>{% else %}{{ event.item }}{% endif %}</td>
+          <td>{{ event.change_summary }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">No matching events.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="tbl-pager">
+    <p class="tbl-info">{{ page.paginator.count }} matching event{{ page.paginator.count|pluralize }}. Page {{ page.number }} of {{ page.paginator.num_pages }}.</p>
+    <nav class="pages" aria-label="Activity pages">
+      {% if page.has_previous %}<a class="pg" href="?{{ keep }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+      {% if page.has_next %}<a class="pg" href="?{{ keep }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+    </nav>
+  </div>
+</section>
+{% endblock %}

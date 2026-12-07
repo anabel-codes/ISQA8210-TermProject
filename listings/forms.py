@@ -6,20 +6,24 @@ rules first (static/js/admin.js), but this form is what decides.
 
 import datetime
 import re
-from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation
 
 import nh3
 from django import forms
+from django.utils import timezone
 from django.utils.html import strip_tags
 
-from .models import Listing
+from . import photos
+from .models import Listing, ListingStatus
 
 ZIP_RE = re.compile(r"^\d{5}$")
+CITY_RE = re.compile(r"^[A-Za-z][A-Za-z .'-]*$")
 RICH_TAGS = {"p", "br", "strong", "em", "b", "i", "u", "ol", "ul", "li", "a"}
 RICH_ATTRS = {"a": {"href"}}
 FEATURE_SEPARATOR = ";"
 REQUIRED = {
     "street_address": "Enter the street address, for example 4812 Underwood Avenue.",
+    "city": "Enter the city, for example Omaha, Millard or Papillion.",
     "neighborhood": "Pick the neighborhood.",
     "zip_code": "Enter the five-digit ZIP code.",
     "property_type": "Pick the home type.",
@@ -30,7 +34,6 @@ REQUIRED = {
     "price": "Enter the asking price, at least $1,000.",
     "description": "Write at least a few sentences (40 characters or more).",
 }
-SIX_PLACES = Decimal("0.000001")
 
 
 def clean_rich_text(html):
@@ -41,6 +44,22 @@ def clean_rich_text(html):
 def plain_length(html):
     """Count visible description characters after stripping markup and collapsing whitespace."""
     return len(" ".join(strip_tags(html or "").split()))
+
+
+def clean_listing_price(raw):
+    """Validate and normalize asking prices for creation and price changes."""
+    raw = (raw or "").replace(",", "").replace("$", "").strip()
+    try:
+        value = Decimal(raw)
+    except InvalidOperation:
+        raise forms.ValidationError("Enter the price as a number, like 425,000.")
+    if not value.is_finite():
+        raise forms.ValidationError("Enter the price as a number, like 425,000.")
+    if value < 1000:
+        raise forms.ValidationError("Enter the asking price, at least $1,000.")
+    if value > 50_000_000:
+        raise forms.ValidationError("That price looks too high. Check the number of zeros.")
+    return value.quantize(Decimal("1"))
 
 
 class ListingForm(forms.ModelForm):
@@ -54,10 +73,9 @@ class ListingForm(forms.ModelForm):
         model = Listing
         fields = [
             "street_address",
+            "city",
             "neighborhood",
             "zip_code",
-            "latitude",
-            "longitude",
             "property_type",
             "bedrooms",
             "bathrooms",
@@ -71,6 +89,7 @@ class ListingForm(forms.ModelForm):
         ]
         labels = {
             "street_address": "Street address",
+            "city": "City",
             "zip_code": "ZIP code",
             "property_type": "Home type",
             "square_feet": "Finished size",
@@ -80,8 +99,6 @@ class ListingForm(forms.ModelForm):
         }
         widgets = {
             "description": forms.Textarea(attrs={"rows": 8}),
-            "latitude": forms.HiddenInput(),
-            "longitude": forms.HiddenInput(),
         }
 
     def __init__(self, *args, **kwargs):
@@ -103,23 +120,19 @@ class ListingForm(forms.ModelForm):
             raise forms.ValidationError("Enter the full street address, like 4812 Underwood Avenue.")
         return value
 
+    def clean_city(self):
+        """Normalize whitespace and accept a Nebraska city name such as Omaha, Millard or Papillion."""
+        value = " ".join((self.cleaned_data.get("city") or "").split())
+        if not 2 <= len(value) <= 60 or not CITY_RE.match(value):
+            raise forms.ValidationError("Enter the city name using letters only, like Papillion.")
+        return value
+
     def clean_price(self):
         """Parse a finite asking price from $1,000 to $50,000,000 and round to whole dollars."""
-        raw = (self.cleaned_data.get("price") or "").replace(",", "").replace("$", "").strip()
-        try:
-            value = Decimal(raw)
-        except InvalidOperation:
-            raise forms.ValidationError("Enter the price as a number, like 425,000.")
-        if not value.is_finite():
-            raise forms.ValidationError("Enter the price as a number, like 425,000.")
-        if value < 1000:
-            raise forms.ValidationError("Enter the asking price, at least $1,000.")
-        if value > 50_000_000:
-            raise forms.ValidationError("That price looks too high. Check the number of zeros.")
-        return value.quantize(Decimal("1"))
+        return clean_listing_price(self.cleaned_data.get("price"))
 
     def clean_zip_code(self):
-        """Require the five-digit ZIP format used by Omaha listings."""
+        """Require a five-digit ZIP code."""
         value = self.cleaned_data["zip_code"].strip()
         if not ZIP_RE.match(value):
             raise forms.ValidationError("Use 5 digits, like 68132.")
@@ -198,26 +211,102 @@ class ListingForm(forms.ModelForm):
             raise forms.ValidationError("Write at least 40 characters so buyers know what the house is like.")
         return html
 
-    def _clean_coord(self, name, limit):
-        """Validate a geographic coordinate and preserve six decimal places."""
-        value = self.cleaned_data.get(name)
-        if value is None:
-            return None
-        if not -limit <= value <= limit:
-            raise forms.ValidationError("That map pin is off the map. Click the map again.")
-        return value.quantize(SIX_PLACES, rounding=ROUND_HALF_UP)
-
-    def clean_latitude(self):
-        """Validate the optional north/south coordinate within ninety degrees of the equator."""
-        return self._clean_coord("latitude", 90)
-
-    def clean_longitude(self):
-        """Validate the optional east/west coordinate within one hundred eighty degrees."""
-        return self._clean_coord("longitude", 180)
+class ListingStatusForm(forms.Form):
+    status = forms.ModelChoiceField(
+        queryset=ListingStatus.objects.filter(
+            name__in=(ListingStatus.AVAILABLE, ListingStatus.PENDING, ListingStatus.SOLD)
+        ).order_by("pk"),
+        empty_label=None,
+    )
+    date_sold = forms.DateField(
+        required=False,
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        help_text="Required for Sold listings. Use today or an earlier date.",
+    )
 
     def clean(self):
-        """Discard a partial map pin so latitude and longitude are always stored together."""
-        data = super().clean()
-        if (data.get("latitude") is None) != (data.get("longitude") is None):
-            data["latitude"] = data["longitude"] = None
-        return data
+        cleaned = super().clean()
+        status = cleaned.get("status")
+        if status is None:
+            return cleaned
+        if status.name != ListingStatus.SOLD:
+            cleaned["date_sold"] = None
+        elif "date_sold" not in self.errors:
+            date_sold = cleaned.get("date_sold")
+            if date_sold is None:
+                self.add_error("date_sold", "Enter the date the listing sold.")
+            elif date_sold > timezone.localdate():
+                self.add_error("date_sold", "The sale date cannot be in the future.")
+        return cleaned
+
+
+class ListingPriceForm(forms.Form):
+    price = forms.CharField(
+        label="New price", help_text="Commas and a dollar sign are fine, for example $425,000.",
+        error_messages={"required": REQUIRED["price"]},
+    )
+
+    def clean_price(self):
+        """Use the same asking-price rules as listing creation."""
+        return clean_listing_price(self.cleaned_data["price"])
+
+
+class PhotoSetForm(forms.Form):
+    """US-04: four photos in display order, each with a short description (alt text).
+
+    New listings and replacement sets require all four photographs and alt texts.
+    """
+
+    SLOTS = (1, 2, 3, 4)
+
+    def __init__(self, *args, require_all=True, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.require_all = require_all
+        for n in self.SLOTS:
+            self.fields[f"photo_{n}"] = forms.FileField(required=False, label=f"Photo {n}")
+            self.fields[f"alt_{n}"] = forms.CharField(
+                required=False, max_length=150, label=f"Description of photo {n}"
+            )
+
+    def _clean_photo(self, n):
+        upload = self.cleaned_data.get(f"photo_{n}")
+        if not upload:
+            return upload
+        if upload.size > photos.MAX_BYTES:
+            raise forms.ValidationError(f"Photo {n} is larger than 5 MB. Choose a smaller file.")
+        if photos.image_format(upload) not in photos.ALLOWED_FORMATS:
+            raise forms.ValidationError(f"Photo {n} must be a JPEG or PNG picture. Choose a different file.")
+        return upload
+
+    def clean_photo_1(self):
+        return self._clean_photo(1)
+
+    def clean_photo_2(self):
+        return self._clean_photo(2)
+
+    def clean_photo_3(self):
+        return self._clean_photo(3)
+
+    def clean_photo_4(self):
+        return self._clean_photo(4)
+
+    def clean(self):
+        cleaned = super().clean()
+        sent = [n for n in self.SLOTS if cleaned.get(f"photo_{n}")]
+        if not (self.require_all or sent):
+            return cleaned
+        for n in self.SLOTS:
+            if f"photo_{n}" in self.errors:
+                continue
+            if n not in sent:
+                self.add_error(f"photo_{n}", f"Choose a JPEG or PNG for photo {n}. All four photos are needed.")
+            elif not (cleaned.get(f"alt_{n}") or "").strip():
+                self.add_error(f"alt_{n}", f"Describe photo {n} in a few words, for example 'Front of the house'.")
+        return cleaned
+
+    def has_photos(self):
+        return all(self.cleaned_data.get(f"photo_{n}") for n in self.SLOTS)
+
+    @property
+    def slots(self):
+        return [{"n": n, "photo": self[f"photo_{n}"], "alt": self[f"alt_{n}"]} for n in self.SLOTS]
