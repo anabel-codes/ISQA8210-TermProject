@@ -1,6 +1,8 @@
 from django.urls import path
 from django.views.generic import RedirectView
 
+from siteprofile import views as siteprofile_views
+
 from . import views_admin
 
 app_name = "listings_admin"
@@ -14,4 +16,5 @@ urlpatterns = [
     path("listings/<int:pk>/status/", views_admin.listing_status, name="status"),
     path("listings/<int:pk>/reactivate/", views_admin.listing_reactivate, name="reactivate"),
     path("listings/<int:pk>/hide/", views_admin.listing_hide, name="hide"),
+    path("profile/", siteprofile_views.profile_edit, name="profile"),
 ]

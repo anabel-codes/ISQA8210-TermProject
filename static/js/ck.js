@@ -439,6 +439,8 @@ function bindShell(){
     li.addEventListener('keydown', e => { if (e.key === 'Escape'){ set(false); b.focus(); } });
     li.addEventListener('focusout', e => { if (!li.contains(e.relatedTarget)) set(false); });
   });
+  /* copy buttons (About page): data-copy holds the text, data-copy-label names it in the toast */
+  document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copyText(b.dataset.copy, b.dataset.copyLabel || 'Text'); });
   /* links to a section of the page you are on scroll instead of reloading */
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href*="#"]'); if (!a) return;

@@ -1,0 +1,49 @@
+{% extends "base_admin.html" %}
+{% load static ck %}
+{% block title %}Profile{% endblock %}
+{% block heading %}Profile{% endblock %}
+{% block subheading %}What visitors read on the About page.{% endblock %}
+{% block vendor_css %}
+<link rel="stylesheet" href="{% static 'vendor/quill.snow.css' %}">
+{% endblock %}
+{% block content %}
+{# US-17. Field names are the Django form's; admin.js turns #pBio into the rich-text editor. #}
+<form class="pf" id="pfForm" method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  <div class="pf-main">
+    <div class="pg-intro"><h2>Broker profile</h2><p>One profile for the whole site. <a href="{% url 'public:about' %}" target="_blank" rel="noopener">See the About page</a></p></div>
+    <div class="err-sum" id="errSum" role="alert" tabindex="-1"{% if not form.errors %} hidden{% endif %}>{% if form.errors %}<b>{% icon 'alert' %}Fix {{ form.errors|length }} thing{{ form.errors|length|pluralize }} before saving</b><ul>{% for name, errs in form.errors.items %}<li><a href="#{{ name|field_anchor }}">{{ errs.0 }}</a></li>{% endfor %}</ul>{% endif %}</div>
+    <section class="card fs">
+      <div class="fs-h"><span class="fs-n">1</span><div><h2>Portrait</h2><p>JPEG or PNG, up to 5 MB. A head-and-shoulders photo works best. It is cropped to a square.</p></div></div>
+      <div class="fld{% if form.portrait_image_file.errors %} err{% endif %}">
+        <div class="pf-port">
+          <div class="pf-ph">{% if portrait_url %}<img src="{{ portrait_url }}" alt="Current portrait">{% else %}{% icon 'user' %}{% endif %}</div>
+          <div><b>{% if portrait_url %}Current portrait{% else %}No portrait yet{% endif %}</b><small>Visitors see a placeholder until you add one.</small>
+            <div class="pf-pb"><label for="pPortrait" class="sr">Choose a portrait photo</label><input id="pPortrait" name="portrait_image_file" type="file" accept="image/jpeg,image/png">{% if portrait_url %}<label class="check"><input type="checkbox" name="remove_portrait" value="on"{% if form.remove_portrait.value %} checked{% endif %}> Remove the portrait</label>{% endif %}</div>
+          </div>
+        </div>
+        {% include "partials/afield.html" with field=form.portrait_image_file %}
+      </div>
+    </section>
+    <section class="card fs">
+      <div class="fs-h"><span class="fs-n">2</span><div><h2>Name and bio</h2><p>A few sentences: how long you have sold homes in Omaha, which neighborhoods you know, how you work with people.</p></div></div>
+      <div class="fld{% if form.broker_name.errors %} err{% endif %}"><label for="pName">Broker name</label><input id="pName" name="broker_name" maxlength="100" autocomplete="off" placeholder="Carlos Kosala" value="{{ form.broker_name.value|default:'' }}"{% if form.broker_name.errors %} aria-invalid="true"{% endif %}>{% include "partials/afield.html" with field=form.broker_name %}</div>
+      <div class="fld{% if form.biography.errors %} err{% endif %}"><label for="pBio">Bio</label><textarea id="pBio" name="biography" rows="8" placeholder="Write a few sentences about the broker.">{{ form.biography.value|default:'' }}</textarea><small class="f-hint" id="pBioCount"></small>{% include "partials/afield.html" with field=form.biography %}</div>
+    </section>
+    <section class="card fs">
+      <div class="fs-h"><span class="fs-n">3</span><div><h2>Contact details</h2><p>These show on the About page and in the site footer.</p></div></div>
+      <div class="fld{% if form.office_address.errors %} err{% endif %}"><label for="pAddress">Office address</label><input id="pAddress" name="office_address" maxlength="200" autocomplete="off" placeholder="1234 Farnam Street, Omaha, NE 68102" value="{{ form.office_address.value|default:'' }}"{% if form.office_address.errors %} aria-invalid="true"{% endif %}>{% include "partials/afield.html" with field=form.office_address %}</div>
+      <div class="g2">
+        <div class="fld{% if form.phone.errors %} err{% endif %}"><label for="pPhone">Phone</label><input id="pPhone" name="phone" type="tel" maxlength="20" inputmode="tel" autocomplete="off" placeholder="(402) 555-0100" value="{{ form.phone.value|default:'' }}"{% if form.phone.errors %} aria-invalid="true"{% endif %}>{% include "partials/afield.html" with field=form.phone %}</div>
+        <div class="fld{% if form.email.errors %} err{% endif %}"><label for="pEmail">Email</label><input id="pEmail" name="email" type="email" maxlength="254" autocomplete="off" placeholder="office@example.com" value="{{ form.email.value|default:'' }}"{% if form.email.errors %} aria-invalid="true"{% endif %}>{% include "partials/afield.html" with field=form.email %}</div>
+      </div>
+      <div class="fld{% if form.website.errors %} err{% endif %}"><label for="pWebsite">Website<span class="u">optional</span></label><input id="pWebsite" name="website" type="url" maxlength="255" autocomplete="off" placeholder="https://www.example.com" value="{{ form.website.value|default:'' }}"{% if form.website.errors %} aria-invalid="true"{% endif %}>{% include "partials/afield.html" with field=form.website %}</div>
+    </section>
+    <div class="pf-acts" style="display:flex;gap:10px;flex-wrap:wrap"><button class="pbtn acc" type="submit" id="saveBtn">{% icon 'check' %}Save profile</button><a class="pbtn ghost" href="{% url 'listings_admin:list' %}">Cancel</a></div>
+  </div>
+</form>
+{% endblock %}
+{% block vendor_js %}
+<script src="{% static 'vendor/purify.min.js' %}" defer></script>
+<script src="{% static 'vendor/quill.js' %}" defer></script>
+{% endblock %}

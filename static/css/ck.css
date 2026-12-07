@@ -1352,3 +1352,12 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
 .broker-name{font:600 .9rem var(--font-body);color:var(--muted);white-space:nowrap}
 @media (max-width:1100px){.broker-name{display:none}}
 .broker-name-m{font:600 .95rem var(--font-body);margin:0 0 12px}
+/* ---------- broker profile (US-17) ---------- */
+.ab-art.portrait{aspect-ratio:1/1;width:100%;max-width:520px;margin-inline:auto}
+.ab-art.portrait img{width:100%;height:100%;object-fit:cover;display:block}
+.bio{max-width:60ch}
+.about-rows{margin-top:22px;max-width:56ch}
+.about-rows .copy-row span{white-space:normal;overflow-wrap:anywhere;user-select:text}
+.about-rows .copy-row a{color:inherit;transition:color .2s}
+.about-rows .copy-row a:hover{color:var(--accent-text)}
+@media (max-width:900px){.ab-art.portrait{max-width:420px}}
