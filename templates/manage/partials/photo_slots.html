@@ -1,0 +1,16 @@
+{# US-04. Four slots in display order. Photo 1 is the cover shown on listing cards. #}
+{% load ck %}
+{% if optional %}<p class="muted" style="margin:0 0 12px">Optional now. If you choose any photo, choose all four and describe each one.</p>{% endif %}
+<div class="photo-slots">
+  {% for s in photo_form.slots %}
+  <div class="fld photo-slot{% if s.photo.errors or s.alt.errors %} err{% endif %}">
+    <label for="photo{{ s.n }}">Photo {{ s.n }}{% if s.n == 1 %} (cover){% endif %}</label>
+    {% with cur=existing|get_item:s.n %}{% if cur %}<img class="photo-cur" src="{{ cur.image_file.url }}" alt="{{ cur.alternative_text }}" width="120">{% endif %}{% endwith %}
+    <input id="photo{{ s.n }}" name="photo_{{ s.n }}" type="file" accept="image/jpeg,image/png">
+    {% include "partials/afield.html" with field=s.photo %}
+    <label for="alt{{ s.n }}" class="sr">Description of photo {{ s.n }}</label>
+    <input id="alt{{ s.n }}" name="alt_{{ s.n }}" maxlength="150" placeholder="Short description, for example Front of the house" value="{{ s.alt.value|default:'' }}">
+    {% include "partials/afield.html" with field=s.alt %}
+  </div>
+  {% endfor %}
+</div>

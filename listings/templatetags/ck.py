@@ -174,3 +174,12 @@ def initials(user):
         return ""
     first, last = (user.first_name or user.username).strip(), (user.last_name or "").strip()
     return (first[:1] + last[:1] if last else first[:2]).upper()
+
+
+@register.filter
+def get_item(mapping, key):
+    """Return mapping[key], or None when there is no mapping or key (US-04 photo slots)."""
+    try:
+        return mapping.get(key)
+    except AttributeError:
+        return None

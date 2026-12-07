@@ -1248,3 +1248,8 @@ a.kpi{color:inherit}
 .tbl th[aria-sort="descending"] button.th-sort::after{opacity:1}
 #dashInfo{margin:10px 4px 0;font-size:.85rem;color:var(--muted)}
 .tbl tr[hidden]{display:none}
+
+/* US-04 photo slots */
+.photo-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.photo-slot input[type=file]{width:100%;padding:8px 0}
+.photo-slot .photo-cur{display:block;margin:6px 0;border-radius:6px;max-width:100%;height:auto}

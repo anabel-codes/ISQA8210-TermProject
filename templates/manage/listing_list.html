@@ -45,7 +45,7 @@
       {% for l in page %}
         <tr>
           <td class="ck"><input type="checkbox" class="rck" aria-label="Select {{ l.street_address }}"></td>
-          <td><div class="prop"><span class="thumb" data-thumb="{{ l|thumb_seed }}"></span><span><b>{{ l.street_address }}</b><small>{{ l.neighborhood }}, {{ l.city }}, {{ l.state }} {{ l.zip_code }}</small><a href="{% url 'reports:activity' %}?listing={{ l.pk }}" aria-label="Activity for {{ l.street_address }}">History</a></span></div></td>
+          <td><div class="prop"><span class="thumb" data-thumb="{{ l|thumb_seed }}"></span><span><b>{{ l.street_address }}</b><small>{{ l.neighborhood }}, {{ l.city }}, {{ l.state }} {{ l.zip_code }}</small><a href="{% url 'reports:activity' %}?listing={{ l.pk }}" aria-label="Activity for {{ l.street_address }}">History</a> <a href="{% url 'listings_admin:photos' l.pk %}" aria-label="Photos for {{ l.street_address }}">Photos</a></span></div></td>
           <td>{{ l.property_type }}</td>
           <td class="price">{{ l.price|money }}{% if l.is_active %}<br><a href="{% url 'listings_admin:price' l.pk %}" aria-label="Change price for {{ l.street_address }}">Change price</a>{% endif %}</td>
           <td><span class="st {{ l.current_status|status_class }}">{{ l.current_status }}</span>{% if l.is_active %}<br><a href="{% url 'listings_admin:status' l.pk %}" aria-label="Change status for {{ l.street_address }}">Change status</a>{% if l.current_status.name == "Sold" %}<br><a href="{% url 'listings_admin:hide' l.pk %}" aria-label="Hide {{ l.street_address }} from public site">Hide from public site</a>{% endif %}{% else %}<br><a href="{% url 'listings_admin:reactivate' l.pk %}" aria-label="Show {{ l.street_address }} again">Show again</a>{% endif %}</td>

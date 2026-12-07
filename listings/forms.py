@@ -13,6 +13,7 @@ from django import forms
 from django.utils import timezone
 from django.utils.html import strip_tags
 
+from . import photos
 from .models import Listing, ListingStatus
 
 ZIP_RE = re.compile(r"^\d{5}$")
@@ -248,3 +249,65 @@ class ListingPriceForm(forms.Form):
     def clean_price(self):
         """Use the same asking-price rules as listing creation."""
         return clean_listing_price(self.cleaned_data["price"])
+
+
+class PhotoSetForm(forms.Form):
+    """US-04: four photos in display order, each with a short description (alt text).
+
+    On the add-listing page photos are optional, but a partial set is an error. The
+    Replace photos page passes require_all=True, so all four must be sent.
+    """
+
+    SLOTS = (1, 2, 3, 4)
+
+    def __init__(self, *args, require_all=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.require_all = require_all
+        for n in self.SLOTS:
+            self.fields[f"photo_{n}"] = forms.FileField(required=False, label=f"Photo {n}")
+            self.fields[f"alt_{n}"] = forms.CharField(
+                required=False, max_length=150, label=f"Description of photo {n}"
+            )
+
+    def _clean_photo(self, n):
+        upload = self.cleaned_data.get(f"photo_{n}")
+        if not upload:
+            return upload
+        if upload.size > photos.MAX_BYTES:
+            raise forms.ValidationError(f"Photo {n} is larger than 5 MB. Choose a smaller file.")
+        if photos.image_format(upload) not in photos.ALLOWED_FORMATS:
+            raise forms.ValidationError(f"Photo {n} must be a JPEG or PNG picture. Choose a different file.")
+        return upload
+
+    def clean_photo_1(self):
+        return self._clean_photo(1)
+
+    def clean_photo_2(self):
+        return self._clean_photo(2)
+
+    def clean_photo_3(self):
+        return self._clean_photo(3)
+
+    def clean_photo_4(self):
+        return self._clean_photo(4)
+
+    def clean(self):
+        cleaned = super().clean()
+        sent = [n for n in self.SLOTS if cleaned.get(f"photo_{n}")]
+        if not (self.require_all or sent):
+            return cleaned
+        for n in self.SLOTS:
+            if f"photo_{n}" in self.errors:
+                continue
+            if n not in sent:
+                self.add_error(f"photo_{n}", f"Choose a JPEG or PNG for photo {n}. All four photos are needed.")
+            elif not (cleaned.get(f"alt_{n}") or "").strip():
+                self.add_error(f"alt_{n}", f"Describe photo {n} in a few words, for example 'Front of the house'.")
+        return cleaned
+
+    def has_photos(self):
+        return all(self.cleaned_data.get(f"photo_{n}") for n in self.SLOTS)
+
+    @property
+    def slots(self):
+        return [{"n": n, "photo": self[f"photo_{n}"], "alt": self[f"alt_{n}"]} for n in self.SLOTS]

@@ -12,6 +12,7 @@ urlpatterns = [
     path("", RedirectView.as_view(pattern_name="listings_admin:list", permanent=False), name="home"),
     path("listings/", views_admin.admin_listing_list, name="list"),
     path("listings/new/", views_admin.listing_create, name="create"),
+    path("listings/<int:pk>/photos/", views_admin.listing_photos, name="photos"),
     path("listings/<int:pk>/price/", views_admin.listing_price, name="price"),
     path("listings/<int:pk>/status/", views_admin.listing_status, name="status"),
     path("listings/<int:pk>/reactivate/", views_admin.listing_reactivate, name="reactivate"),

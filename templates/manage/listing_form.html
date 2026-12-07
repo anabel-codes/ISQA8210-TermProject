@@ -8,7 +8,7 @@
 {% endblock %}
 {% block content %}
 {# US-03. Field names are the Django form's; ids match the prototype so admin.js and admin.css apply as they are. #}
-<form class="add" id="addForm" method="post" novalidate>
+<form class="add" id="addForm" method="post" enctype="multipart/form-data" novalidate>
   {% csrf_token %}
   <div class="add-main">
     <div class="pg-intro"><h2 id="formTitle">New listing</h2><p id="formSub">Fill in the house details. It goes up on the public site as <b>Available</b>.</p></div>
@@ -47,8 +47,8 @@
       <div class="fld{% if form.description.errors %} err{% endif %}"><label for="aDesc" class="sr">Description</label><textarea id="aDesc" name="description" rows="8" placeholder="Describe the house in plain words. Leave a blank line between paragraphs.">{{ form.description.value|default:'' }}</textarea><small class="f-hint" id="dCount"></small>{% include "partials/afield.html" with field=form.description %}</div>
     </section>
     <section class="card fs" id="phSec">
-      <div class="fs-h"><span class="fs-n">5</span><div><h2>Photos</h2><p>Exactly four, JPEG or PNG, up to 5 MB each. A floor plan can be one of the four.</p></div></div>
-      <p class="muted" style="margin:0">Photo uploads are not available yet. The preview and missing-photo slots use labeled stock photography.</p>
+      <div class="fs-h"><span class="fs-n">5</span><div><h2>Photos</h2><p>Exactly four, JPEG or PNG, up to 5 MB each. A floor plan can be one of the four. You can add them later with Photos on the listings page.</p></div></div>
+      {% include "manage/partials/photo_slots.html" with photo_form=photo_form optional=True %}
     </section>
   </div>
   <aside class="add-side">

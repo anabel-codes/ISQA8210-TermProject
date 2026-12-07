@@ -12,8 +12,9 @@ from django.views.decorators.http import require_http_methods
 from accounts.mixins import admin_required
 from reports.audit import record
 
-from .forms import ListingForm, ListingPriceForm, ListingStatusForm
-from .models import Listing, ListingStatus, Neighborhood, PriceRange, PropertyType
+from . import photos
+from .forms import ListingForm, ListingPriceForm, ListingStatusForm, PhotoSetForm
+from .models import Listing, ListingPhoto, ListingStatus, Neighborhood, PriceRange, PropertyType
 
 PER_PAGE = (10, 25, 50)
 SORTS = {
@@ -117,7 +118,10 @@ def admin_listing_list(request):
 def listing_create(request):
     """Render the protected form on GET; validate POST and atomically save the owner, Available status and audit event."""
     form = ListingForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
+    photo_form = PhotoSetForm(request.POST or None, request.FILES or None)
+    listing_ok = form.is_valid() if request.method == "POST" else False
+    photos_ok = photo_form.is_valid() if request.method == "POST" else False
+    if request.method == "POST" and listing_ok and photos_ok:
         listing = form.save(commit=False)
         listing.current_status = ListingStatus.objects.get(name=ListingStatus.AVAILABLE)
         listing.administrator = request.user
@@ -128,12 +132,16 @@ def listing_create(request):
                 request.user, "created", "Listing", listing.pk,
                 f"Added {listing.street_address} at ${listing.price:,.0f}",
             )
+            if photo_form.has_photos():
+                save_photo_set(listing, photo_form)
+                record(request.user, "photos_saved", "Listing", listing.pk, f"Saved four photos for {listing.street_address}.")
         messages.success(request, "Listing saved. It is on the public site as Available.")
         return redirect("listings_admin:list")
-    if request.method == "POST" and form.errors:
+    if request.method == "POST" and (form.errors or photo_form.errors):
         messages.error(request, "The listing was not saved. Check the marked fields and try again.")
     return render(request, "manage/listing_form.html", {
         "form": form,
+        "photo_form": photo_form,
         "nav": "add",
         "type_names": {str(t.pk): t.name for t in PropertyType.objects.all()},
         "hood_names": {str(h.pk): h.name for h in Neighborhood.objects.all()},
@@ -270,4 +278,47 @@ def listing_price(request, pk):
     return render(request, "manage/listing_price.html", {
         "form": form, "listing": listing, "nav": "listings",
         "price_bands": list(PriceRange.objects.values("name", "lower_value", "upper_value")),
+    })
+
+
+def save_photo_set(listing, photo_form):
+    """Replace a listing's photos with the four validated uploads, resized, in slot order.
+
+    Call inside transaction.atomic(). Old image files are removed from disk only after the commit.
+    """
+    old_files = [photo.image_file for photo in listing.photos.all()]
+    listing.photos.all().delete()
+    for n in PhotoSetForm.SLOTS:
+        photo = ListingPhoto(
+            listing=listing, display_order=n,
+            alternative_text=photo_form.cleaned_data[f"alt_{n}"].strip(),
+        )
+        photo.image_file.save(f"listing-{listing.pk}-photo-{n}.jpg", photos.resized_jpeg(photo_form.cleaned_data[f"photo_{n}"]), save=False)
+        photo.save()
+    transaction.on_commit(lambda: [f.delete(save=False) for f in old_files if f.name])
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def listing_photos(request, pk):
+    """US-04 Replace photos page: swap or reorder the four photos of one listing."""
+    listing = get_object_or_404(Listing, pk=pk)
+    existing = list(listing.photos.all())
+    initial = {f"alt_{p.display_order}": p.alternative_text for p in existing}
+    if request.method == "POST":
+        photo_form = PhotoSetForm(request.POST, request.FILES, require_all=True)
+        if photo_form.is_valid():
+            with transaction.atomic():
+                save_photo_set(listing, photo_form)
+                listing.last_modified_by = request.user
+                listing.save(update_fields=["last_modified_by", "date_updated"])
+                record(request.user, "photos_saved", "Listing", listing.pk, f"Replaced the four photos for {listing.street_address}.")
+            messages.success(request, "Photos saved.")
+            return redirect("listings_admin:list")
+        messages.error(request, "The photos were not saved. Check the marked fields and try again.")
+    else:
+        photo_form = PhotoSetForm(initial=initial, require_all=True)
+    return render(request, "manage/listing_photos.html", {
+        "listing": listing, "photo_form": photo_form, "existing": {p.display_order: p for p in existing},
+        "nav": "listings",
     })
