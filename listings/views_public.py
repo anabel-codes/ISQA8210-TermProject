@@ -5,6 +5,7 @@ from decimal import Decimal
 from django.db.models import Count, Q
 from django.shortcuts import render
 
+from inquiries.forms import InquiryForm
 from reports.models import SearchLog
 
 from .models import Listing, Neighborhood, PriceRange, PropertyType
@@ -59,17 +60,22 @@ def home(request):
     })
 
 
+def active_listing(pk):
+    """Return one public listing with its lookups and photos, or None when it is hidden or unknown."""
+    return Listing.active.select_related(
+        "property_type", "neighborhood", "current_status"
+    ).prefetch_related("photos").filter(pk=pk).first()
+
+
 def listing_detail(request, pk):
     """US-06 details page: address, price, status, description, features, type, neighborhood, photos.
 
     Deactivated or unknown listings show a friendly page with a 404 status (Listing.active only).
     """
-    listing = Listing.active.select_related(
-        "property_type", "neighborhood", "current_status"
-    ).prefetch_related("photos").filter(pk=pk).first()
+    listing = active_listing(pk)
     if listing is None:
         return render(request, "public/listing_unavailable.html", status=404)
-    return render(request, "public/listing_detail.html", {"l": listing})
+    return render(request, "public/listing_detail.html", {"l": listing, "inquiry_form": InquiryForm()})
 
 
 def photo_credits(request):

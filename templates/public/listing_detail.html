@@ -47,7 +47,16 @@
       <aside class="pd-side">
         <div class="side-card" id="contact"><h3>Ask about this home</h3>
           <p>Write to the office and Carlos or Janet will get back to you.</p>
-          {% if "@" in office.email %}<a class="btn btn-accent lg" href="mailto:{{ office.email }}?subject={{ l.street_address|urlencode }}">{% icon 'mail' %}Email the office</a>{% endif %}
+          {% if request.GET.inquiry == "sent" %}<p class="inq-note ok" role="status">Thanks. Your message was sent to the office. They will get back to you soon.</p>{% endif %}
+          {% if inquiry_failed %}<p class="inq-note bad" role="alert">Your message could not be sent. Please call the office at {{ office.phone }} or email {{ office.email }}.</p>{% endif %}
+          <form class="form inq" method="post" action="{% url 'public:listing_inquiry' l.pk %}#contact" novalidate>
+            {% csrf_token %}
+            <div><label for="iqName">Your name</label><input id="iqName" name="name" maxlength="100" autocomplete="name" value="{{ inquiry_form.name.value|default:'' }}"{% if inquiry_form.name.errors %} aria-invalid="true" aria-describedby="iqNameErr"{% endif %}>{% if inquiry_form.name.errors %}<small class="f-err" id="iqNameErr">{{ inquiry_form.name.errors.0 }}</small>{% endif %}</div>
+            <div><label for="iqEmail">Your email</label><input id="iqEmail" name="email" type="email" maxlength="254" autocomplete="email" value="{{ inquiry_form.email.value|default:'' }}"{% if inquiry_form.email.errors %} aria-invalid="true" aria-describedby="iqEmailErr"{% endif %}>{% if inquiry_form.email.errors %}<small class="f-err" id="iqEmailErr">{{ inquiry_form.email.errors.0 }}</small>{% endif %}</div>
+            <div><label for="iqMsg">Message</label><textarea id="iqMsg" name="message" rows="5" maxlength="2000"{% if inquiry_form.message.errors %} aria-invalid="true" aria-describedby="iqMsgErr"{% endif %}>{{ inquiry_form.message.value|default:'' }}</textarea>{% if inquiry_form.message.errors %}<small class="f-err" id="iqMsgErr">{{ inquiry_form.message.errors.0 }}</small>{% endif %}</div>
+            <button class="btn btn-accent lg" type="submit">{% icon 'mail' %}Send message</button>
+          </form>
+          {% if "@" in office.email %}<p class="inq-alt">Or <a href="mailto:{{ office.email }}?subject={{ l.street_address|urlencode }}">email the office directly</a>.</p>{% endif %}
           {% if office.demo_email %}<p class="photo-note">Demo email address for testing. This inbox is not monitored.</p>{% endif %}
           <div class="copy-row">{% icon 'phone' %}<span>{{ office.phone }}</span></div>
           <div class="copy-row">{% icon 'mail' %}<span>{{ office.email }}</span></div>
