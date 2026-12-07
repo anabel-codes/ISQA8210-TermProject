@@ -21,8 +21,8 @@ The administrator accounts are shared privately. Ask the team if you need one. N
 | --- | --- | --- |
 | Sprint 2 (Nov 2 to Nov 23) | US-01 Log in, US-02 Log out, US-03 Add a listing | Original release deployed Nov 21. US-03 reopened in Review / Test after the evaluation |
 | Sprint 2 stretch | US-05 Browse all listings | Review / Test. Photo uploads depend on US-04; the course test record and project-site performance check remain open |
-| Sprint 2 fixes | Editable City, map pin and database coordinates removed, dashboard removed | Deployed to gigson2 after a database backup. Protected browser retest and teammate review remain open |
-| Sprint 3 integration | Listing details, filters, photos, price/status changes, reactivation, activity history and broker profile | Integrated for main; local tests pass. Hosted verification is pending sign-in to gigson2 |
+| Sprint 2 fixes | Editable City, map pin and database coordinates removed, dashboard removed | Merged and deployed to gigson2 after a verified database backup. Editable City and direct login verified; final Add Listing browser save remains open |
+| Sprint 3 integration | Listing details, filters, photos, price/status changes, reactivation, activity history and broker profile | Merged to main at `6787719` and deployed to gigson2; 183 hosted tests pass. Final photo-upload browser verification remains open |
 | Sprint 3 navigation | US-14 Site menu | About the Broker opens the profile page. Local Area still depends on US-23 |
 | Remaining Sprint 3 work | Featured selection (US-15), inquiry forms, monthly search report and Local Area | Acceptance and deployment remain open; see Trello for ownership |
 
@@ -158,7 +158,7 @@ python manage.py test
 python manage.py makemigrations --check --dry-run
 ```
 
-I ran all 183 Django tests locally, 12 JavaScript tests and seven deployment-helper tests; all passed. Django's configuration check was clean and the migration check found no missing migrations. The integration includes the existing migrations from the reviewed branches.
+I ran all 183 Django tests locally and on gigson2; all passed. The hosted run took 97.948 seconds. All 12 local JavaScript tests and seven deployment-helper tests also passed; the helper tests passed on gigson2 as well. Django's configuration check was clean and the migration check found no missing migrations. The integration includes the existing migrations from the reviewed branches.
 
 The tests cover login and logout, listing validation and ownership, photo count/type/size validation, image resizing, damaged JPEG rejection and rollback cleanup, public visibility, filters and completed-search logging, price/status changes, reactivation, audit history and broker-profile editing. In Chrome, I checked the missing-photo errors, price changes, Sold status and date, hide/reactivate confirmations, the resulting public listing and activity history, and the public broker profile. Browser file uploads remain pending the Chrome extension's file-access setting. The server upload and rollback tests pass.
 
