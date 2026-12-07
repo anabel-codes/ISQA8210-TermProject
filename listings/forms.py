@@ -10,9 +10,10 @@ from decimal import Decimal, InvalidOperation
 
 import nh3
 from django import forms
+from django.utils import timezone
 from django.utils.html import strip_tags
 
-from .models import Listing
+from .models import Listing, ListingStatus
 
 ZIP_RE = re.compile(r"^\d{5}$")
 CITY_RE = re.compile(r"^[A-Za-z][A-Za-z .'-]*$")
@@ -42,6 +43,22 @@ def clean_rich_text(html):
 def plain_length(html):
     """Count visible description characters after stripping markup and collapsing whitespace."""
     return len(" ".join(strip_tags(html or "").split()))
+
+
+def clean_listing_price(raw):
+    """Validate and normalize asking prices for creation and price changes."""
+    raw = (raw or "").replace(",", "").replace("$", "").strip()
+    try:
+        value = Decimal(raw)
+    except InvalidOperation:
+        raise forms.ValidationError("Enter the price as a number, like 425,000.")
+    if not value.is_finite():
+        raise forms.ValidationError("Enter the price as a number, like 425,000.")
+    if value < 1000:
+        raise forms.ValidationError("Enter the asking price, at least $1,000.")
+    if value > 50_000_000:
+        raise forms.ValidationError("That price looks too high. Check the number of zeros.")
+    return value.quantize(Decimal("1"))
 
 
 class ListingForm(forms.ModelForm):
@@ -111,18 +128,7 @@ class ListingForm(forms.ModelForm):
 
     def clean_price(self):
         """Parse a finite asking price from $1,000 to $50,000,000 and round to whole dollars."""
-        raw = (self.cleaned_data.get("price") or "").replace(",", "").replace("$", "").strip()
-        try:
-            value = Decimal(raw)
-        except InvalidOperation:
-            raise forms.ValidationError("Enter the price as a number, like 425,000.")
-        if not value.is_finite():
-            raise forms.ValidationError("Enter the price as a number, like 425,000.")
-        if value < 1000:
-            raise forms.ValidationError("Enter the asking price, at least $1,000.")
-        if value > 50_000_000:
-            raise forms.ValidationError("That price looks too high. Check the number of zeros.")
-        return value.quantize(Decimal("1"))
+        return clean_listing_price(self.cleaned_data.get("price"))
 
     def clean_zip_code(self):
         """Require a five-digit ZIP code."""
@@ -203,3 +209,42 @@ class ListingForm(forms.ModelForm):
         if plain_length(html) < 40:
             raise forms.ValidationError("Write at least 40 characters so buyers know what the house is like.")
         return html
+
+class ListingStatusForm(forms.Form):
+    status = forms.ModelChoiceField(
+        queryset=ListingStatus.objects.filter(
+            name__in=(ListingStatus.AVAILABLE, ListingStatus.PENDING, ListingStatus.SOLD)
+        ).order_by("pk"),
+        empty_label=None,
+    )
+    date_sold = forms.DateField(
+        required=False,
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        help_text="Required for Sold listings. Use today or an earlier date.",
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        status = cleaned.get("status")
+        if status is None:
+            return cleaned
+        if status.name != ListingStatus.SOLD:
+            cleaned["date_sold"] = None
+        elif "date_sold" not in self.errors:
+            date_sold = cleaned.get("date_sold")
+            if date_sold is None:
+                self.add_error("date_sold", "Enter the date the listing sold.")
+            elif date_sold > timezone.localdate():
+                self.add_error("date_sold", "The sale date cannot be in the future.")
+        return cleaned
+
+
+class ListingPriceForm(forms.Form):
+    price = forms.CharField(
+        label="New price", help_text="Commas and a dollar sign are fine, for example $425,000.",
+        error_messages={"required": REQUIRED["price"]},
+    )
+
+    def clean_price(self):
+        """Use the same asking-price rules as listing creation."""
+        return clean_listing_price(self.cleaned_data["price"])

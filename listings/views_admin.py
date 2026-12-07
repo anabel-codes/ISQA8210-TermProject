@@ -4,12 +4,15 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Q
-from django.shortcuts import redirect, render
+from django.http import HttpResponseBadRequest
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_http_methods
 
 from accounts.mixins import admin_required
 from reports.audit import record
 
-from .forms import ListingForm
+from .forms import ListingForm, ListingPriceForm, ListingStatusForm
 from .models import Listing, ListingStatus, Neighborhood, PriceRange, PropertyType
 
 PER_PAGE = (10, 25, 50)
@@ -134,4 +137,137 @@ def listing_create(request):
         "nav": "add",
         "type_names": {str(t.pk): t.name for t in PropertyType.objects.all()},
         "hood_names": {str(h.pk): h.name for h in Neighborhood.objects.all()},
+    })
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def listing_status(request, pk):
+    """Change an active listing's status and record the administrator's action."""
+    if request.method == "POST":
+        form = ListingStatusForm(request.POST)
+        with transaction.atomic():
+            listing = get_object_or_404(Listing.active.select_for_update(), pk=pk)
+            if form.is_valid():
+                status = form.cleaned_data["status"]
+                date_sold = form.cleaned_data["date_sold"]
+                old_status = listing.current_status
+                old_date = listing.date_sold
+                if (status, date_sold) != (old_status, old_date):
+                    listing.current_status = status
+                    listing.date_sold = date_sold
+                    if status.name != ListingStatus.AVAILABLE:
+                        listing.is_featured = False
+                    listing.last_modified_by = request.user
+                    listing.save(update_fields=[
+                        "current_status", "date_sold", "is_featured",
+                        "last_modified_by", "date_updated",
+                    ])
+                    summary = f"{listing.street_address}: {old_status} → {status}."
+                    if old_date != date_sold:
+                        summary += f" Sale date: {old_date or 'unset'} → {date_sold or 'unset'}."
+                    record(request.user, "status_changed", "Listing", listing.pk, summary)
+                    messages.success(request, "Listing status saved.")
+                else:
+                    messages.info(request, "The listing status and sale date are unchanged.")
+                return redirect("listings_admin:list")
+    else:
+        listing = get_object_or_404(Listing.active, pk=pk)
+        form = ListingStatusForm(initial={
+            "status": listing.current_status_id, "date_sold": listing.date_sold,
+        })
+
+    return render(request, "manage/listing_status.html", {
+        "form": form, "listing": listing, "nav": "listings",
+    })
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def listing_hide(request, pk):
+    """Confirm and hide one active Sold listing, preserving its sale and photos."""
+    with transaction.atomic():
+        listing = get_object_or_404(Listing.active.select_for_update(), pk=pk)
+        if listing.current_status.name != ListingStatus.SOLD:
+            return HttpResponseBadRequest("Only Sold listings can be hidden.")
+        if request.method == "POST":
+            listing.is_active = False
+            listing.is_featured = False
+            listing.last_modified_by = request.user
+            listing.save(update_fields=[
+                "is_active", "is_featured", "last_modified_by", "date_updated",
+            ])
+            record(
+                request.user, "hidden", "Listing", listing.pk,
+                f"Hid {listing.street_address} from the public site. Sold listing retained.",
+            )
+            messages.success(request, "Listing hidden from the public site. Its sale date and photos are kept.")
+            return redirect(reverse("listings_admin:list") + "?tab=hidden")
+    return render(request, "manage/listing_hide.html", {
+        "listing": listing, "nav": "listings",
+    })
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def listing_reactivate(request, pk):
+    """Confirm and restore the same hidden listing as Available with an audit event."""
+    if request.method == "POST":
+        with transaction.atomic():
+            listing = get_object_or_404(
+                Listing.objects.select_for_update().filter(is_active=False), pk=pk,
+            )
+            old_status = listing.current_status
+            old_date = listing.date_sold
+            listing.is_active = True
+            listing.current_status = ListingStatus.objects.get(name=ListingStatus.AVAILABLE)
+            listing.date_sold = None
+            listing.last_modified_by = request.user
+            listing.save(update_fields=[
+                "is_active", "current_status", "date_sold", "last_modified_by", "date_updated",
+            ])
+            record(
+                request.user, "reactivated", "Listing", listing.pk,
+                f"Showed {listing.street_address} again: {old_status} → Available. "
+                f"Sale date: {old_date or 'unset'} → unset.",
+            )
+        messages.success(request, "Listing is on the public site again as Available.")
+        return redirect("listings_admin:list")
+    listing = get_object_or_404(Listing.objects.filter(is_active=False), pk=pk)
+    return render(request, "manage/listing_reactivate.html", {
+        "listing": listing, "nav": "listings",
+    })
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def listing_price(request, pk):
+    """Change an active listing's asking price and band with an atomic audit event."""
+    if request.method == "POST":
+        form = ListingPriceForm(request.POST)
+        with transaction.atomic():
+            listing = get_object_or_404(Listing.active.select_for_update(), pk=pk)
+            if form.is_valid():
+                price = form.cleaned_data["price"]
+                old_price = listing.price
+                if price != old_price:
+                    listing.price = price
+                    listing.last_modified_by = request.user
+                    listing.save(update_fields=[
+                        "price", "price_range", "last_modified_by", "date_updated",
+                    ])
+                    record(
+                        request.user, "price_changed", "Listing", listing.pk,
+                        f"{listing.street_address}: ${old_price:,.2f} to ${price:,.2f}.",
+                    )
+                    messages.success(request, "Listing price saved.")
+                else:
+                    messages.info(request, "The listing price is unchanged.")
+                return redirect("listings_admin:list")
+    else:
+        listing = get_object_or_404(Listing.active, pk=pk)
+        form = ListingPriceForm(initial={"price": f"{listing.price:,.0f}"})
+    return render(request, "manage/listing_price.html", {
+        "form": form, "listing": listing, "nav": "listings",
+        "price_bands": list(PriceRange.objects.values("name", "lower_value", "upper_value")),
     })

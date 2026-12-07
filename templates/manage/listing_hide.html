@@ -1,0 +1,19 @@
+{% extends "base_admin.html" %}
+{% block title %}Hide from public site{% endblock %}
+{% block heading %}Hide from public site{% endblock %}
+{% block subheading %}{{ listing.street_address }}{% endblock %}
+{% block content %}
+<section class="card fs">
+  <p>Hide this Sold listing from the public site?</p>
+  <p>The listing, sale date ({{ listing.date_sold|date:"F j, Y" }}), and photos will be kept in the Hidden tab.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="ck-acts">
+      <a class="pbtn ghost" href="{% url 'listings_admin:list' %}">Cancel</a>
+      <button class="pbtn danger" type="submit" style="justify-self: start;">
+  Hide from public site
+</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
