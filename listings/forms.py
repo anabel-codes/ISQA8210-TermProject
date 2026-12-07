@@ -254,13 +254,12 @@ class ListingPriceForm(forms.Form):
 class PhotoSetForm(forms.Form):
     """US-04: four photos in display order, each with a short description (alt text).
 
-    On the add-listing page photos are optional, but a partial set is an error. The
-    Replace photos page passes require_all=True, so all four must be sent.
+    New listings and replacement sets require all four photographs and alt texts.
     """
 
     SLOTS = (1, 2, 3, 4)
 
-    def __init__(self, *args, require_all=False, **kwargs):
+    def __init__(self, *args, require_all=True, **kwargs):
         super().__init__(*args, **kwargs)
         self.require_all = require_all
         for n in self.SLOTS:

@@ -373,13 +373,16 @@ function initAdd(){
   const num = el => el.value === '' ? null : +el.value;
   const price = () => +v('aPrice').value.replace(/[^\d]/g, '');
   const validCity = () => { const city = v('aCity').value.trim().replace(/\s+/g,' '); return city.length >= 2 && city.length <= 60 && /^[A-Za-z][A-Za-z .'-]*$/.test(city); };
+  const photoSlots = [1, 2, 3, 4];
+  const validPhoto = n => v(`photo${n}`).files.length === 1 && v(`photo${n}`).files[0].size <= 5 * 1024 * 1024;
   const checks = () => [
     ['Address, city and ZIP code', v('aStreet').value.trim().length >= 5 && validCity() && /^\d{5}$/.test(v('aZip').value.trim())],
     ['Neighborhood and home type', !!v('aHood').value && !!v('aType').value],
     ['Asking price', price() >= 1000],
     ['Bedrooms, bathrooms and size', v('aBeds').value !== '' && v('aBaths').value !== '' && +v('aSqft').value >= 100],
     ['Features', feats().length >= 1],
-    ['Description', textLen(v('aDesc')) >= 40]
+    ['Description', textLen(v('aDesc')) >= 40],
+    ['Four photos and descriptions', photoSlots.every(n => validPhoto(n) && v(`alt${n}`).value.trim())]
   ];
   const art = $('#pvArt'), artKind = () => typeName() === 'Condominium' ? 'condo' : 'house';
   let lastKind = '';
@@ -440,6 +443,10 @@ function initAdd(){
     need('aFeat', feats().length >= 1, 'Add at least one feature, for example Fireplace or Fenced backyard.');
     need('aPrice', price() >= 1000 && price() <= 50000000, price() > 50000000 ? 'That price looks too high. Check the number of zeros.' : 'Enter the asking price, at least $1,000.');
     need('aDesc', textLen(v('aDesc')) >= 40, 'Write at least a few sentences (40 characters or more).');
+    photoSlots.forEach(n => {
+      need(`photo${n}`, validPhoto(n), `Choose photo ${n}, a JPEG or PNG up to 5 MB. All four are required.`);
+      need(`alt${n}`, !!v(`alt${n}`).value.trim(), `Describe photo ${n} in a few words.`);
+    });
     summary(errs);
     return !errs.length;
   };

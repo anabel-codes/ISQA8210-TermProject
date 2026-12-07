@@ -3,6 +3,8 @@
 import shutil
 import tempfile
 from io import BytesIO, StringIO
+from pathlib import Path
+from unittest.mock import patch
 
 from django.contrib.auth.models import Group, User
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -130,6 +132,46 @@ class ListingPhotoTests(TestCase):
         self.client.post(self.url, data)
         self.assertEqual(self.listing.photos.get(display_order=1).alternative_text, "oldView 1")
 
+    def test_truncated_jpeg_is_a_field_error_and_keeps_existing_files(self):
+        self.client.post(self.url, four("old"))
+        old_names = list(self.listing.photos.values_list("image_file", flat=True))
+        old_files = set(p for p in Path(MEDIA).rglob("*") if p.is_file())
+        data = four("new")
+        data["photo_2"] = SimpleUploadedFile("broken.jpg", picture(size=(200, 200)).read()[:-2], "image/jpeg")
+        response = self.client.post(self.url, data)
+        self.assertContains(response, "Photo 2 must be a JPEG or PNG")
+        self.assertEqual(list(self.listing.photos.values_list("image_file", flat=True)), old_names)
+        self.assertEqual(set(p for p in Path(MEDIA).rglob("*") if p.is_file()), old_files)
+
+    def test_storage_failure_removes_new_files_and_preserves_existing_set(self):
+        self.client.post(self.url, four("old"))
+        old_names = list(self.listing.photos.values_list("image_file", flat=True))
+        old_files = set(p for p in Path(MEDIA).rglob("*") if p.is_file())
+        storage = ListingPhoto._meta.get_field("image_file").storage
+        original_save = storage.save
+        calls = 0
+        def fail_second_save(*args, **kwargs):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                raise OSError("Storage unavailable")
+            return original_save(*args, **kwargs)
+        with patch.object(storage, "save", side_effect=fail_second_save):
+            with self.assertRaises(OSError):
+                self.client.post(self.url, four("new"))
+        self.assertEqual(list(self.listing.photos.values_list("image_file", flat=True)), old_names)
+        self.assertEqual(set(p for p in Path(MEDIA).rglob("*") if p.is_file()), old_files)
+
+    def test_audit_failure_after_writing_photos_also_cleans_up_files(self):
+        self.client.post(self.url, four("old"))
+        old_names = list(self.listing.photos.values_list("image_file", flat=True))
+        old_files = set(p for p in Path(MEDIA).rglob("*") if p.is_file())
+        with patch("listings.views_admin.record", side_effect=RuntimeError("Audit failed")):
+            with self.assertRaises(RuntimeError):
+                self.client.post(self.url, four("new"))
+        self.assertEqual(list(self.listing.photos.values_list("image_file", flat=True)), old_names)
+        self.assertEqual(set(p for p in Path(MEDIA).rglob("*") if p.is_file()), old_files)
+
     def test_add_listing_page_has_photo_inputs_and_multipart(self):
         response = self.client.get(reverse("listings_admin:create"))
         self.assertContains(response, 'enctype="multipart/form-data"')
@@ -148,6 +190,11 @@ class ListingPhotoTests(TestCase):
 
 @override_settings(MEDIA_ROOT=MEDIA)
 class AddListingWithPhotosTests(TestCase):
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        shutil.rmtree(MEDIA, ignore_errors=True)
+
     @classmethod
     def setUpTestData(cls):
         call_command("seed_lookups", stdout=StringIO())
@@ -171,9 +218,10 @@ class AddListingWithPhotosTests(TestCase):
         self.assertRedirects(response, reverse("listings_admin:list"))
         self.assertEqual(Listing.objects.get().photos.count(), 4)
 
-    def test_listing_without_photos_still_saves(self):
-        self.client.post(reverse("listings_admin:create"), self.listing_data())
-        self.assertEqual(Listing.objects.count(), 1)
+    def test_listing_without_photos_is_not_published(self):
+        response = self.client.post(reverse("listings_admin:create"), self.listing_data())
+        self.assertContains(response, "All four photos are needed")
+        self.assertEqual(Listing.objects.count(), 0)
         self.assertEqual(ListingPhoto.objects.count(), 0)
 
     def test_partial_photo_set_blocks_the_listing(self):

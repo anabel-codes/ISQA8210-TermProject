@@ -12,7 +12,7 @@
   {% csrf_token %}
   <div class="add-main">
     <div class="pg-intro"><h2 id="formTitle">New listing</h2><p id="formSub">Fill in the house details. It goes up on the public site as <b>Available</b>.</p></div>
-    <div class="err-sum" id="errSum" role="alert" tabindex="-1"{% if not form.errors %} hidden{% endif %}>{% if form.errors %}<b>{% icon 'alert' %}Fix {{ form.errors|length }} thing{{ form.errors|length|pluralize }} before saving</b><ul>{% for name, errs in form.errors.items %}<li><a href="#{{ name|field_anchor }}">{{ errs.0 }}</a></li>{% endfor %}</ul>{% endif %}</div>
+    <div class="err-sum" id="errSum" role="alert" tabindex="-1"{% if not error_count %} hidden{% endif %}>{% if error_count %}<b>{% icon 'alert' %}Fix {{ error_count }} thing{{ error_count|pluralize }} before saving</b><ul>{% for name, errs in form.errors.items %}<li><a href="#{{ name|field_anchor }}">{{ errs.0 }}</a></li>{% endfor %}{% for name, errs in photo_form.errors.items %}<li>{{ errs.0 }}</li>{% endfor %}</ul>{% endif %}</div>
     <section class="card fs">
       <div class="fs-h"><span class="fs-n">1</span><div><h2>Where it is</h2><p>Enter the city, then pick the neighborhood. All listings are in Nebraska.</p></div></div>
       <div class="g2">
@@ -47,8 +47,8 @@
       <div class="fld{% if form.description.errors %} err{% endif %}"><label for="aDesc" class="sr">Description</label><textarea id="aDesc" name="description" rows="8" placeholder="Describe the house in plain words. Leave a blank line between paragraphs.">{{ form.description.value|default:'' }}</textarea><small class="f-hint" id="dCount"></small>{% include "partials/afield.html" with field=form.description %}</div>
     </section>
     <section class="card fs" id="phSec">
-      <div class="fs-h"><span class="fs-n">5</span><div><h2>Photos</h2><p>Exactly four, JPEG or PNG, up to 5 MB each. A floor plan can be one of the four. You can add them later with Photos on the listings page.</p></div></div>
-      {% include "manage/partials/photo_slots.html" with photo_form=photo_form optional=True %}
+      <div class="fs-h"><span class="fs-n">5</span><div><h2>Photos</h2><p>Exactly four, JPEG or PNG, up to 5 MB each. A floor plan can be one of the four. Use Photos on the listings page to replace them later.</p></div></div>
+      {% include "manage/partials/photo_slots.html" with photo_form=photo_form %}
     </section>
   </div>
   <aside class="add-side">

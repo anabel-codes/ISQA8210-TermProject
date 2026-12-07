@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from .audit import record
 from .models import AuditLog
+from listings.test_utils import IsolatedPhotoStorage, photo_uploads
 
 
 class ActivityTests(TestCase):
@@ -113,7 +114,7 @@ class ActivityTests(TestCase):
             self.assertEqual(self.client.get(self.url, params).status_code, 403)
 
 
-class ActivityLifecycleTests(TestCase):
+class ActivityLifecycleTests(IsolatedPhotoStorage, TestCase):
     def test_real_listing_and_session_events_are_attributed_and_visible(self):
         from django.core.management import call_command
         from listings.models import Listing, ListingStatus, Neighborhood, PropertyType
@@ -129,6 +130,7 @@ class ActivityLifecycleTests(TestCase):
             "bedrooms": 3, "bathrooms": 2, "square_feet": 1600,
             "description": "A lovely family home with original woodwork and a spacious garden.",
             "features": "Fireplace",
+            **photo_uploads(),
         })
         self.assertEqual(response.status_code, 302)
         listing = Listing.objects.get()
@@ -141,7 +143,7 @@ class ActivityLifecycleTests(TestCase):
             self.assertEqual(self.client.post(reverse(f"listings_admin:{action}", args=[listing.pk]), data).status_code, 302)
         self.client.post(reverse("accounts:logout"))
         events = AuditLog.objects.order_by("pk")
-        expected = ["login", "created", "price_changed", "status_changed", "hidden", "reactivated", "logout"]
+        expected = ["login", "created", "photos_saved", "price_changed", "status_changed", "hidden", "reactivated", "logout"]
         self.assertEqual(list(events.values_list("action", flat=True)), expected)
         self.assertEqual(set(events.values_list("administrator_id", flat=True)), {admin.pk})
         self.client.force_login(admin)
@@ -149,7 +151,7 @@ class ActivityLifecycleTests(TestCase):
         for action in expected:
             self.assertContains(response, action)
         history = self.client.get(reverse("reports:activity"), {"listing": listing.pk})
-        self.assertEqual(history.context["page"].paginator.count, 5)
+        self.assertEqual(history.context["page"].paginator.count, 6)
         self.assertContains(history, listing.street_address)
         for event in history.context["page"]:
             self.assertEqual(event.entity_id, listing.pk)

@@ -117,8 +117,9 @@ def admin_listing_list(request):
 @admin_required
 def listing_create(request):
     """Render the protected form on GET; validate POST and atomically save the owner, Available status and audit event."""
-    form = ListingForm(request.POST or None)
-    photo_form = PhotoSetForm(request.POST or None, request.FILES or None)
+    posting = request.method == "POST"
+    form = ListingForm(request.POST if posting else None)
+    photo_form = PhotoSetForm(request.POST if posting else None, request.FILES if posting else None)
     listing_ok = form.is_valid() if request.method == "POST" else False
     photos_ok = photo_form.is_valid() if request.method == "POST" else False
     if request.method == "POST" and listing_ok and photos_ok:
@@ -126,15 +127,14 @@ def listing_create(request):
         listing.current_status = ListingStatus.objects.get(name=ListingStatus.AVAILABLE)
         listing.administrator = request.user
         listing.last_modified_by = request.user
-        with transaction.atomic():
+        with photos.photo_transaction() as new_files:
             listing.save()
             record(
                 request.user, "created", "Listing", listing.pk,
                 f"Added {listing.street_address} at ${listing.price:,.0f}",
             )
-            if photo_form.has_photos():
-                save_photo_set(listing, photo_form)
-                record(request.user, "photos_saved", "Listing", listing.pk, f"Saved four photos for {listing.street_address}.")
+            save_photo_set(listing, photo_form, new_files)
+            record(request.user, "photos_saved", "Listing", listing.pk, f"Saved four photos for {listing.street_address}.")
         messages.success(request, "Listing saved. It is on the public site as Available.")
         return redirect("listings_admin:list")
     if request.method == "POST" and (form.errors or photo_form.errors):
@@ -142,6 +142,7 @@ def listing_create(request):
     return render(request, "manage/listing_form.html", {
         "form": form,
         "photo_form": photo_form,
+        "error_count": len(form.errors) + len(photo_form.errors),
         "nav": "add",
         "type_names": {str(t.pk): t.name for t in PropertyType.objects.all()},
         "hood_names": {str(h.pk): h.name for h in Neighborhood.objects.all()},
@@ -281,21 +282,24 @@ def listing_price(request, pk):
     })
 
 
-def save_photo_set(listing, photo_form):
+def save_photo_set(listing, photo_form, new_files):
     """Replace a listing's photos with the four validated uploads, resized, in slot order.
 
-    Call inside transaction.atomic(). Old image files are removed from disk only after the commit.
+    Call inside photos.photo_transaction(). Track new files for rollback cleanup;
+    remove the old files only after the database commit succeeds.
     """
+    prepared = [(n, photos.resized_jpeg(photo_form.cleaned_data[f"photo_{n}"])) for n in PhotoSetForm.SLOTS]
     old_files = [photo.image_file for photo in listing.photos.all()]
     listing.photos.all().delete()
-    for n in PhotoSetForm.SLOTS:
+    for n, image in prepared:
         photo = ListingPhoto(
             listing=listing, display_order=n,
             alternative_text=photo_form.cleaned_data[f"alt_{n}"].strip(),
         )
-        photo.image_file.save(f"listing-{listing.pk}-photo-{n}.jpg", photos.resized_jpeg(photo_form.cleaned_data[f"photo_{n}"]), save=False)
+        photo.image_file.save(f"listing-{listing.pk}-photo-{n}.jpg", image, save=False)
+        new_files.append((photo.image_file.storage, photo.image_file.name))
         photo.save()
-    transaction.on_commit(lambda: [f.delete(save=False) for f in old_files if f.name])
+    transaction.on_commit(lambda: [f.delete(save=False) for f in old_files if f.name], robust=True)
 
 
 @admin_required
@@ -308,8 +312,8 @@ def listing_photos(request, pk):
     if request.method == "POST":
         photo_form = PhotoSetForm(request.POST, request.FILES, require_all=True)
         if photo_form.is_valid():
-            with transaction.atomic():
-                save_photo_set(listing, photo_form)
+            with photos.photo_transaction() as new_files:
+                save_photo_set(listing, photo_form, new_files)
                 listing.last_modified_by = request.user
                 listing.save(update_fields=["last_modified_by", "date_updated"])
                 record(request.user, "photos_saved", "Listing", listing.pk, f"Replaced the four photos for {listing.street_address}.")

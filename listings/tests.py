@@ -11,12 +11,13 @@ from django.urls import reverse
 from reports.models import AuditLog
 
 from .models import Listing, ListingStatus, Neighborhood, PriceRange, PropertyType
+from .test_utils import IsolatedPhotoStorage, photo_uploads
 
 CREATE = reverse("listings_admin:create")
 PUBLIC_LIST = reverse("public:listing_list")
 
 
-class US03AddListingTests(TestCase):
+class US03AddListingTests(IsolatedPhotoStorage, TestCase):
     @classmethod
     def setUpTestData(cls):
         call_command("seed_lookups", stdout=StringIO())
@@ -43,6 +44,7 @@ class US03AddListingTests(TestCase):
             "description": "<p>A brick Tudor two blocks from Memorial Park, with the original woodwork.</p>",
             "features": "Fireplace; Fenced backyard; Detached garage",
         }
+        data.update(photo_uploads())
         data.update(overrides)
         return data
 

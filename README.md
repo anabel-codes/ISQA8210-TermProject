@@ -22,25 +22,23 @@ The administrator accounts are shared privately. Ask the team if you need one. N
 | Sprint 2 (Nov 2 to Nov 23) | US-01 Log in, US-02 Log out, US-03 Add a listing | Original release deployed Nov 21. US-03 reopened in Review / Test after the evaluation |
 | Sprint 2 stretch | US-05 Browse all listings | Review / Test. Photo uploads depend on US-04; the course test record and project-site performance check remain open |
 | Sprint 2 fixes | Editable City, map pin and database coordinates removed, dashboard removed | Deployed to gigson2 after a database backup. Protected browser retest and teammate review remain open |
-| Sprint 3 (Nov 23 to Dec 14) | US-06 Listing details, US-12 Price filter and completed-search logging, US-13 Featured home | Implemented on this branch and deployed to gigson2; in Review / Test |
-| Sprint 3 navigation | US-14 Site menu | In Progress. About currently opens the landing-page section; the broker profile and Local Area destinations depend on US-17 and US-23 |
-| Other Sprint 3 work | Photos (US-04), price and status changes, featured selection (US-15), inquiries, monthly report | See Trello for each owner's progress and remaining tasks |
+| Sprint 3 integration | Listing details, filters, photos, price/status changes, reactivation, activity history and broker profile | Integrated for main; local tests pass. Hosted verification is pending sign-in to gigson2 |
+| Sprint 3 navigation | US-14 Site menu | About the Broker opens the profile page. Local Area still depends on US-23 |
+| Remaining Sprint 3 work | Featured selection (US-15), inquiry forms, monthly search report and Local Area | Acceptance and deployment remain open; see Trello for ownership |
 
-This table was last updated on November 29, 2026. The Scrum Master updates it at the end of each sprint.
+I updated this status on December 7, 2026. The final submission and presentation to Paul are Friday, December 11. Ethan is the Sprint 3 Scrum Master and owns production deployment to `ejvincent10` after I test the merged changes on gigson2.
 
-I tested the changes below on `twumasi-development` and the gigson2 testing account. They are in [draft PR #10](https://github.com/anabel-codes/ISQA8210-TermProject/pull/10) and have not been merged into `main` or deployed to the project account. Ethan owns deployment to `ejvincent10` after review. The [verification report](markdown/SPRINT3_VERIFICATION.md) records the tests and open items.
+## What this integration includes
 
-## What this branch includes
+Visitors can browse active listings and open a details page with the address, price, status, description, features, home type, neighborhood and stored photographs. The landing page displays the selected active featured home when one exists. Administrator selection of that home still depends on US-15. Existing listings without photos use labeled stock images.
 
-Visitors can browse active listings and open a details page with the address, price, status, description, features, home type, neighborhood, stored photos and a link to email the office. The landing page shows the featured home when an active listing has been selected, and loads without one. Administrator selection still depends on US-15; photo uploads depend on US-04. Listings without photos use labeled stock images.
+The shared menu includes Home, Listings, About the Broker and the broker's name. About the Broker now opens Gage's profile page. Visitors can filter by neighborhood, home type and $50,000 price range. A submitted Show homes search with a valid filter records a completed search. Local Area remains open. The site has phone layouts and light and dark themes.
 
-The shared menu includes Home, Listings, About the Broker and the broker's name. About currently opens the landing-page section. The full broker profile and Local Area links remain open. Visitors can filter listings by neighborhood, home type and $50,000 price range. A submitted Show homes search with a valid filter records a completed search for reporting. The site has phone layouts and light and dark themes.
+Carlos and Janet land on All listings after login. The Add Listing form accepts an editable city, so a home can be listed in Millard or Papillion. Publishing now requires exactly four JPEG or PNG photographs, each at most 5 MB, with a description for each. The server fully decodes the images before saving, resizes them to a maximum long side of 1600 pixels, and removes new files if the database transaction fails. The Photos page replaces all four together and retains the previous set if replacement fails.
 
-Carlos and Janet can log in and log out of the admin area. After logging in they land on the listings page, which has search, filters and paging. They can add a new listing with its city, features and a formatted description. The city is typed in, so homes outside Omaha, such as Millard or Papillion, can be listed. The site records every log in, log out and new listing, with who did it and when.
+Anabel's changes let administrators update a price or status, record a sale date, hide a Sold listing and reactivate it. Activity history records who made each change. Gage's profile editor supplies the public About the Broker page. I preserved both contributors' commits while resolving the shared routes, forms, menus and scripts.
 
-The office address is still undecided. `office@ckrealestate.example` is a labeled demo address, not a working mailbox. The contact link can open an email draft, but delivery to the office remains unverified.
-
-The next stories are listing photos (US-04), price and status changes, choosing the featured home (US-15), the broker and local area pages, inquiries by email and the monthly search report. The product backlog and the Trello board list every story.
+The office address is still undecided. `office@ckrealestate.example` is a demo address and cannot receive email. Inquiry-form work remains separate from this integration while the team resolves the difference between Trello's failed-inquiry retention requirement and the blueprint's email-only design. Real email delivery remains unverified.
 
 ## Screenshots
 
@@ -160,11 +158,11 @@ python manage.py test
 python manage.py makemigrations --check --dry-run
 ```
 
-I ran all 94 Django tests locally, nine notification timer tests and seven deployment-helper tests; all passed. On gigson2, the first deployed revision passed all 90 tests, and the later search-logging revision passed all 11 focused acceptance tests. Django's configuration and migration checks passed.
+I ran all 183 Django tests locally, 12 JavaScript tests and seven deployment-helper tests; all passed. Django's configuration check was clean and the migration check found no missing migrations. The integration includes the existing migrations from the reviewed branches.
 
-The tests check login and logout, valid and invalid listing saves, administrator ownership, active listing visibility, details and four-photo rendering, price boundaries, completed-search logging and featured-home cases. They also check access restrictions, CSRF protection, logout without JavaScript and tampered fields. These results do not close every acceptance criterion: US-14 destinations, real photo uploads, office email delivery and the final protected hosted browser retest remain open.
+The tests cover login and logout, listing validation and ownership, photo count/type/size validation, image resizing, damaged JPEG rejection and rollback cleanup, public visibility, filters and completed-search logging, price/status changes, reactivation, audit history and broker-profile editing. In Chrome, I checked the missing-photo errors, price changes, Sold status and date, hide/reactivate confirmations, the resulting public listing and activity history, and the public broker profile. Browser file uploads remain pending the Chrome extension's file-access setting. The server upload and rollback tests pass.
 
-The notification timer tests run with `node --test tests/admin-feedback.test.cjs`. Deployment-helper tests run with `python -m unittest discover -s deploy -p "test_*.py"`. I kept the browser screenshots and the US-03 course-template test record local in `docs/sprint3/`, as requested.
+Run JavaScript tests with `node --test tests/*.test.cjs` and deployment-helper tests with `python -m unittest discover -s deploy -p "test_*.py"`. I kept browser screenshots and course-template test records local in `docs/sprint3/`, as requested. Hosted results are recorded separately in the [verification report](markdown/SPRINT3_VERIFICATION.md); a local pass does not establish hosted or production acceptance.
 
 Every new story comes with its own tests, and all of the tests must pass before a merge.
 
@@ -199,8 +197,8 @@ A story is done when its tests pass, it matches the mockup, it works on a phone,
 
 | Member | Contribution |
 | --- | --- |
-| Gage Heithold | Scrum Master (Sprint 2), Gantt chart, contact with the product owner |
-| Twumasi Adomako | Frontend and interface design, prototype and mockups, Kanban board, US-01 to US-03 build, Sprint 2 corrections, US-05, US-06, US-12, US-13 and ongoing US-14 work |
+| Gage Heithold | Scrum Master (Sprint 2), Gantt chart, contact with the product owner and broker-profile editor/page (US-17) |
+| Twumasi Adomako | Frontend and interface design, prototype and mockups, Kanban board, US-01 to US-03 build, Sprint 2 corrections, US-05, US-06, US-12, US-13 and US-14 integration, photo-upload validation and branch review/merge |
 | Ethan Vincent | Scrum Master for Sprint 3, sprint administration and final deployment to PythonAnywhere; product backlog and first live listings |
 | Cole Beiermann | Data model and SQL |
 | Anabel Diaz | Repository owner and cost-benefit analysis; assigned US-07 Update a Listing's Status, US-08 Update a Listing's Price, US-09 Deactivate a Sold Listing, US-19 Reactivate a Previously Deactivated Listing and US-20 Record Which Administrator Made Each Change for Sprint 3 |
@@ -208,7 +206,7 @@ A story is done when its tests pass, it matches the mockup, it works on a phone,
 
 The product owner is Paul van Vliet. Gage was Scrum Master for Sprint 2, and Ethan is Scrum Master for Sprint 3.
 
-Ethan's Sprint 3 plan covers US-04 through US-24 and five user-story test cases using the professor's template. He is handling the sprint administration and final PythonAnywhere deployment. Anabel's five stories above are her Sprint 3 assignments; their current progress is tracked on Trello.
+Ethan's Sprint 3 plan covers US-04 through US-24 and five user-story test cases using the professor's template. He is handling the sprint administration and final PythonAnywhere deployment. Anabel's five stories above are her Sprint 3 assignments; their implementations are included in this integration, with final acceptance tracked on Trello.
 
 ## Project documents
 

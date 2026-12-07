@@ -40,3 +40,15 @@ I updated the Trello implementation checklists and moved US-05, US-12 and US-13 
 Ethan owns the project deployment to `ejvincent10`. These changes remain subject to teammate review before merging into `main`; testing on gigson2 does not establish production acceptance.
 
 I opened [draft PR 10](https://github.com/anabel-codes/ISQA8210-TermProject/pull/10) for the review handoff. It remains a draft until the final verification is recorded.
+
+## December 7 integration review
+
+I reviewed Twumasi's PR #10, Anabel's PR #12 at `2e2f62c`, and Gage's PR #11 at `61790c8`. I reused the supplied bundle's conflict resolutions, checked the combined behavior and added the US-04 photo commit `dc0c71c`. This retains each contributor's original commits. The inquiry-form commits in the bundle are excluded pending the email-only versus failed-inquiry retention decision.
+
+I fixed two photo defects: an administrator could publish without photos, and a truncated JPEG could pass verification before failing during resizing. Publishing now requires four fully decoded JPEG/PNG files and four descriptions. New file writes are tracked and removed if a storage, database or audit operation fails. Replacement retains the previous photo rows and files until a successful commit. Regression tests cover damaged uploads and failures during storage and audit recording.
+
+All 183 Django tests, 12 JavaScript tests and seven deployment-helper tests passed locally. Django's configuration and migration checks passed. In the isolated Chrome test database, I checked missing-photo messages, a price change, Sold status with its date, hiding and reactivation, four stored public photographs, administrator attribution in activity history, profile editing and the public About the Broker page. I did not change the regular local database during these browser tests.
+
+The Chrome extension currently blocks file uploads because its file-URL permission is disabled. Actual uploads and rollback behavior passed automated server tests; the positive browser upload check remains open. PythonAnywhere is signed out, so deployment and hosted verification await private sign-in to gigson2. I have not changed either hosted site during this review. Ethan retains production deployment to `ejvincent10`.
+
+US-14 still needs Local Area, US-13 still needs US-15's selection interface, and email delivery remains unverified. The five course test records, actual-hours Gantt, burndown, sprint/project retrospectives, cost-benefit review and final presentation need their owners' final checks before Friday, December 11. I have verified the existing US-03 record, but have not verified that the other four required story records are complete.
