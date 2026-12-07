@@ -39,7 +39,7 @@
       </div>
       <div class="fld{% if form.website.errors %} err{% endif %}"><label for="pWebsite">Website<span class="u">optional</span></label><input id="pWebsite" name="website" type="url" maxlength="255" autocomplete="off" placeholder="https://www.example.com" value="{{ form.website.value|default:'' }}"{% if form.website.errors %} aria-invalid="true"{% endif %}>{% include "partials/afield.html" with field=form.website %}</div>
     </section>
-    <div class="pf-acts" style="display:flex;gap:10px;flex-wrap:wrap"><button class="pbtn acc" type="submit" id="saveBtn">{% icon 'check' %}Save profile</button><a class="pbtn ghost" href="{% url 'listings_admin:dashboard' %}">Cancel</a></div>
+    <div class="pf-acts" style="display:flex;gap:10px;flex-wrap:wrap"><button class="pbtn acc" type="submit" id="saveBtn">{% icon 'check' %}Save profile</button><a class="pbtn ghost" href="{% url 'listings_admin:list' %}">Cancel</a></div>
   </div>
 </form>
 {% endblock %}
