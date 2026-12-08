@@ -27,6 +27,8 @@
         <a href="{% url 'public:home' %}#cities"><span class="di">{% icon 'map' %}</span><span>Browse by neighborhood<small>Four Omaha neighborhoods</small></span></a>
         <a href="{% url 'public:home' %}#featured"><span class="di">{% icon 'star' %}</span><span>Featured home<small>Carlos's current pick</small></span></a>
       </div></li>
+    <li><a href="{% url 'localarea:local_area' %}"{% if page == 'local_area' %} class="on" aria-current="page"{% endif %}>Local Area</a>
+    </li>
     {# About, Local area and Contact join the menu when US-17, US-23 and US-18 are built (US-14). #}
   </ul></nav>
   <div class="hdr-act">

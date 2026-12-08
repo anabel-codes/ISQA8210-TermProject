@@ -8,6 +8,8 @@ urlpatterns = [
     path("manage/", include("accounts.urls")),
     path("manage/", include("listings.urls_admin")),
     path("", include("listings.urls_public")),
+    path("local-area/", include("localarea.urls"),
+),
 ]
 
 if settings.DEBUG:

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}
+Local Area | CK Real Estate
+{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="wrap">
+        <h1>Local Area Guide</h1>
+        <p>
+            Explore schools, parks, dining, services, and other community resources.
+        </p>
+    </div>
+</section>
+
+<section class="local-area">
+    <div class="wrap">
+
+        {% for category in categories %}
+
+            <div class="local-category">
+
+                <h2>{{ category.name }}</h2>
+
+                {% for entry in category.entries.all %}
+
+                    {% if entry.is_active %}
+
+                        <article class="local-entry">
+
+                            <h3>{{ entry.title }}</h3>
+
+                            <p>{{ entry.description }}</p>
+
+                            {% if entry.web_link %}
+                                <p>
+                                    <a href="{{ entry.web_link }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+                                        Learn More
+                                    </a>
+                                </p>
+                            {% endif %}
+
+                        </article>
+
+                    {% endif %}
+
+                {% empty %}
+
+                    <p>No entries available.</p>
+
+                {% endfor %}
+
+            </div>
+
+        {% empty %}
+
+            <p>No local area information available.</p>
+
+        {% endfor %}
+
+    </div>
+</section>
+
+{% endblock %}
