@@ -1,0 +1,43 @@
+{% extends "base_admin.html" %}
+{% block title %}Search report{% endblock %}
+{% block heading %}Search report{% endblock %}
+{% block subheading %}How often visitors searched by home type, neighborhood and price range.{% endblock %}
+{% block content %}
+<p class="print-head" hidden>CK Real Estate search report, {{ label }}</p>
+<section class="card fs r-sel">
+  <form method="get" aria-label="Choose a month">
+    <p>
+      <label for="month">Month</label>
+      <select id="month" name="month">
+        {% for m in months %}<option value="{{ m|date:'Y-m' }}"{% if m == month %} selected{% endif %}>{{ m|date:"F Y" }}</option>{% endfor %}
+      </select>
+    </p>
+    <div class="ck-acts r-acts">
+      <button class="pbtn acc" type="submit">Show report</button>
+      <a class="pbtn ghost" href="?month={{ month|date:'Y-m' }}&amp;format=csv">Download CSV</a>
+      <button class="pbtn ghost" type="button" data-print>Print</button>
+    </div>
+  </form>
+</section>
+<section class="card fs">
+  <h2>{{ label }}</h2>
+  <p><b>{{ total }}</b> completed search{{ total|pluralize:"es" }}. A search counts once the visitor chose at least one filter, pressed Show homes, and the results page loaded. A search that used several filters is counted once in each table that it used.</p>
+  {% if not total %}<p>No completed searches were recorded in {{ label }}.</p>{% endif %}
+</section>
+{% for title, table in tables %}
+<section class="card c-table">
+  <h2>By {{ title|lower }}</h2>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>{{ title }}</th><th>Searches</th></tr></thead>
+    <tbody>{% for name, n in table %}<tr><td>{{ name }}</td><td>{{ n }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endfor %}
+<section class="card c-table">
+  <h2>Searches by day</h2>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Day</th><th>Searches</th></tr></thead>
+    <tbody>{% for day, n in per_day %}<tr><td>{{ month|date:"M" }} {{ day }}</td><td>{{ n }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

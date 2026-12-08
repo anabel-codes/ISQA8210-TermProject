@@ -27,6 +27,7 @@
       <a class="sb-a{% if nav == 'listings' %} on{% endif %}" href="{% url 'listings_admin:list' %}" data-tip="All listings"{% if nav == 'listings' %} aria-current="page"{% endif %}><span class="ib">{% icon 'list' %}</span><span class="sb-lbl">All listings</span>{% if sb_count %}<span class="cnt">{{ sb_count }}</span>{% endif %}</a>
       <a class="sb-a{% if nav == 'add' %} on{% endif %}" href="{% url 'listings_admin:create' %}" data-tip="Add listing"{% if nav == 'add' %} aria-current="page"{% endif %}><span class="ib">{% icon 'plus' %}</span><span class="sb-lbl">Add listing</span></a>
       <a class="sb-a{% if nav == 'activity' %} on{% endif %}" href="{% url 'reports:activity' %}" data-tip="Activity"{% if nav == 'activity' %} aria-current="page"{% endif %}><span class="ib">{% icon 'clock' %}</span><span class="sb-lbl">Activity</span></a>
+      <a class="sb-a{% if nav == 'searches' %} on{% endif %}" href="{% url 'reports:searches' %}" data-tip="Search report"{% if nav == 'searches' %} aria-current="page"{% endif %}><span class="ib">{% icon 'search' %}</span><span class="sb-lbl">Search report</span></a>
       <div class="sb-grp">Site</div>
       <a class="sb-a{% if nav == 'profile' %} on{% endif %}" href="{% url 'listings_admin:profile' %}" data-tip="Profile"{% if nav == 'profile' %} aria-current="page"{% endif %}><span class="ib">{% icon 'idcard' %}</span><span class="sb-lbl">Profile</span></a>
     </nav>
@@ -61,6 +62,6 @@
 <script src="{% static 'js/admin-feedback.js' %}?v=20261121-timers" defer></script>
 <script src="{% static 'vendor/tom-select.complete.min.js' %}" defer></script>
 {% block vendor_js %}{% endblock %}
-<script src="{% static 'js/admin.js' %}?v=20261207-photos" defer></script>
+<script src="{% static 'js/admin.js' %}?v=20261207-report" defer></script>
 </body>
 </html>

@@ -481,6 +481,7 @@ function initProfile(){
 }
 
 const INIT = {listings: initListings, add: initAdd, profile: initProfile};
+document.addEventListener('click', (e) => { if (e.target.closest('[data-print]')) window.print(); });
 bindShell();
 (INIT[$('#adm') ? $('#adm').dataset.page : ''] || (() => {}))();
 paintIcons();
