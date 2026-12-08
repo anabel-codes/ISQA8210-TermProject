@@ -29,3 +29,6 @@ designs/template2/
 #sprint2 folder under docs
 docs/sprint2/
 docs/sprint3/
+
+# Demo listing photos (download with seed/demo_photos/download.py)
+seed/demo_photos/*.jpg
