@@ -148,6 +148,28 @@ The settings live in a `.env` file, which is never committed. The `.env.example`
 
 The `.env` file, `seed/admins.json`, `db.sqlite3` and uploaded media are never committed to the repository.
 
+## Email setup (Gmail)
+
+The inquiry forms (US-16 and US-18) send mail through Gmail. PythonAnywhere free accounts can reach only Gmail's SMTP servers, so Gmail is the free option that works on our hosting.
+
+1. Create a Gmail account used only for this project, for example one named for CK Real Estate. Turn on 2-Step Verification for it.
+2. At myaccount.google.com/apppasswords, create an app password named "CK Real Estate". Google shows a 16-character code once. Do not use the normal account password in the settings.
+3. In the `.env` file on the server, set these values and reload the web app:
+
+```
+DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USE_TLS=1
+EMAIL_HOST_USER=the-project-account@gmail.com
+EMAIL_HOST_PASSWORD=the 16-character app password
+OFFICE_EMAIL=the-project-account@gmail.com
+```
+
+4. Check it from the server console with `python manage.py sendtestemail the-project-account@gmail.com`, then send a message from a listing page and open the Gmail inbox to confirm it arrived.
+
+The professor can sign in to the same Gmail account to see every inquiry. Each message uses the visitor's address as Reply-To, so replying goes to the visitor. Keep the app password out of GitHub. If Gmail refuses the connection, the form still tells the visitor to call or email the office, and the full message is written to the server log.
+
 ## Tests
 
 Run these three checks before every push:

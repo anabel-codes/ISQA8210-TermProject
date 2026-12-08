@@ -106,5 +106,6 @@ EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "1") == "1"
+EMAIL_TIMEOUT = 10  # seconds, so a blocked mail server cannot hang a visitor's request
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER or "noreply@example.com"
 OFFICE_EMAIL = os.environ.get("OFFICE_EMAIL", "office@example.com")
