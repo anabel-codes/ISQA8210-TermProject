@@ -5,9 +5,22 @@ from . import views
 app_name = "localarea"
 
 urlpatterns = [
+    # Public
     path(
         "",
         views.local_area,
         name="local_area",
+    ),
+
+    # Admin
+    path(
+        "manage/local-area/",
+        views.local_area_list_admin,
+        name="list",
+    ),
+    path(
+        "manage/local-area/add/",
+        views.local_area_add_admin,
+        name="add",
     ),
 ]

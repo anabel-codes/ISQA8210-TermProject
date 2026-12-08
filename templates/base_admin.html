@@ -28,7 +28,9 @@
       <div class="sb-grp">Listings</div>
       <a class="sb-a{% if nav == 'listings' %} on{% endif %}" href="{% url 'listings_admin:list' %}" data-tip="All listings"{% if nav == 'listings' %} aria-current="page"{% endif %}><span class="ib">{% icon 'list' %}</span><span class="sb-lbl">All listings</span>{% if sb_count %}<span class="cnt">{{ sb_count }}</span>{% endif %}</a>
       <a class="sb-a{% if nav == 'add' %} on{% endif %}" href="{% url 'listings_admin:create' %}" data-tip="Add listing"{% if nav == 'add' %} aria-current="page"{% endif %}><span class="ib">{% icon 'plus' %}</span><span class="sb-lbl">Add listing</span></a>
-      {# Featured home, Search report, Activity log, Local area links and Profile join the menu as their stories are built. #}
+      <div class="sb-grp">Local Area</div>
+      <a class="sb-a{% if nav == 'local_area' %} on{% endif %}" href="{% url 'localarea:list' %}" data-tip="Local Area"{% if nav == 'local_area' %} aria-current="page"{% endif %}><span class="ib">{% icon 'map' %}</span><span class="sb-lbl">Local Area</span></a>
+        {# Featured home, Search report, Activity log, Local area links and Profile join the menu as their stories are built. #}
     </nav>
     <div class="sb-foot">
       <a class="sb-a" href="{% url 'public:home' %}" target="_blank" rel="noopener" data-tip="View public site"><span class="ib">{% icon 'globe' %}</span><span class="sb-lbl">View public site</span></a>
