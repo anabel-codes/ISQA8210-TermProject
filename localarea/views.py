@@ -1,5 +1,7 @@
+from django.shortcuts import redirect
 from django.shortcuts import render
 
+from .forms import LocalAreaEntryForm
 from .models import LocalAreaCategory
 from .models import LocalAreaEntry
 
@@ -41,10 +43,51 @@ def local_area_list_admin(request):
     )
 
 def local_area_add_admin(request):
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "add_category":
+            name = request.POST.get(
+                "category_name",
+                ""
+            ).strip()
+            if name:
+                LocalAreaCategory.objects.get_or_create(
+                    name=name
+                )
+            return redirect("localarea:add")
+        elif action == "delete_category":
+            category_id = request.POST.get(
+                "category_id"
+            )
+            LocalAreaCategory.objects.filter(
+                pk=category_id
+            ).delete()
+            return redirect("localarea:add")
+
+        else:
+            form = LocalAreaEntryForm(request.POST)
+            if form.is_valid():
+                entry = form.save(commit=False)
+                entry.editor = request.user
+                entry.save()
+                return redirect("localarea:list")
+
+    else:
+        form = LocalAreaEntryForm()
+
+    categories = (
+        LocalAreaCategory.objects
+        .order_by("name")
+    )
+
     return render(
         request,
         "manage/local_area_form.html",
         {
             "nav": "local_area",
+            "form": form,
+            "categories": categories,
         },
     )
+

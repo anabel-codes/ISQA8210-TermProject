@@ -3,13 +3,100 @@
 {% block title %}Add Local Area Entry{% endblock %}
 {% block heading %}Add Local Area Entry{% endblock %}
 {% block subheading %}
-Create a new Local Area entry.
+Create entries and manage categories used by the public Local Area page.
 {% endblock %}
 
 {% block content %}
 
 <section class="card pg-card">
-    <p>Add Entry form coming next.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <div style="margin-top:24px">
+            <button type="submit" class="pbtn acc">
+                Save Entry
+            </button>
+            <a href="{% url 'localarea:list' %}"
+               class="pbtn ghost">
+                Cancel
+            </a>
+        </div>
+    </form>
+</section>
+
+<hr style="margin:2rem 0;">
+
+<section class="card pg-card">
+
+    <h2>Categories</h2>
+
+    <p>
+        Categories determine how entries are grouped on the public Local Area page.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div style="display:flex;gap:12px;align-items:center;">
+            <input
+                type="text"
+                name="category_name"
+                maxlength="60"
+                placeholder="New category name"
+                required>
+
+            <button
+                type="submit"
+                name="action"
+                value="add_category"
+                class="pbtn acc">
+                Add Category
+            </button>
+        </div>
+    </form>
+
+    <table class="tbl" style="margin-top:1rem;">
+
+        <thead>
+            <tr>
+                <th>Category</th>
+                <th style="width:120px;">Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for category in categories %}
+                <tr>
+                    <td>{{ category.name }}</td>
+                    <td>
+                        <form method="post">
+                            {% csrf_token %}
+
+                            <input
+                                type="hidden"
+                                name="category_id"
+                                value="{{ category.id }}">
+
+                            <button
+                                type="submit"
+                                name="action"
+                                value="delete_category"
+                                class="pbtn ghost">
+                                Remove
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr class="empty-row">
+                    <td colspan="2">
+                        No categories have been created.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </section>
 
 {% endblock %}
