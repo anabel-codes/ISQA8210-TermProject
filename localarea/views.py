@@ -1,6 +1,7 @@
 from django.shortcuts import redirect
 from django.shortcuts import render
 from django.shortcuts import get_object_or_404
+from accounts.mixins import admin_required
 
 from .forms import LocalAreaEntryForm
 from .models import LocalAreaCategory
@@ -23,7 +24,7 @@ def local_area(request):
         },
     )
 
-# Admin
+@admin_required
 def local_area_list_admin(request):
 
     entries = (
@@ -44,6 +45,7 @@ def local_area_list_admin(request):
         },
     )
 
+@admin_required
 def local_area_add_admin(request):
 
     if request.method == "POST":
@@ -99,6 +101,7 @@ def local_area_add_admin(request):
         },
     )
 
+@admin_required
 def local_area_delete_admin(request, pk):
 
     if request.method == "POST":
@@ -110,6 +113,7 @@ def local_area_delete_admin(request, pk):
 
     return redirect("localarea:list")
 
+@admin_required
 def local_area_edit_admin(request, pk):
 
     entry = get_object_or_404(

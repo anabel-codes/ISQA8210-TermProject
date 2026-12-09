@@ -8,13 +8,58 @@ Create entries and manage categories used by the public Local Area page.
 
 {% block content %}
 
-<section class="card pg-card">
+<form method="post">
+    {% csrf_token %}
 
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-
-        <div style="margin-top:24px">
+    <section class="card fs">
+        <div class="fs-h">
+            <div>
+                <h2>Local Area Entry</h2>
+                <p>
+                    Create and manage content that appears on the public Local Area page.
+                </p>
+            </div>
+        </div>
+        <div class="fld{% if form.category.errors %} err{% endif %}">
+            <label for="{{ form.category.id_for_label }}">Category</label>
+            {{ form.category }}
+            {% for error in form.category.errors %}
+                <small class="f-err">{{ error }}</small>
+            {% endfor %}
+        </div>
+        <div class="fld{% if form.title.errors %} err{% endif %}">
+            <label for="{{ form.title.id_for_label }}">Title</label>
+            {{ form.title }}
+            {% for error in form.title.errors %}
+                <small class="f-err">{{ error }}</small>
+            {% endfor %}
+        </div>
+        <div class="fld{% if form.description.errors %} err{% endif %}">
+            <label for="{{ form.description.id_for_label }}">Description</label>
+            {{ form.description }}
+            {% for error in form.description.errors %}
+                <small class="f-err">{{ error }}</small>
+            {% endfor %}
+        </div>
+        <div class="fld{% if form.web_link.errors %} err{% endif %}">
+            <label for="{{ form.web_link.id_for_label }}">
+                Website
+            </label>
+            {{ form.web_link }}
+            {% for error in form.web_link.errors %}
+                <small class="f-err">{{ error }}</small>
+            {% endfor %}
+        </div>
+        <div class="fld{% if form.is_active.errors %} err{% endif %}">
+            <label class="check">
+                {{ form.is_active }}
+                Active
+            </label>
+            {% for error in form.is_active.errors %}
+                <small class="f-err">{{ error }}</small>
+            {% endfor %}
+        </div>
+        <div class="pf-acts" style="display:flex;gap:10px;flex-wrap:wrap">
             <button type="submit" class="pbtn acc">
                 {% if editing %}
                     Save Changes
@@ -22,13 +67,12 @@ Create entries and manage categories used by the public Local Area page.
                     Save Entry
                 {% endif %}
             </button>
-            <a href="{% url 'localarea:list' %}"
-               class="pbtn ghost">
+            <a href="{% url 'localarea:list' %}" class="pbtn ghost">
                 Cancel
             </a>
         </div>
-    </form>
-</section>
+    </section>
+</form>
 
 <hr style="margin:2rem 0;">
 

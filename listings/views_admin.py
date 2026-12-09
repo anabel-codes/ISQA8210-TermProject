@@ -326,3 +326,31 @@ def listing_photos(request, pk):
         "listing": listing, "photo_form": photo_form, "existing": {p.display_order: p for p in existing},
         "nav": "listings",
     })
+
+def set_featured(request, pk):
+    listing = get_object_or_404(Listing, pk=pk)
+
+    Listing.objects.update(is_featured=False)
+
+    listing.is_featured = True
+    listing.save(update_fields=["is_featured"])
+
+    messages.success(
+        request,
+        f"{listing.street_address} is now the featured listing."
+    )
+
+    return redirect("listings_admin:list")
+
+def remove_featured(request, pk):
+    listing = get_object_or_404(Listing, pk=pk)
+
+    listing.is_featured = False
+    listing.save(update_fields=["is_featured"])
+
+    messages.success(
+        request,
+        f"{listing.street_address} is no longer the featured listing."
+    )
+
+    return redirect("listings_admin:list")
