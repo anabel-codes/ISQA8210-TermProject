@@ -2,10 +2,12 @@ from django.shortcuts import redirect
 from django.shortcuts import render
 from django.shortcuts import get_object_or_404
 from accounts.mixins import admin_required
+from reports.audit import record
 
 from .forms import LocalAreaEntryForm
 from .models import LocalAreaCategory
 from .models import LocalAreaEntry
+
 
 
 # Public
@@ -56,12 +58,19 @@ def local_area_add_admin(request):
                 ""
             ).strip()
             if name:
-                LocalAreaCategory.objects.get_or_create(
+                category, created = LocalAreaCategory.objects.get_or_create(
                     name=name
                 )
+                if created:
+                    record(
+                        request.user,
+                        "created",
+                        "LocalAreaCategory",
+                        category.pk,
+                        f"Added local area category '{category.name}'."
+                    )
             return redirect("localarea:add")
         elif action == "delete_category":
-
             category_id = request.POST.get(
                 "category_id"
             )
@@ -69,6 +78,18 @@ def local_area_add_admin(request):
                 pk=category_id
             ).first()
             if category:
+                entry_count = LocalAreaEntry.objects.filter(
+                    category=category
+                ).count()
+                record(
+                    request.user,
+                    "deleted",
+                    "LocalAreaCategory",
+                    category.pk,
+                    f"Deleted local area category "
+                    f"'{category.name}' and {entry_count} "
+                    f"associated entries."
+                )
                 LocalAreaEntry.objects.filter(
                     category=category
                 ).delete()
@@ -81,6 +102,13 @@ def local_area_add_admin(request):
                 entry = form.save(commit=False)
                 entry.editor = request.user
                 entry.save()
+                record(
+                    request.user,
+                    "created",
+                    "LocalAreaEntry",
+                    entry.pk,
+                    f"Added local area entry '{entry.title}' in category '{entry.category.name}'."
+                )
                 return redirect("localarea:list")
 
     else:
@@ -109,6 +137,13 @@ def local_area_delete_admin(request, pk):
             LocalAreaEntry,
             pk=pk
         )
+        record(
+            request.user,
+            "deleted",
+            "LocalAreaEntry",
+            entry.pk,
+            f"Deleted local area entry '{entry.title}'."
+        )
         entry.delete()
 
     return redirect("localarea:list")
@@ -129,6 +164,13 @@ def local_area_edit_admin(request, pk):
             updated_entry = form.save(commit=False)
             updated_entry.editor = request.user
             updated_entry.save()
+            record(
+                request.user,
+                "updated",
+                "LocalAreaEntry",
+                updated_entry.pk,
+                f"Updated local area entry '{updated_entry.title}'."
+            )
             return redirect("localarea:list")
     else:
         form = LocalAreaEntryForm(
