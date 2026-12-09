@@ -7,6 +7,7 @@ urlpatterns = [
     path("django-admin/", admin.site.urls),  # team only; Carlos and Janet use /manage/
     path("manage/", include("accounts.urls")),
     path("manage/", include("listings.urls_admin")),
+    path("manage/", include("reports.urls")),
     path("", include("listings.urls_public")),
     path("local-area/", include("localarea.urls"),
 ),

@@ -82,8 +82,6 @@ class Listing(models.Model):
     features = models.JSONField(
         default=list, help_text="General features, e.g. ['Fireplace', 'Fenced backyard'] (D10)"
     )
-    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)  # map pin (D11)
-    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     bedrooms = models.PositiveSmallIntegerField()
     bathrooms = models.DecimalField(max_digits=3, decimal_places=1)
     garage_spaces = models.PositiveSmallIntegerField(default=0)

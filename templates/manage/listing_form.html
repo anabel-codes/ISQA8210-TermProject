@@ -5,24 +5,21 @@
 {% block subheading %}New listings go up as Available.{% endblock %}
 {% block vendor_css %}
 <link rel="stylesheet" href="{% static 'vendor/quill.snow.css' %}">
-<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
 {% endblock %}
 {% block content %}
 {# US-03. Field names are the Django form's; ids match the prototype so admin.js and admin.css apply as they are. #}
-<form class="add" id="addForm" method="post" novalidate>
+<form class="add" id="addForm" method="post" enctype="multipart/form-data" novalidate>
   {% csrf_token %}
-  {{ form.latitude.as_hidden }}{{ form.longitude.as_hidden }}
   <div class="add-main">
     <div class="pg-intro"><h2 id="formTitle">New listing</h2><p id="formSub">Fill in the house details. It goes up on the public site as <b>Available</b>.</p></div>
-    <div class="err-sum" id="errSum" role="alert" tabindex="-1"{% if not form.errors %} hidden{% endif %}>{% if form.errors %}<b>{% icon 'alert' %}Fix {{ form.errors|length }} thing{{ form.errors|length|pluralize }} before saving</b><ul>{% for name, errs in form.errors.items %}<li><a href="#{{ name|field_anchor }}">{{ errs.0 }}</a></li>{% endfor %}</ul>{% endif %}</div>
+    <div class="err-sum" id="errSum" role="alert" tabindex="-1"{% if not error_count %} hidden{% endif %}>{% if error_count %}<b>{% icon 'alert' %}Fix {{ error_count }} thing{{ error_count|pluralize }} before saving</b><ul>{% for name, errs in form.errors.items %}<li><a href="#{{ name|field_anchor }}">{{ errs.0 }}</a></li>{% endfor %}{% for name, errs in photo_form.errors.items %}<li>{{ errs.0 }}</li>{% endfor %}</ul>{% endif %}</div>
     <section class="card fs">
-      <div class="fs-h"><span class="fs-n">1</span><div><h2>Where it is</h2><p>The city is always Omaha, NE.</p></div></div>
+      <div class="fs-h"><span class="fs-n">1</span><div><h2>Where it is</h2><p>Enter the city, then pick the neighborhood. All listings are in Nebraska.</p></div></div>
       <div class="g2">
         <div class="fld span2{% if form.street_address.errors %} err{% endif %}"><label for="aStreet">Street address</label><input id="aStreet" name="street_address" maxlength="120" autocomplete="off" placeholder="4812 Underwood Avenue" value="{{ form.street_address.value|default:'' }}"{% if form.street_address.errors %} aria-invalid="true"{% endif %}>{% include "partials/afield.html" with field=form.street_address %}</div>
         <div class="fld{% if form.neighborhood.errors %} err{% endif %}"><span class="lbl">Neighborhood</span><label class="t-sel fsel"><span class="sr">Neighborhood</span>{% icon 'map' %}<select id="aHood" name="neighborhood"><option value="">Pick a neighborhood</option>{% for pk, label in form.fields.neighborhood.choices %}{% if pk %}<option value="{{ pk }}"{% if form.neighborhood.value|stringformat:"s" == pk|stringformat:"s" %} selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}</select></label>{% include "partials/afield.html" with field=form.neighborhood %}</div>
         <div class="fld{% if form.zip_code.errors %} err{% endif %}"><label for="aZip">ZIP code</label><input id="aZip" name="zip_code" inputmode="numeric" maxlength="5" placeholder="68132" value="{{ form.zip_code.value|default:'' }}">{% include "partials/afield.html" with field=form.zip_code %}</div>
-        <div class="fld"><label for="aCity">City and state</label><input id="aCity" value="Omaha, NE" readonly></div>
-        <div class="fld span2"><span class="lbl">Map pin<span class="u">optional, click the map or drag the pin onto the house</span></span><div class="map" id="aMap"></div><div class="map-bar"><button type="button" class="pbtn ghost sm" id="aFind">{% icon 'search' %}Find the address</button><small class="muted map-ll" id="aLL"></small></div></div>
+        <div class="fld{% if form.city.errors %} err{% endif %}"><label for="aCity">City</label><input id="aCity" name="city" maxlength="60" autocomplete="address-level2" placeholder="Omaha" value="{{ form.city.value|default:'' }}">{% include "partials/afield.html" with field=form.city %}</div>
       </div>
     </section>
     <section class="card fs">
@@ -50,8 +47,8 @@
       <div class="fld{% if form.description.errors %} err{% endif %}"><label for="aDesc" class="sr">Description</label><textarea id="aDesc" name="description" rows="8" placeholder="Describe the house in plain words. Leave a blank line between paragraphs.">{{ form.description.value|default:'' }}</textarea><small class="f-hint" id="dCount"></small>{% include "partials/afield.html" with field=form.description %}</div>
     </section>
     <section class="card fs" id="phSec">
-      <div class="fs-h"><span class="fs-n">5</span><div><h2>Photos</h2><p>Exactly four, JPEG or PNG, up to 5 MB each. A floor plan can be one of the four.</p></div></div>
-      <p class="muted" style="margin:0">Photo uploads are not available yet. The preview and missing-photo slots use labeled stock photography.</p>
+      <div class="fs-h"><span class="fs-n">5</span><div><h2>Photos</h2><p>Exactly four, JPEG or PNG, up to 5 MB each. A floor plan can be one of the four. Use Photos on the listings page to replace them later.</p></div></div>
+      {% include "manage/partials/photo_slots.html" with photo_form=photo_form %}
     </section>
   </div>
   <aside class="add-side">
@@ -76,6 +73,5 @@
 {% block vendor_js %}
 <script src="{% static 'vendor/purify.min.js' %}" defer></script>
 <script src="{% static 'vendor/quill.js' %}" defer></script>
-<script src="{% static 'vendor/leaflet/leaflet.js' %}" defer></script>
 <script src="{% static 'vendor/imask.min.js' %}" defer></script>
 {% endblock %}

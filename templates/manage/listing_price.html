@@ -1,0 +1,24 @@
+{% extends "base_admin.html" %}
+{% load ck static l10n %}
+{% block title %}Change listing price{% endblock %}
+{% block heading %}Change listing price{% endblock %}
+{% block subheading %}{{ listing.street_address }}{% endblock %}
+{% block content %}
+<section class="card fs">
+  <p>Current price: {{ listing.price|money }}. Current range: {{ listing.price_range|default:"Above the listed ranges" }}.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <p id="pricePreview" role="status" aria-live="polite" data-current-price="{{ listing.price|unlocalize }}">Enter a valid price to preview its range and percentage change.</p>
+    <noscript><p>The price range will be calculated when you save.</p></noscript>
+    <div class="ck-acts">
+      <a class="pbtn ghost" href="{% url 'listings_admin:list' %}">Cancel</a>
+      <button class="pbtn acc" type="submit" style="justify-self: start;">Save price</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
+{% block vendor_js %}
+{{ price_bands|json_script:"priceBands" }}
+<script src="{% static 'js/listing-price.js' %}" defer></script>
+{% endblock %}

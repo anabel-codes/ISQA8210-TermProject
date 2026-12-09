@@ -1,0 +1,17 @@
+{% extends "base_admin.html" %}
+{% block title %}Show again{% endblock %}
+{% block heading %}Show again{% endblock %}
+{% block subheading %}{{ listing.street_address }}{% endblock %}
+{% block content %}
+<section class="card fs">
+  <p>Show this listing on the public site again?</p>
+  <p>Its status will become Available and its current sale date will be cleared. Property details, photos, and audit history will be kept.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="ck-acts">
+      <a class="pbtn ghost" href="{% url 'listings_admin:list' %}?tab=hidden">Cancel</a>
+      <button class="pbtn acc" type="submit" style="justify-self: start;">Show again</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
