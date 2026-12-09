@@ -110,3 +110,40 @@ def local_area_delete_admin(request, pk):
 
     return redirect("localarea:list")
 
+def local_area_edit_admin(request, pk):
+
+    entry = get_object_or_404(
+        LocalAreaEntry,
+        pk=pk
+    )
+    if request.method == "POST":
+        form = LocalAreaEntryForm(
+            request.POST,
+            instance=entry,
+        )
+        if form.is_valid():
+            updated_entry = form.save(commit=False)
+            updated_entry.editor = request.user
+            updated_entry.save()
+            return redirect("localarea:list")
+    else:
+        form = LocalAreaEntryForm(
+            instance=entry
+        )
+    categories = (
+        LocalAreaCategory.objects
+        .order_by("name")
+    )
+
+    return render(
+        request,
+        "manage/local_area_form.html",
+        {
+            "nav": "local_area_add",
+            "form": form,
+            "categories": categories,
+            "editing": True,
+            "entry": entry,
+        },
+    )
+

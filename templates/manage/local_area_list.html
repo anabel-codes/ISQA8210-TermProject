@@ -66,6 +66,10 @@ Manage categories and entries displayed on the public Local Area page.
                         {{ entry.date_updated }}
                     </td>
                     <td>
+                        <a class="pbtn ghost"
+                           href="{% url 'localarea:edit' entry.pk %}">
+                            Edit
+                        </a>
                         <form method="post"
                               action="{% url 'localarea:delete_entry' entry.pk %}"
                               style="display:inline;">

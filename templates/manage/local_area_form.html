@@ -1,7 +1,7 @@
 {% extends "base_admin.html" %}
 
-{% block title %}Add Local Area Entry{% endblock %}
-{% block heading %}Add Local Area Entry{% endblock %}
+{% block title %} {% if editing %}Edit Local Area Entry{% else %}Add Local Area Entry{% endif %} {% endblock %}
+{% block heading %}{% if editing %}Edit Local Area Entry{% else %}Add Local Area Entry{% endif %}{% endblock %}
 {% block subheading %}
 Create entries and manage categories used by the public Local Area page.
 {% endblock %}
@@ -16,7 +16,11 @@ Create entries and manage categories used by the public Local Area page.
 
         <div style="margin-top:24px">
             <button type="submit" class="pbtn acc">
-                Save Entry
+                {% if editing %}
+                    Save Changes
+                {% else %}
+                    Save Entry
+                {% endif %}
             </button>
             <a href="{% url 'localarea:list' %}"
                class="pbtn ghost">
