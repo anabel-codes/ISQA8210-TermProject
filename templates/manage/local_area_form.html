@@ -61,6 +61,7 @@ Create entries and manage categories used by the public Local Area page.
         <thead>
             <tr>
                 <th>Category</th>
+                <th>Entries</th>
                 <th style="width:120px;">Actions</th>
             </tr>
         </thead>
@@ -69,6 +70,7 @@ Create entries and manage categories used by the public Local Area page.
             {% for category in categories %}
                 <tr>
                     <td>{{ category.name }}</td>
+                    <td>{{ category.entries.count }}</td>
                     <td>
                         <form method="post">
                             {% csrf_token %}
@@ -82,9 +84,13 @@ Create entries and manage categories used by the public Local Area page.
                                 type="submit"
                                 name="action"
                                 value="delete_category"
-                                class="pbtn ghost">
+                                class="pbtn ghost"
+                                onclick="return confirm(
+                                    'WARNING: This will permanently delete the category and ALL Local Area entries assigned to it. This action cannot be undone. Continue?'
+                                );">
                                 Remove
                             </button>
+
                         </form>
                     </td>
                 </tr>

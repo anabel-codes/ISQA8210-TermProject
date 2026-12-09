@@ -23,4 +23,9 @@ urlpatterns = [
         views.local_area_add_admin,
         name="add",
     ),
+    path(
+        "manage/local-area/delete/<int:pk>/",
+        views.local_area_delete_admin,
+        name="delete_entry",
+    ),
 ]

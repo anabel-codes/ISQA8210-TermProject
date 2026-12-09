@@ -30,6 +30,7 @@ Manage categories and entries displayed on the public Local Area page.
                 <th>Active</th>
                 <th>Editor</th>
                 <th>Last Updated</th>
+                <th>Actions</th>
             </tr>
         </thead>
 
@@ -64,10 +65,23 @@ Manage categories and entries displayed on the public Local Area page.
                     <td>
                         {{ entry.date_updated }}
                     </td>
+                    <td>
+                        <form method="post"
+                              action="{% url 'localarea:delete_entry' entry.pk %}"
+                              style="display:inline;">
+                            {% csrf_token %}
+                            <button
+                                type="submit"
+                                class="pbtn ghost"
+                                onclick="return confirm('WARNING: This will permanently delete this Local Area entry. This action cannot be undone. Continue?');">
+                                Remove
+                            </button>
+                        </form>
+                    </td>
                 </tr>
             {% empty %}
                 <tr class="empty-row">
-                    <td colspan="6">
+                    <td colspan="7">
                         No local area entries found.
                         <a href="{% url 'localarea:add' %}">
                             Add the first one

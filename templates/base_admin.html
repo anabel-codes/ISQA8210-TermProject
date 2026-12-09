@@ -30,6 +30,7 @@
       <a class="sb-a{% if nav == 'add' %} on{% endif %}" href="{% url 'listings_admin:create' %}" data-tip="Add listing"{% if nav == 'add' %} aria-current="page"{% endif %}><span class="ib">{% icon 'plus' %}</span><span class="sb-lbl">Add listing</span></a>
       <div class="sb-grp">Local Area</div>
       <a class="sb-a{% if nav == 'local_area' %} on{% endif %}" href="{% url 'localarea:list' %}" data-tip="Local Area"{% if nav == 'local_area' %} aria-current="page"{% endif %}><span class="ib">{% icon 'map' %}</span><span class="sb-lbl">Local Area</span></a>
+      <a class="sb-a{% if nav == 'local_area_add' %} on{% endif %}" href="{% url 'localarea:add' %}" data-tip="Add Local Area Entry"{% if nav == 'local_area_add' %} aria-current="page"{% endif %}><span class="ib">{% icon 'plus' %}</span><span class="sb-lbl">Add Entry</span></a>
         {# Featured home, Search report, Activity log, Local area links and Profile join the menu as their stories are built. #}
     </nav>
     <div class="sb-foot">
