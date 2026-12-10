@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap">
 <link rel="stylesheet" href="{% static 'css/ck.css' %}?v=20261129-stories">
 <link rel="stylesheet" href="{% static 'css/photography.css' %}?v=20261121-kent">
+<link rel="stylesheet" href="{% static 'css/prototype-ui.css' %}?v=20261210-ui">
 {% block head %}{% endblock %}
 </head>
 <body>
@@ -72,11 +73,13 @@
       <div><a class="logo" href="{% url 'public:home' %}">{% include "partials/logo_mark.html" %}</a><p>Carlos Kosala, broker. Homes for sale in Benson, Downtown, Happy Hollow and Rockbrook.</p></div>
       <div><h4>Homes</h4><ul>
         <li><a href="{% url 'public:listing_list' %}">{% icon 'chevR' %}Homes for sale</a></li>
+        <li><a href="{% url 'localarea:local_area' %}">{% icon 'chevR' %}Local Area</a></li>
         <li><a href="{% url 'public:home' %}#cities">{% icon 'chevR' %}Neighborhoods</a></li>
         <li><a href="{% url 'public:home' %}#featured">{% icon 'chevR' %}Featured home</a></li>
       </ul></div>
       <div><h4>CK Real Estate</h4><ul>
         <li><a href="{% url 'public:about' %}">{% icon 'chevR' %}About Carlos</a></li>
+        <li><a href="{% url 'public:about' %}#write">{% icon 'chevR' %}Contact the office</a></li>
         <li><a href="{% url 'accounts:login' %}">{% icon 'chevR' %}Log in</a></li>
       </ul></div>
       <div><h4>Office</h4><ul><li class="ci">{% icon 'mail' %}{{ office.email }}</li><li class="ci">{% icon 'phone' %}{{ office.phone }}</li><li class="ci">{% icon 'clock' %}{{ office.hours }}</li></ul></div>
@@ -87,5 +90,6 @@
 <button class="totop" id="toTop" aria-label="Back to top"><svg class="prog" viewBox="0 0 52 52" aria-hidden="true"><circle class="trk" cx="26" cy="26" r="23" pathLength="100"/><circle class="val" cx="26" cy="26" r="23" pathLength="100"/></svg>{% icon 'up' %}</button>{% endblock %}
 {% for message in messages %}<span hidden data-toast="{{ message }}"></span>{% endfor %}
 <script src="{% static 'js/ck.js' %}?v=20261209-navigation" defer></script>
+<script src="{% static 'js/prototype-ui.js' %}?v=20261210-ui" defer></script>
 </body>
 </html>

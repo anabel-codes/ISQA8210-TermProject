@@ -93,3 +93,18 @@ class SearchReportTests(TestCase):
         self.assertIn("Ranch,2", body)
         self.assertIn("2026-10-31,1", body)
         self.assertIn("search-report-2026-10.csv", response["Content-Disposition"])
+
+    def test_month_navigation_crosses_year_and_keeps_empty_selection(self):
+        response = self.client.get(self.url, {"month": "2025-01"})
+        self.assertEqual(response.context["previous_month"].isoformat(), "2024-12-01")
+        self.assertEqual(response.context["next_month"].isoformat(), "2025-02-01")
+        self.assertIn(response.context["month"], response.context["months"])
+        self.assertNotContains(response, "NaN")
+        self.assertNotContains(response, "Infinity")
+
+    def test_summary_filter_counts_do_not_double_count_the_total(self):
+        response = self.client.get(self.url, {"month": "2026-10"})
+        self.assertEqual(response.context["total"], 3)
+        self.assertEqual(dict(response.context["filter_totals"]), {
+            "Used home type": 2, "Used neighborhood": 2, "Used price range": 1,
+        })

@@ -168,3 +168,14 @@ class LocalAreaPublicTests(TestCase):
             response,
             "Hidden Entry"
         )
+
+class HomeLocalAreaTeaserTests(TestCase):
+    def test_home_teaser_never_exposes_inactive_entries(self):
+        admin = User.objects.create_user("carlos")
+        category = LocalAreaCategory.objects.create(name="Community")
+        LocalAreaEntry.objects.create(category=category, title="Public resource", description="Published description", web_link="https://example.org/", editor=admin)
+        LocalAreaEntry.objects.create(category=category, title="Private resource", description="Unpublished description", web_link="https://example.org/private", editor=admin, is_active=False)
+        response = self.client.get("/")
+        self.assertContains(response, "Public resource")
+        self.assertNotContains(response, "Private resource")
+        self.assertNotContains(response, "Unpublished description")

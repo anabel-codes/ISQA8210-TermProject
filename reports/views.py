@@ -159,7 +159,13 @@ def search_report(request):
         writer.writerow(["Day", "Searches"])
         writer.writerows((date(month.year, month.month, d + 1).isoformat(), n) for d, n in enumerate(per_day))
         return response
+    previous_month = (month - timedelta(days=1)).replace(day=1)
+    next_month = month + timedelta(days=days)
+    choices = sorted(set(choices) | {month}, reverse=True)
     return render(request, "manage/search_report.html", {
+        "previous_month": previous_month, "next_month": next_month,
+        "can_next": next_month <= timezone.localdate().replace(day=1),
+        "filter_totals": [("Used home type", sum(n for _, n in by_type)), ("Used neighborhood", sum(n for _, n in by_hood)), ("Used price range", sum(n for _, n in by_price))],
         "nav": "searches", "month": month, "label": label, "months": choices, "total": total,
         "tables": [("Home type", by_type), ("Neighborhood", by_hood), ("Price range", by_price)],
         "per_day": [(d + 1, n) for d, n in enumerate(per_day)], "busiest": max(per_day) if total else 0,

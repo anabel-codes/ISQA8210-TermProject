@@ -1,3 +1,4 @@
+from django.db.models import Prefetch
 from django.shortcuts import redirect
 from django.shortcuts import render
 from django.shortcuts import get_object_or_404
@@ -12,9 +13,10 @@ from .models import LocalAreaEntry
 
 # Public
 def local_area(request):
+    """Group active public links by category without exposing hidden entries."""
     categories = (
         LocalAreaCategory.objects
-        .prefetch_related("entries")
+        .prefetch_related(Prefetch("entries", queryset=LocalAreaEntry.objects.filter(is_active=True).order_by("title"), to_attr="public_entries"))
         .order_by("name")
     )
 
@@ -44,6 +46,7 @@ def local_area_list_admin(request):
         {
             "nav": "local_area",
             "entries": entries,
+            "categories": LocalAreaCategory.objects.order_by("name"),
         },
     )
 

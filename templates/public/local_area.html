@@ -1,107 +1,16 @@
 {% extends "base.html" %}
-
-{% block head %}
-<style>
-    .local-category-header {
-        margin: 48px 0 10px;
-    }
-    .local-category-cards {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 24px;
-        margin-bottom: 40px;
-    }
-    @media (max-width: 1200px) {
-        .local-category-cards {
-            grid-template-columns: repeat(3, 1fr);
-        }
-    }
-    @media (max-width: 900px) {
-        .local-category-cards {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-    @media (max-width: 600px) {
-        .local-category-cards {
-            grid-template-columns: 1fr;
-        }
-    }
-</style>
-{% endblock %}
-
+{% load ck %}
 {% block title %}Local Area | CK Real Estate{% endblock %}
-
-{% block description %}
-Explore schools, parks, dining, services, and community resources throughout Omaha.
-{% endblock %}
-
+{% block description %}Explore schools, parks, dining, services and community resources throughout Omaha.{% endblock %}
+{% block page %}local_area{% endblock %}
 {% block content %}
-
-<section class="hero">
-    <div class="wrap">
-        <p class="eyebrow">Explore Omaha</p>
-        <h1>Local Area Guide</h1>
-        <p class="lead">
-            Discover schools, parks, dining, services, and attractions near
-            the neighborhoods served by CK Real Estate.
-        </p>
-    </div>
-</section>
-
-<section class="section">
-    <div class="wrap">
-
-        {% for category in categories %}
-
-            <div class="sec-head local-category-header">
-                <h2>{{ category.name }}</h2>
-            </div>
-
-            <div class="cards local-category-cards">
-                {% for entry in category.entries.all %}
-                    {% if entry.is_active %}
-                        <article class="card">
-                            <div class="card-body">
-                                <div class="card-head">
-                                    <h3>{{ entry.title }}</h3>
-                                </div>
-                                <p>
-                                    {{ entry.description }}
-                                </p>
-                                {% if entry.web_link %}
-                                    <p>
-                                        <a
-                                            href="{{ entry.web_link }}"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            class="link-more">
-                                            Link to page →
-                                        </a>
-                                    </p>
-                                {% endif %}
-                            </div>
-                        </article>
-                    {% endif %}
-                {% empty %}
-                    <article class="card">
-                        <div class="card-body">
-                            <p>No entries available.</p>
-                        </div>
-                    </article>
-                {% endfor %}
-            </div>
-        {% empty %}
-            <section class="card">
-                <div class="card-body">
-                    <h2>No Local Area Information Available</h2>
-                    <p>
-                        Information will appear here once entries are added
-                        through the administration site.
-                    </p>
-                </div>
-            </section>
-        {% endfor %}
-    </div>
-</section>
-
+{% include "partials/page_hero.html" with eyebrow="Local Area" headline="What's around the house" introduction="Explore Omaha through community resources and places to visit. Each link opens the destination's own website." %}
+<section class="sec"><div class="wrap">
+  <nav class="local-jumps" aria-label="Jump to a category">{% for category in categories %}<a class="chip" href="#area-{{ category.pk }}">{% icon 'arrow' %}{{ category.name }}</a>{% endfor %}</nav>
+  {% for category in categories %}<section class="local-section" id="area-{{ category.pk }}" aria-labelledby="area-title-{{ category.pk }}">
+    <div class="local-section-head"><span class="fi">{% icon 'globe' %}</span><div><p class="eyebrow">Local Area · {{ forloop.counter|stringformat:'02d' }}</p><h2 id="area-title-{{ category.pk }}">{{ category.name }}</h2></div></div>
+    <ul class="local-links">{% for entry in category.public_entries %}<li>{% if entry.web_link %}<a class="local-link" href="{{ entry.web_link }}" target="_blank" rel="noopener noreferrer"><span><b>{{ entry.title }}</b><small>{{ entry.description }}</small><em>Visit {{ entry.title }} · opens in a new tab</em></span>{% icon 'arrowUR' %}</a>{% else %}<div class="local-link"><span><b>{{ entry.title }}</b><small>{{ entry.description }}</small></span></div>{% endif %}</li>{% empty %}<li class="photo-note">No entries available.</li>{% endfor %}</ul>
+  </section>{% empty %}<div class="empty"><h2>No Local Area Information Available</h2><p>Information will appear here once entries are added through the administration site.</p></div>{% endfor %}
+</div></section>
+{% include "partials/browse_cta.html" %}
 {% endblock %}

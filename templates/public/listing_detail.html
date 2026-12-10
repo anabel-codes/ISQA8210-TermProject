@@ -8,31 +8,32 @@
     <div class="pd-head">
       <div>
         <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'public:home' %}">Home</a>{% icon 'chevR' 'sep' %}<a href="{% url 'public:listing_list' %}">Homes for sale</a>{% icon 'chevR' 'sep' %}<span aria-current="page">{{ l.street_address }}</span></nav>
-        <div class="pd-tags"><span class="tag dark">{{ l.current_status }}</span><span class="tag">{% icon l.property_type|type_icon %}{{ l.property_type }}</span><span class="tag">{% icon 'pin' %}{{ l.neighborhood }}</span></div>
+        <div class="pd-tags">{% if l.is_featured %}<span class="tag">{% icon 'star' %}Featured home</span>{% endif %}<span class="tag dark">{{ l.current_status }}</span><span class="tag">{% icon l.property_type|type_icon %}{{ l.property_type }}</span><span class="tag">{% icon 'pin' %}{{ l.neighborhood }}</span></div>
         <h1>{{ l.street_address }}</h1>
         <p class="addr">{% icon 'pin' %}<span>{{ l.street_address }}, {{ l.city }}, {{ l.state }} {{ l.zip_code }}</span></p>
       </div>
-      <div class="pd-price"><b>{{ l.price|money }}</b><span>{{ l.current_status }}</span></div>
+      <div class="pd-price"><b>{{ l.price|money }}</b><span>Asking price{% if l.price_range %}, {{ l.price_range.name }}{% endif %}</span><div class="pd-acts"><button type="button" class="btn btn-ghost sm" data-copy="{{ l.street_address }}, {{ l.city }}, {{ l.state }} {{ l.zip_code }} — {{ l.price|money }}" data-copy-label="Listing details">{% icon 'share' %}Copy details</button><a class="btn btn-accent sm" href="#contact">Ask about this home</a></div></div>
     </div>
 
-    {% with photos=l.photos.all %}
-    <div class="d-gallery" aria-label="Photos of {{ l.street_address }}">
-      {% for ph in photos %}<figure><img src="{{ ph.image_file.url }}" alt="{{ ph.alternative_text }}"{% if not forloop.first %} loading="lazy"{% endif %}></figure>
-      {% empty %}<figure>{% include "partials/estate_photo.html" %}</figure><figure>{% include "partials/estate_photo.html" with secondary=True %}</figure>
-      {% endfor %}
+    {% include "partials/property_gallery.html" %}
+    <div class="facts property-facts" aria-label="Property at a glance">
+      <div class="fact"><span class="fi">{% icon 'home' %}</span><b>{{ l.property_type }}</b><span>Home type</span></div>
+      <div class="fact"><span class="fi">{% icon 'bed' %}</span><b>{{ l.bedrooms }}</b><span>Bedrooms</span></div>
+      <div class="fact"><span class="fi">{% icon 'bath' %}</span><b>{{ l.bathrooms|baths }}</b><span>Bathrooms</span></div>
+      <div class="fact"><span class="fi">{% icon 'area' %}</span><b>{{ l.square_feet|intcomma }}</b><span>Square feet</span></div>
+      <div class="fact"><span class="fi">{% icon 'garage' %}</span><b>{{ l.garage_spaces }}</b><span>Garage spaces</span></div>
+      <div class="fact"><span class="fi">{% icon 'home' %}</span><b>{{ l.year_built|default_if_none:'—' }}</b><span>Year built</span></div>
     </div>
-    {% if not photos %}<p class="photo-note">Stock photo. Property photos pending.</p>{% endif %}
-    {% endwith %}
 
     <div class="pd-grid">
       <div class="pd-main">
-        <div class="panel"><h3>About this home</h3><div class="d-desc">{{ l.description|safe }}</div></div>
-        <div class="panel"><h3>Features</h3>
+        <div class="panel property-description"><h3><span class="hi">{% icon 'doc' %}</span>About this home</h3><div class="d-desc" id="property-description">{{ l.description|safe }}</div><button type="button" class="read-more" data-description-toggle aria-expanded="false" aria-controls="property-description">Read the full description</button></div>
+        <div class="panel"><h3><span class="hi">{% icon 'check' %}</span>Features</h3>
           {% if l.features %}<ul class="d-feats">{% for f in l.features %}<li>{% icon 'check' %}{{ f }}</li>{% endfor %}</ul>{% else %}<p>No features listed.</p>{% endif %}
         </div>
-        <div class="panel"><h3>Details</h3>
+        <div class="panel"><h3><span class="hi">{% icon 'info' %}</span>Details</h3>
           <dl class="dl">
-            <div><dt>Status</dt><dd>{{ l.current_status }}</dd></div>
+            <div><dt>Listing ID</dt><dd>CK-{{ l.pk|stringformat:"04d" }}</dd></div><div><dt>Listed on</dt><dd>{{ l.date_created|date:"M j, Y" }}</dd></div><div><dt>Status</dt><dd>{{ l.current_status }}</dd></div>
             <div><dt>Home type</dt><dd>{{ l.property_type }}</dd></div>
             <div><dt>Neighborhood</dt><dd>{{ l.neighborhood }}</dd></div>
             <div><dt>Bedrooms</dt><dd>{{ l.bedrooms }}</dd></div>
@@ -57,4 +58,5 @@
     </div>
   </div>
 </section>
+<div class="property-mobile-contact"><div><b>{{ l.price|money }}</b><small>Questions about this home?</small></div><a class="btn btn-accent" href="#contact">{% icon 'mail' %}Ask the office</a></div>
 {% endblock %}

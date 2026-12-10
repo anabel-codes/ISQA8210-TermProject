@@ -84,3 +84,30 @@ I checked the public day/night landing page, empty browse page, unavailable-list
 I selected real Gamble House photographs and its archived first-floor plan for a clearly labeled demonstration listing. Sources and license details are retained locally with the images. These assets do not identify a home represented by CK Real Estate.
 
 Ethan remains the Sprint 3 Scrum Master and deploys the reviewed release to `ejvincent10`. He must back up that account's database and media before deployment, use its Python 3.12 environment, and repeat protected browser checks there. I have not changed the production account. Featured selection, Local Area, inquiry retention/email delivery, the monthly report and the remaining course deliverables keep their existing acceptance requirements.
+
+## December 10 hosted integration
+
+I pushed `twumasi-development` and merged PR #13 into `main` at `fd3421f`. I then updated gigson2 from that exact revision after creating these backups outside the checkout:
+
+- `/home/gigson2/ck-db-before-dec10-20261210T070208Z.sqlite3`
+- `/home/gigson2/ck-media-before-dec10-20261210T070208Z.tgz`
+
+The inquiry recovery migration applied successfully. All 254 hosted Django tests passed in 126.475 seconds, and all seven deployment-helper tests passed in 0.120 seconds. Configuration and migration checks were clean. SQLite reported integrity ok. The test site now has four labeled fictional listings and 16 stored real images. I collected static files and reloaded the app. Node is unavailable in this account; the 12 JavaScript tests passed locally.
+
+In hosted Chrome, I checked featured-selection cancellation and confirmed save, its public landing-page result and Carlos's activity record. I checked the monthly report with zero rows, the protected recovery page, the four-image public gallery and the phone menu at 390 pixels. Local Area opens and the menu closes. The site is renewed through January 10, 2027.
+
+The normal Windows picker completed both creation and replacement locally. The hosted replacement form loads, but native browser-window capture became unavailable before I could attach its files; I have not claimed a successful hosted browser upload. Automated upload validation and rollback tests pass on gigson2.
+
+Local Brevo inbox delivery passed for both contact forms. Hosted Brevo key entry, real hosted inbox receipt and a hosted recovery/resend check remain open. Ethan retains production configuration and deployment to ejvincent10. I have not changed production.
+
+## December 10 UI restoration: local verification
+
+I restored the prototype’s in-scope presentation around the integrated application. Property pages now have photo thumbnails, a lightbox, labels/counts, full-size image links, keyboard navigation, a facts strip, copy-details and a phone inquiry shortcut. Images use contain sizing so floor plans remain uncropped. The original inquiry forms, validations and recovery flow remain in place.
+
+I added real-photo About/Local Area banners, breadcrumbs, category-jump links, responsive resource rows, a paired About contact section and browse/contact calls to action. The home teaser uses active Local Area records only. Footer links connect the existing pages. I kept the approved real-photograph direction and did not add scheduling, newsletters, maps, pointers or the removed dashboard.
+
+The report now has month navigation, summary counts, comparison bars and a daily chart with a table alternative. These use the existing completed-search data, including zero rows; no abandoned-search count is invented. Admin Local Area has category filtering and a public-page link. I fixed preview-photo containment, consistent select/category controls and outdated Add Listing guidance.
+
+All 257 Django tests passed locally in 38.228 seconds, as did 12 JavaScript tests and seven deployment-helper tests. Configuration and migration checks were clean. I checked desktop and 390-pixel layouts, light/dark pages, the gallery’s fourth-image floor plan, arrow wraparound, Escape close, the phone contact action and form errors, preview metadata, report month navigation/columns, category filtering and home teaser content. The report and phone property page had no horizontal page overflow. Native touch swiping was not separately exercised in this browser run.
+
+The broker portrait and office hours still need approved content. I left their existing placeholders rather than inventing those details. The earlier real-email hosted checks passed on fd3421f. I will verify this UI revision on gigson2 after merge; Ethan retains production deployment.

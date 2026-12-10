@@ -23,7 +23,7 @@
       </div>
     </section>
     <section class="card fs">
-      <div class="fs-h"><span class="fs-n">2</span><div><h2>The house</h2><p>Lot size and year built are optional. After saving, only the price can change.</p></div></div>
+      <div class="fs-h"><span class="fs-n">2</span><div><h2>The house</h2><p>Lot size and year built are optional. After saving, use the listing actions to change its price, status or photos.</p></div></div>
       <div class="g3">
         <div class="fld span3{% if form.property_type.errors %} err{% endif %}"><span class="lbl">Home type</span><label class="t-sel fsel"><span class="sr">Home type</span>{% icon 'home' %}<select id="aType" name="property_type"><option value="">Pick a home type</option>{% for pk, label in form.fields.property_type.choices %}{% if pk %}<option value="{{ pk }}"{% if form.property_type.value|stringformat:"s" == pk|stringformat:"s" %} selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}</select></label>{% include "partials/afield.html" with field=form.property_type %}</div>
         <div class="fld{% if form.bedrooms.errors %} err{% endif %}"><label for="aBeds">Bedrooms</label><input id="aBeds" name="bedrooms" type="number" min="0" max="20" step="1" inputmode="numeric" placeholder="3" value="{{ form.bedrooms.value|default_if_none:'' }}">{% include "partials/afield.html" with field=form.bedrooms %}</div>

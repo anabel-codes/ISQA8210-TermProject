@@ -106,6 +106,10 @@
   </div>
 </section>
 
+{% if local_entries %}<section class="sec" id="insights"><div class="wrap">
+  <div class="sec-head"><div><p class="eyebrow">Local Area</p><h2 class="title">What's around the house</h2><p class="lead">Explore the community resources near your next home.</p></div><a class="btn btn-ghost" href="{% url 'localarea:local_area' %}">See the full page {% icon 'arrow' 'mv' %}</a></div>
+  <div class="local-teasers">{% for entry in local_entries %}<article class="local-teaser"><p class="eyebrow">{{ entry.category.name }}</p><h3>{{ entry.title }}</h3><p>{{ entry.description|truncatechars:160 }}</p><a href="{% url 'localarea:local_area' %}#area-{{ entry.category_id }}">Explore {{ entry.category.name }} {% icon 'arrow' %}</a></article>{% endfor %}</div>
+</div></section>{% endif %}
 <section class="sec tight" style="padding-top:0">
   <div class="wrap">
     <div class="cta rv">

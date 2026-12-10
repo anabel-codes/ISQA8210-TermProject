@@ -1,0 +1,25 @@
+{% load ck %}
+{% with photos=l.photos.all %}
+{% if photos %}
+<section class="property-gallery" data-gallery aria-label="Photos of {{ l.street_address }}">
+  <div class="gallery">
+    <div class="g-main" data-gallery-stage tabindex="0" role="group" aria-roledescription="carousel" aria-label="Property photos. Use arrow keys to browse and Enter to enlarge.">
+      {% for ph in photos %}<div class="slide{% if forloop.first %} on{% endif %}" data-gallery-slide{% if not forloop.first %} hidden{% endif %}><img src="{{ ph.image_file.url }}" alt="{{ ph.alternative_text }}"{% if not forloop.first %} loading="lazy"{% endif %}></div>{% endfor %}
+      <button class="g-nav g-prev" type="button" data-gallery-prev aria-label="Previous photo" hidden>{% icon 'arrow' %}</button>
+      <button class="g-nav g-next" type="button" data-gallery-next aria-label="Next photo" hidden>{% icon 'arrow' %}</button>
+      <span class="g-count" data-gallery-count aria-live="polite">1 / {{ photos|length }}</span>
+      <button type="button" class="g-enlarge btn btn-light sm" data-gallery-open hidden>{% icon 'image' %}Enlarge photos</button>
+    </div>
+    <div class="g-thumbs" aria-label="Choose a photo">{% for ph in photos %}<a class="g-thumb" href="{{ ph.image_file.url }}" data-gallery-thumb="{{ forloop.counter0 }}" aria-label="Show photo {{ forloop.counter }}: {{ ph.alternative_text }}"{% if forloop.first %} aria-current="true"{% endif %}><img src="{{ ph.image_file.url }}" alt="" loading="lazy"><span>Photo {{ forloop.counter }}</span></a>{% endfor %}</div>
+  </div>
+  <p class="gallery-caption" data-gallery-caption>{{ photos.0.alternative_text }}</p>
+  <dialog class="photo-lightbox" data-gallery-dialog aria-label="Enlarged property photos">
+    <div class="lightbox-toolbar"><h2>Property photographs</h2><button type="button" class="btn btn-ghost sm" data-gallery-close>Close photos {% icon 'close' %}</button></div>
+    <div class="lightbox-stage" data-lightbox-stage tabindex="0" aria-label="Enlarged photo. Use arrow keys to browse."><img data-lightbox-image alt=""><button class="g-nav g-prev" type="button" data-gallery-prev aria-label="Previous photo">{% icon 'arrow' %}</button><button class="g-nav g-next" type="button" data-gallery-next aria-label="Next photo">{% icon 'arrow' %}</button></div>
+    <p class="gallery-caption" data-lightbox-caption aria-live="polite"></p>
+    <div class="lightbox-thumbs">{% for ph in photos %}<button type="button" data-lightbox-thumb="{{ forloop.counter0 }}" aria-label="Show photo {{ forloop.counter }}"><img src="{{ ph.image_file.url }}" alt="" loading="lazy"></button>{% endfor %}</div>
+    <p><a data-gallery-original href="{{ photos.0.image_file.url }}" target="_blank" rel="noopener">Open full-size image in a new tab {% icon 'ext' %}</a></p>
+  </dialog>
+</section>
+{% else %}<div class="d-gallery"><figure>{% include "partials/estate_photo.html" %}</figure><figure>{% include "partials/estate_photo.html" with secondary=True %}</figure></div><p class="photo-note">Stock photo. Property photos pending.</p>{% endif %}
+{% endwith %}
