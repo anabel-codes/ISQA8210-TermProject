@@ -12,3 +12,9 @@
 @media(max-width:900px){.report-grid{grid-template-columns:1fr}.report-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.report-toolbar,.local-admin-toolbar{align-items:start;flex-direction:column}.report-toolbar form{width:100%}}
 @media(max-width:480px){.report-kpi{padding:18px}.report-kpi b{font-size:1.6rem}}
 @media print{.report-toolbar,.report-month-nav{display:none!important}.report-grid{display:block}.report-grid .card{break-inside:avoid;margin-bottom:18px}.report-data{display:block}.report-data table{display:table}}
+
+/* Report breakdowns fit their cards rather than inheriting the listing table's minimum width. */
+.report-grid .tbl{min-width:0;table-layout:fixed}
+.report-grid .tbl th:first-child{width:48%}
+.report-grid .tbl td{white-space:normal;overflow-wrap:anywhere}
+.report-grid .report-count{min-width:0}
