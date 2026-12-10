@@ -5,13 +5,23 @@ from django import forms
 
 class RecoveryFilterForm(forms.Form):
     """Validate private recovery filters before querying or paginating messages."""
-    q = forms.CharField(required=False, max_length=200, label="Search messages")
+    q = forms.CharField(required=False, max_length=200, label="Search messages", widget=forms.TextInput(attrs={"type": "search", "placeholder": "Search all records", "autocomplete": "off"}))
     status = forms.ChoiceField(required=False, choices=[
         ("", "All messages"), ("pending", "Awaiting resend"), ("sent", "Resent to office"),
     ])
     order = forms.ChoiceField(required=False, label="Sort messages", choices=[
         ("", "Newest first"), ("oldest", "Oldest first"), ("name", "Sender A–Z"),
     ])
+    per = forms.TypedChoiceField(required=False, coerce=int, empty_value=20,
+                                 label="Rows per page", choices=[(n, str(n)) for n in (5, 10, 20, 25, 50)])
+
+
+    def __init__(self, data=None, *args, **kwargs):
+        """Keep the selected page size consistent with the server-side default."""
+        if data is not None and not data.get("per"):
+            data = data.copy()
+            data["per"] = "20"
+        super().__init__(data, *args, **kwargs)
 
 
 class InquiryForm(forms.Form):

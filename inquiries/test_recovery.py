@@ -59,9 +59,43 @@ class InquiryRecoveryTests(TestCase):
     def test_admin_can_review_escaped_message(self):
         FailedInquiry.objects.filter(pk=self.inquiry.pk).update(message="<script>bad()</script>")
         self.client.force_login(self.admin)
-        response = self.client.get(self.index)
+        response = self.client.get(reverse("inquiries:detail", args=[self.inquiry.pk]))
         self.assertContains(response, "&lt;script&gt;bad()&lt;/script&gt;")
         self.assertNotContains(response, "<script>bad()</script>")
+
+    def test_private_detail_requires_administrator_and_get(self):
+        url = reverse("inquiries:detail", args=[self.inquiry.pk])
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.client.force_login(self.visitor)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.post(url).status_code, 405)
+        self.assertEqual(self.client.get(reverse("inquiries:detail", args=[999999])).status_code, 404)
+
+    def test_table_links_to_detail_without_exposing_the_full_message(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(self.index)
+        self.assertContains(response, reverse("inquiries:detail", args=[self.inquiry.pk]))
+        self.assertNotContains(response, self.data["message"])
+        self.assertNotContains(response, "data-inquiry-retry")
+        self.client.get(reverse("inquiries:detail", args=[self.inquiry.pk]))
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_search_finds_messages_beyond_the_first_page(self):
+        self.client.force_login(self.admin)
+        for n in range(24):
+            FailedInquiry.objects.create(name=f"Recent {n}", email="test@example.org", message="Later message")
+        response = self.client.get(self.index, {"q": self.data["message"], "per": 5})
+        self.assertEqual([row.pk for row in response.context["page"]], [self.inquiry.pk])
+        self.assertEqual(response.context["page"].paginator.per_page, 5)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_detail_resend_returns_to_same_detail_and_cannot_redirect_elsewhere(self):
+        self.client.force_login(self.admin)
+        url = reverse("inquiries:detail", args=[self.inquiry.pk])
+        self.assertRedirects(self.client.post(self.retry, {"return_to": "detail"}), url)
+        self.assertRedirects(self.client.post(self.retry, {"return_to": "https://example.org"}), self.index)
+        self.assertEqual(len(mail.outbox), 1)
 
     def test_filters_and_order_apply_before_pagination_without_sending_email(self):
         self.client.force_login(self.admin)

@@ -119,9 +119,17 @@ def failed_inquiries(request):
     keep = request.GET.copy()
     keep.pop("page", None)
     return render(request, "manage/failed_inquiries.html", {
-        "nav": "inquiries", "page": Paginator(rows, 20).get_page(request.GET.get("page")),
+        "nav": "inquiries", "page": Paginator(rows, form.cleaned_data.get("per", 20) or 20).get_page(request.GET.get("page")),
         "form": form, "keep": keep.urlencode(),
     })
+
+
+@admin_required
+@require_GET
+def inquiry_detail(request, pk):
+    """Let administrators read one retained message without triggering email delivery."""
+    inquiry = get_object_or_404(FailedInquiry.objects.select_related("listing", "resent_by"), pk=pk)
+    return render(request, "manage/inquiry_detail.html", {"nav": "inquiries", "inquiry": inquiry})
 
 
 @admin_required
@@ -146,4 +154,6 @@ def retry_inquiry(request, pk):
                 record(request.user, "inquiry_resent", "FailedInquiry", inquiry.pk,
                        "Resent a retained inquiry to the office.")
                 messages.success(request, "Inquiry resent to the office.")
+    if request.POST.get("return_to") == "detail":
+        return redirect("inquiries:detail", pk=pk)
     return redirect("inquiries:failed")

@@ -1,0 +1,10 @@
+<form method="get" class="live-table-tools" role="search" aria-label="{{ table_label }}" data-admin-controls data-live-table-form>
+  {% for field in form %}{% if field.is_hidden %}{{ field }}{% elif field.name == 'q' %}
+    <div class="fld live-table-search"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>
+  {% elif field.name == 'start' or field.name == 'end' %}
+  {% else %}{% include "manage/partials/filter_field.html" %}{% endif %}{% endfor %}
+  {% if form.start %}<div class="activity-dates" data-date-range>{% include "manage/partials/filter_field.html" with field=form.start %}{% include "manage/partials/filter_field.html" with field=form.end %}</div>{% endif %}
+  <div class="live-table-actions"><noscript><button class="pbtn acc" type="submit">Search</button></noscript><a class="pbtn ghost" href="{{ request.path }}">Clear</a></div>
+</form>
+<div class="table-errors" data-table-errors role="alert">{{ form.errors }}</div>
+<p class="table-feedback" data-table-feedback role="status"></p>

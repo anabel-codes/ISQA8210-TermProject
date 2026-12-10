@@ -18,7 +18,7 @@ from .models import Listing, ListingStatus
 
 ZIP_RE = re.compile(r"^\d{5}$")
 CITY_RE = re.compile(r"^[A-Za-z][A-Za-z .'-]*$")
-RICH_TAGS = {"p", "br", "strong", "em", "b", "i", "u", "ol", "ul", "li", "a"}
+RICH_TAGS = {"p", "br", "strong", "em", "b", "i", "u", "ol", "ul", "li", "a", "small"}
 RICH_ATTRS = {"a": {"href"}}
 FEATURE_SEPARATOR = ";"
 REQUIRED = {

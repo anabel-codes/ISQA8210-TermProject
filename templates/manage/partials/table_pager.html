@@ -1,0 +1,8 @@
+<div class="tbl-pager" data-table-pager>
+  <p class="tbl-info" role="status">{% if page.paginator.count %}Showing {{ page.start_index }} to {{ page.end_index }} of {{ page.paginator.count }} {% if page.paginator.count == 1 %}{{ table_item|default:'record' }}{% elif table_item == 'entry' %}entries{% elif table_item == 'inquiry' %}inquiries{% else %}{{ table_item|default:'record' }}s{% endif %}{% else %}No matching records{% endif %}</p>
+  <nav class="pages" aria-label="Table pages">
+    {% if page.has_previous %}<a class="pg" href="?{{ keep }}&amp;page={{ page.previous_page_number }}" aria-label="Previous page">Previous</a>{% endif %}
+    <span class="pg" aria-current="page">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="pg" href="?{{ keep }}&amp;page={{ page.next_page_number }}" aria-label="Next page">Next</a>{% endif %}
+  </nav>
+</div>

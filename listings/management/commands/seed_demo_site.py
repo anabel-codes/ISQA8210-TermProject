@@ -5,6 +5,7 @@ from django.db import transaction
 from localarea.models import LocalAreaCategory, LocalAreaEntry
 from reports.audit import record
 from siteprofile.models import SiteProfile
+from siteprofile.demo_content import DEMO_BIOGRAPHY
 
 RESOURCES = [
     ("Education", "Omaha Public Schools", "District information, enrollment resources and school calendars.", "https://www.ops.org/"),
@@ -25,11 +26,7 @@ class Command(BaseCommand):
             if not SiteProfile.objects.exists():
                 profile = SiteProfile.objects.create(
                     broker_name="Carlos Kosala",
-                    biography=("<p>Carlos Kosala is the broker at CK Real Estate. The office helps buyers explore "
-                               "homes in Benson, Downtown, Happy Hollow and Rockbrook. Carlos and Janet keep "
-                               "listing details up to date and answer questions about available properties.</p>"
-                               "<p>This is a course demonstration profile. The office address and phone number "
-                               "below are sample details; use the project email for demonstration inquiries.</p>"),
+                    biography=DEMO_BIOGRAPHY,
                     office_address="Demonstration office, Omaha, Nebraska",
                     phone="402-555-0146", email="ckestate.b@gmail.com",
                     website="https://ejvincent10.pythonanywhere.com/", editor=admin,

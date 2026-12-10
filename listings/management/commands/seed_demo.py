@@ -11,6 +11,7 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 
 from listings.models import Listing, ListingStatus, Neighborhood, PropertyType
+from listings.demo_descriptions import demo_description
 
 FEATURES = {
     "Ranch": ["Single-level living", "Attached garage", "Finished basement", "Fenced backyard", "Central air"],
@@ -50,10 +51,7 @@ class Command(BaseCommand):
                 continue
             Listing.objects.create(
                 street_address=street, zip_code=zip_code, price=Decimal(price),
-                description=(
-                    f"<p>{street} is a {beds}-bedroom {ptype.lower()} in {hood}. "
-                    "This is sample text from the prototype so the pages have something to show.</p>"
-                ),
+                description=demo_description(street),
                 features=FEATURES[ptype],
                 bedrooms=beds, bathrooms=Decimal(baths), square_feet=sqft,
                 garage_spaces=1 if ptype == "Condominium" else 2, year_built=1922 + (i * 7) % 80,

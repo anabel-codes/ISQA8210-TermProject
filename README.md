@@ -183,7 +183,7 @@ Paul can inspect the receiving Gmail inbox. Its sign-in security is separate fro
 
 ## Tests
 
-I restored the prototype’s in-scope UI details on December 10: an accessible real-photo gallery and full-size floor-plan viewer, mobile inquiry shortcut, About/Local Area page composition, category navigation, home/footer links, report summary bars/daily chart and consistent admin controls. I fixed the Add Listing preview image and help text. The removed dashboard, maps and pointers stay excluded. The broker portrait and office hours still require approved content.
+I restored the prototype’s in-scope UI details on December 10: an accessible real-photo gallery and enlarged photo viewer, mobile inquiry shortcut, About/Local Area page composition, category navigation, home/footer links, report summary bars/daily chart and consistent admin controls. I fixed the Add Listing preview image and help text. The removed dashboard, maps and pointers stay excluded. The About page retains its large portrait area, with a labeled placeholder until Carlos supplies a photo. Office hours are Monday to Friday, 8 am to 4 pm.
 
 Run these three checks before every push:
 
@@ -266,3 +266,22 @@ The sprint documents, such as the backlog, Gantt chart, cost-benefit analysis, m
 The photographs on the site come from Unsplash photographers, who are credited in [markdown/PHOTO_CREDITS.md](markdown/PHOTO_CREDITS.md). The libraries in `static/vendor/` keep their own open-source licences.
 
 This is an unlicensed course project for ISQA 8210. The sample listings, prices and descriptions are fictional.
+
+
+## December 10 presentation and admin updates
+
+I replaced the demonstration floor plans with real interior photographs, updated photo credits, and revised the sample home descriptions. Each sample set has one exterior and three interiors. The galleries fill their frames without stretching, and the full-size link opens the complete photograph. Demonstration disclosures appear beneath the descriptions in smaller italic text.
+
+I revised the About page wording and spacing while preserving its large broker portrait area. I added live search, sorting and pagination to Activity, Local Area and Inquiry recovery. Searches query all records before pagination. Retained inquiries open on an administrator-only details page; resending remains a protected, confirmed POST action. Profile cards fill the available row, with floating Save and Cancel buttons. The Add Entry form and category table use a 5/7 desktop grid and stack on smaller screens.
+
+The database and uploaded media remain private to each environment. Pulling code alone does not update existing demo copy or photo records. The testing/deployment owner should back up the database and media, inspect the previews, then apply the recognized sample updates:
+
+```bash
+python manage.py replace_demo_plans
+python manage.py refresh_demo_content
+python manage.py replace_demo_plans --apply
+python manage.py refresh_demo_content --apply
+python manage.py collectstatic --noinput
+```
+
+These commands preserve unrelated administrator content and can be run again. They do not create a schema migration. The content refresh records its changes in Activity; original photo files remain available for recovery. I verify the release on gigson2 before Ethan deploys it to ejvincent10. Local screenshots and detailed QA notes stay outside GitHub.

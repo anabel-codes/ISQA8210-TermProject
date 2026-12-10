@@ -1,106 +1,16 @@
 {% extends "base_admin.html" %}
 {% load ck %}
-
 {% block title %}Local Area{% endblock %}
 {% block heading %}Local Area{% endblock %}
-{% block subheading %}
-Manage categories and entries displayed on the public Local Area page.
-{% endblock %}
-
+{% block subheading %}Search and manage the entries on the public Local Area page{% endblock %}
 {% block content %}
-
-<div class="local-admin-toolbar">
-  <div class="seg" data-local-filters role="group" aria-label="Filter by category"><button type="button" data-category-filter="" aria-pressed="true">All categories</button>{% for category in categories %}<button type="button" data-category-filter="{{ category.pk }}" aria-pressed="false">{{ category.name }}</button>{% endfor %}</div>
-  <div class="acts"><a class="pbtn ghost" href="{% url 'localarea:local_area' %}" target="_blank" rel="noopener">{% icon 'ext' %}View the page</a></div>
-</div>
-<section class="card c-table pg-card">
-    <div class="tbl-top">
-        <div>
-            <strong>Local Area Entries</strong>
-        </div>
-        <a class="pbtn acc"
-           href="{% url 'localarea:add' %}">
-            {% icon 'plus' %}
-            Add Entry
-        </a>
-    </div>
-    <div class="tbl-wrap">
-        <table class="tbl">
-            <thead>
-            <tr>
-                <th>Category</th>
-                <th>Title</th>
-                <th>Link</th>
-                <th>Active</th>
-                <th>Editor</th>
-                <th>Last Updated</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            {% for entry in entries %}
-                <tr data-local-category="{{ entry.category_id }}">
-                    <td>{{ entry.category.name }}</td>
-                    <td>
-                        <strong>{{ entry.title }}</strong>
-                        <br>
-                        <small>{{ entry.description|truncatechars:80 }}</small>
-                    </td>
-                    <td>
-                        {% if entry.web_link %}
-                            <a href="{{ entry.web_link }}"
-                               target="_blank"
-                               rel="noopener noreferrer">
-                                View Link
-                            </a>
-                        {% else %}
-                            —
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% if entry.is_active %}
-                            Yes{% else %}
-                            No{% endif %}
-                    </td>
-                    <td>
-                        {{ entry.editor }}
-                    </td>
-                    <td>
-                        {{ entry.date_updated }}
-                    </td>
-                    <td>
-                        <a class="pbtn ghost"
-                           href="{% url 'localarea:edit' entry.pk %}">
-                            Edit
-                        </a>
-                        <form method="post"
-                              action="{% url 'localarea:delete_entry' entry.pk %}"
-                              style="display:inline;">
-                            {% csrf_token %}
-                            <button
-                                type="submit"
-                                class="pbtn ghost"
-                                onclick="return confirm('WARNING: This will permanently delete this Local Area entry. This action cannot be undone. Continue?');">
-                                Remove
-                            </button>
-                        </form>
-                    </td>
-                </tr>
-            {% empty %}
-                <tr class="empty-row">
-                    <td colspan="7">
-                        No local area entries found.
-                        <a href="{% url 'localarea:add' %}">
-                            Add the first one
-                        </a>.
-                    </td>
-                </tr>
-            {% endfor %}
-        </tbody>
-        </table>
-        <p class="empty-row" data-local-empty hidden>No entries in this category.</p>
-    </div>
+<section class="card c-table pg-card live-data-table" data-live-table>
+  <div class="tbl-top"><div><h2>Local Area entries</h2><p>Search titles, descriptions, categories or editors.</p></div><div class="acts"><a class="pbtn ghost" href="{% url 'localarea:local_area' %}" target="_blank" rel="noopener">View public page</a><a class="pbtn acc" href="{% url 'localarea:add' %}">{% icon 'plus' %}Add entry</a></div></div>
+  {% include "manage/partials/live_table_controls.html" with table_label="Search Local Area entries" %}
+  <div class="tbl-wrap" data-table-results><table class="tbl"><thead><tr><th><button class="th-sort" type="button" data-table-sort="">Category ↕</button></th><th aria-sort="{% if form.order.value == 'title' %}ascending{% elif form.order.value == 'title_desc' %}descending{% else %}none{% endif %}"><button class="th-sort" type="button" data-table-sort="{% if form.order.value == 'title' %}title_desc{% else %}title{% endif %}">Title ↕</button></th><th>Link</th><th>Status</th><th><button class="th-sort" type="button" data-table-sort="editor">Editor ↕</button></th><th><button class="th-sort" type="button" data-table-sort="{% if form.order.value == 'newest' %}oldest{% else %}newest{% endif %}">Last updated ↕</button></th><th>Actions</th></tr></thead><tbody>
+  {% for entry in page %}<tr><td>{{ entry.category.name }}</td><td><strong>{{ entry.title }}</strong><small class="table-secondary">{{ entry.description|truncatechars:80 }}</small></td><td>{% if entry.web_link %}<a href="{{ entry.web_link }}" target="_blank" rel="noopener noreferrer">View link</a>{% else %}—{% endif %}</td><td>{% if entry.is_active %}Active{% else %}Hidden{% endif %}</td><td>{{ entry.editor }}</td><td>{{ entry.date_updated|date:"M j, Y g:i a" }}</td><td><div class="table-row-actions"><a class="pbtn ghost sm" href="{% url 'localarea:edit' entry.pk %}">Edit</a><form method="post" action="{% url 'localarea:delete_entry' entry.pk %}" data-confirm-entry>{% csrf_token %}<button class="pbtn ghost sm danger" type="submit">Remove</button></form></div></td></tr>
+  {% empty %}<tr class="empty-row"><td colspan="7">No matching entries. Try another search or <a href="{% url 'localarea:add' %}">add an entry</a>.</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% include "manage/partials/table_pager.html" with table_item="entry" %}
 </section>
-
 {% endblock %}

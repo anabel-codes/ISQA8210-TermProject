@@ -98,7 +98,7 @@ class PublicProfilePageTests(MediaMixin, ProfileDataMixin, TestCase):
         self.assertNotContains(response, 'data-copy-label="Website"')
         self.assertNotContains(response, "[Website]")
 
-    def test_without_a_portrait_the_placeholder_picture_shows(self):
+    def test_without_a_portrait_the_large_placeholder_shows(self):
         self.make_profile()
         response = self.client.get(ABOUT)
         self.assertContains(response, "Portrait placeholder")
