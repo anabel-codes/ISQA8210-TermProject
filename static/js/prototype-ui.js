@@ -56,3 +56,26 @@
     button.addEventListener('click', () => { const open = button.getAttribute('aria-expanded') !== 'true'; button.setAttribute('aria-expanded', String(open)); description.classList.toggle('description-collapsed', !open); button.textContent = open ? 'Show less' : 'Read the full description'; });
   });
 })();
+
+/* Dismiss the native account disclosure without trapping normal link navigation. */
+(() => {
+  const account = document.getElementById('publicAccount');
+  if (!account) return;
+  const trigger = account.querySelector('summary');
+  document.addEventListener('click', event => {
+    if (!account.contains(event.target)) account.open = false;
+  });
+  account.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && account.open) {
+      event.preventDefault(); event.stopPropagation();
+      account.open = false; trigger.focus();
+    }
+    if (event.key === 'ArrowDown' && event.target === trigger) {
+      event.preventDefault(); account.open = true;
+      account.querySelector('a').focus();
+    }
+  });
+  account.addEventListener('focusout', event => {
+    if (!account.contains(event.relatedTarget)) account.open = false;
+  });
+})();
