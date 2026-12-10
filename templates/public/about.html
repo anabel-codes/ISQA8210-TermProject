@@ -4,26 +4,29 @@
 {% block description %}Meet {{ contact.broker_name }}, broker at CK Real Estate in Omaha. Read the bio and find the office address, phone number, website and email.{% endblock %}
 {% block page %}about{% endblock %}
 {% block content %}
+<div class="broker-page">
 {# US-17. Real values come from SiteProfile; until Carlos fills it in, the [bracketed] placeholders show. #}
-{% include "partials/page_hero.html" with eyebrow="About the Broker" headline="Meet the broker behind CK Real Estate" introduction="Learn about Carlos Kosala and get in touch with the office." %}
+{% with broker_heading="Meet "|add:contact.broker_name %}{% include "partials/page_hero.html" with eyebrow="About the Broker" headline=broker_heading introduction="Broker at CK Real Estate" %}{% endwith %}
 <section class="sec">
   <div class="wrap ab-intro">
     <div>
-      <p class="eyebrow">About the broker</p>
+      <p class="eyebrow">CK Real Estate</p>
       <h2 class="title">{{ contact.broker_name }}</h2>
       <div class="lead bio">{% if profile %}{{ bio_html|safe }}{% else %}<p>{{ contact.biography }}</p>{% endif %}</div>
       <div class="about-rows">
-        <div class="copy-row">{% icon 'pin' %}<span>{{ contact.office_address }}</span><button type="button" class="copy-btn" data-copy="{{ contact.office_address }}" data-copy-label="Address" aria-label="Copy office address">{% icon 'copy' %}</button></div>
-        <div class="copy-row">{% icon 'phone' %}<span>{% if profile %}<a href="tel:{{ phone_href }}">{{ contact.phone }}</a>{% else %}{{ contact.phone }}{% endif %}</span><button type="button" class="copy-btn" data-copy="{{ contact.phone }}" data-copy-label="Phone number" aria-label="Copy phone number">{% icon 'copy' %}</button></div>
-        <div class="copy-row">{% icon 'mail' %}<span>{% if profile %}<a href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% else %}{{ contact.email }}{% endif %}</span><button type="button" class="copy-btn" data-copy="{{ contact.email }}" data-copy-label="Email address" aria-label="Copy email address">{% icon 'copy' %}</button></div>
-        {% if contact.website %}<div class="copy-row">{% icon 'globe' %}<span>{% if profile %}<a href="{{ contact.website }}" target="_blank" rel="noopener noreferrer">{{ contact.website }}</a>{% else %}{{ contact.website }}{% endif %}</span><button type="button" class="copy-btn" data-copy="{{ contact.website }}" data-copy-label="Website" aria-label="Copy website address">{% icon 'copy' %}</button></div>{% endif %}
+        <div class="copy-row">{% icon 'pin' %}<span><small class="contact-label">Office</small>{{ contact.office_address }}</span><button type="button" class="copy-btn" data-copy="{{ contact.office_address }}" data-copy-label="Address" aria-label="Copy office address">{% icon 'copy' %}</button></div>
+        <div class="copy-row">{% icon 'phone' %}<span><small class="contact-label">Phone</small>{% if profile %}<a href="tel:{{ phone_href }}">{{ contact.phone }}</a>{% else %}{{ contact.phone }}{% endif %}</span><button type="button" class="copy-btn" data-copy="{{ contact.phone }}" data-copy-label="Phone number" aria-label="Copy phone number">{% icon 'copy' %}</button></div>
+        <div class="copy-row">{% icon 'mail' %}<span><small class="contact-label">Email</small>{% if profile %}<a href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% else %}{{ contact.email }}{% endif %}</span><button type="button" class="copy-btn" data-copy="{{ contact.email }}" data-copy-label="Email address" aria-label="Copy email address">{% icon 'copy' %}</button></div>
+        {% if contact.website %}<div class="copy-row">{% icon 'globe' %}<span><small class="contact-label">Website</small>{% if profile %}<a href="{{ contact.website }}" target="_blank" rel="noopener noreferrer">{{ contact.website }}</a>{% else %}{{ contact.website }}{% endif %}</span><button type="button" class="copy-btn" data-copy="{{ contact.website }}" data-copy-label="Website" aria-label="Copy website address">{% icon 'copy' %}</button></div>{% endif %}
       </div>
       <p class="office-hours">{% icon 'clock' %} {{ office.hours }}</p>
       <a class="btn btn-accent about-contact-link" href="#write">Email the office {% icon 'arrow' 'mv' %}</a>
     </div>
-    <div class="ab-art portrait">
+    <div class="broker-details">
+    <figure class="ab-art portrait">
       {% if profile and profile.portrait_image_file %}<img src="{{ profile.portrait_image_file.url }}" alt="Portrait of {{ contact.broker_name }}" width="800" height="800" decoding="async" fetchpriority="high">{% else %}{% include "partials/portrait_placeholder.html" %}{% endif %}
-      <div class="ab-badge"><span class="bi">{% icon 'award' %}</span><div><b>{{ contact.broker_name }}</b><small>Broker, CK Real Estate</small></div></div>
+      <figcaption class="broker-portrait-caption"><b>{{ contact.broker_name }}</b><span>Broker, CK Real Estate</span>{% if not profile.portrait_image_file %}<small>Portrait not provided</small>{% endif %}</figcaption>
+    </figure>
     </div>
   </div>
 </section>
@@ -31,12 +34,13 @@
 <section class="sec alt" id="write">
   <div class="wrap contact-composition">
     <div class="panel">
-      <h2>Send the office a message</h2>
-      <p>Ask a general question and the office will reply by email.</p>
+      <h2>Have a question?</h2>
+      <p>Write to the office and Carlos or Janet will reply by email.</p>
       {% url 'public:general_inquiry' as contact_url %}{% include "partials/inquiry_form.html" with action=contact_url anchor="write" %}
     </div>
-    <div><p class="eyebrow">Write to the office</p><h2 class="title">Start with a question</h2><p class="lead">Ask about a neighborhood, a price range or a home you would like to see. Your message goes to the office inbox, with your email address so Carlos or Janet can reply.</p><p class="lead">For a particular property, use its listing form so the office receives the home’s address with your message.</p><a class="btn btn-ghost about-contact-link" href="{% url 'public:listing_list' %}">Explore the listings {% icon 'arrow' 'mv' %}</a></div>
+    <div class="broker-contact-help"><h3>Asking about a property</h3><p>For questions about a particular home, use the form on its listing page. The office will receive the property address with your message.</p><a class="btn btn-ghost about-contact-link" href="{% url 'public:listing_list' %}">Browse homes {% icon 'arrow' 'mv' %}</a></div>
   </div>
 </section>
-{% include "partials/browse_cta.html" %}
+<section class="sec tight broker-browse"><div class="wrap"><div class="cta"><div><h2>Explore homes in Omaha</h2><p>See the current listings in Benson, Downtown, Happy Hollow and Rockbrook.</p></div><div class="acts"><a class="btn btn-light lg" href="{% url 'public:listing_list' %}">Browse homes {% icon 'arrow' 'mv' %}</a></div></div></div></section>
+</div>
 {% endblock %}

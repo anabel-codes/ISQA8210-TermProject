@@ -1,11 +1,12 @@
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Q
+from django.core.paginator import Paginator
 from django.shortcuts import redirect
 from django.shortcuts import render
 from django.shortcuts import get_object_or_404
 from accounts.mixins import admin_required
 from reports.audit import record
 
-from .forms import LocalAreaEntryForm
+from .forms import LocalAreaEntryForm, LocalAreaFilterForm
 from .models import LocalAreaCategory
 from .models import LocalAreaEntry
 
@@ -31,24 +32,34 @@ def local_area(request):
 @admin_required
 def local_area_list_admin(request):
 
-    entries = (
-        LocalAreaEntry.objects
-        .select_related("category", "editor")
-        .order_by(
-            "category__name",
-            "title",
-        )
-    )
+    """Search and sort all entries before selecting the requested table page."""
+    entries = LocalAreaEntry.objects.select_related("category", "editor")
+    form = LocalAreaFilterForm(request.GET)
+    if form.is_valid():
+        data = form.cleaned_data
+        if data["q"]:
+            term = data["q"]
+            entries = entries.filter(Q(title__icontains=term) | Q(description__icontains=term)
+                                     | Q(category__name__icontains=term) | Q(web_link__icontains=term)
+                                     | Q(editor__username__icontains=term) | Q(editor__first_name__icontains=term)
+                                     | Q(editor__last_name__icontains=term))
+        if data["category"]:
+            entries = entries.filter(category=data["category"])
+        if data["status"]:
+            entries = entries.filter(is_active=data["status"] == "active")
+        ordering = {"title": "title", "title_desc": "-title", "newest": "-date_updated",
+                    "oldest": "date_updated", "editor": "editor__username"}.get(data["order"], "category__name")
+        entries = entries.order_by(ordering, "title", "pk")
+    else:
+        entries = entries.none()
+    per = form.cleaned_data.get("per", 10) or 10
+    page = Paginator(entries, per).get_page(request.GET.get("page"))
+    keep = request.GET.copy()
+    keep.pop("page", None)
+    return render(request, "manage/local_area_list.html", {
+        "nav": "local_area", "entries": page, "page": page, "form": form, "keep": keep.urlencode(),
+    })
 
-    return render(
-        request,
-        "manage/local_area_list.html",
-        {
-            "nav": "local_area",
-            "entries": entries,
-            "categories": LocalAreaCategory.objects.order_by("name"),
-        },
-    )
 
 @admin_required
 def local_area_add_admin(request):

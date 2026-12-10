@@ -1,0 +1,13 @@
+{% extends "base_admin.html" %}
+{% block title %}Inquiry #{{ inquiry.pk }}{% endblock %}
+{% block heading %}Inquiry #{{ inquiry.pk }}{% endblock %}
+{% block subheading %}Review the saved message and delivery status{% endblock %}
+{% block content %}
+<div class="admin-actions inquiry-detail-actions"><a class="pbtn ghost" href="{% url 'inquiries:failed' %}">Back to inquiry recovery</a></div>
+<article class="card recovery-message inquiry-detail">
+  <header class="panel-heading"><div><h2>{{ inquiry.name }}</h2><a href="mailto:{{ inquiry.email }}">{{ inquiry.email }}</a></div><span class="recovery-status{% if inquiry.sent_at %} is-sent{% endif %}">{% if inquiry.sent_at %}Resent to office{% else %}Awaiting resend{% endif %}</span></header>
+  <dl class="recovery-meta"><div><dt>Received</dt><dd>{{ inquiry.created_at|date:"M j, Y, g:i a T" }}</dd></div><div><dt>Regarding</dt><dd>{% if inquiry.listing %}{{ inquiry.listing.street_address }} <a href="{% url 'public:listing_detail' inquiry.listing.pk %}" target="_blank" rel="noopener">View listing</a>{% else %}General office inquiry{% endif %}</dd></div></dl>
+  <h3>Message</h3><div class="recovery-body">{{ inquiry.message }}</div>
+  <footer class="recovery-footer">{% if inquiry.sent_at %}<p>Resent {{ inquiry.sent_at|date:"M j, Y, g:i a T" }} by {{ inquiry.resent_by }}.</p>{% else %}<p>Check the office email settings before resending. The saved message stays available if delivery fails.</p><form method="post" action="{% url 'inquiries:retry' inquiry.pk %}" data-inquiry-retry>{% csrf_token %}<input type="hidden" name="return_to" value="detail"><button class="pbtn acc" type="submit">Resend to office</button></form>{% endif %}</footer>
+</article>
+{% endblock %}

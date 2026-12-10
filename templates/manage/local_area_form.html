@@ -7,6 +7,7 @@ Create entries and manage categories used by the public Local Area page.
 {% endblock %}
 
 {% block content %}
+<div class="local-entry-layout">
 
 <form method="post" class="ui-local-form admin-editor" data-admin-controls>
     {% csrf_token %}
@@ -152,4 +153,5 @@ Create entries and manage categories used by the public Local Area page.
     </table></div>
 </section>
 
+</div>
 {% endblock %}

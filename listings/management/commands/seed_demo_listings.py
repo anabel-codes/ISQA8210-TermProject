@@ -1,4 +1,4 @@
-"""Create four sample listings with four photos each (exterior, interiors, floor plan).
+"""Create four sample listings with four photos each (one exterior and three interiors).
 
 Run once on the testing site after the photos are in seed/demo_photos/:
     python manage.py seed_demo_listings
@@ -21,6 +21,7 @@ from django.core.management.base import BaseCommand, CommandError
 from listings import photos
 from listings.forms import PhotoSetForm
 from listings.models import Listing, ListingStatus, Neighborhood, PropertyType
+from listings.demo_descriptions import demo_description
 from listings.views_admin import save_photo_set
 
 DEFAULT_FOLDER = Path(settings.BASE_DIR) / "seed" / "demo_photos"
@@ -79,11 +80,7 @@ class Command(BaseCommand):
             with photos.photo_transaction() as new_files:
                 listing = Listing.objects.create(
                     street_address=street, zip_code=zip_code, price=Decimal(price),
-                    description=(
-                        f"<p>{street} is {summary}.</p>"
-                        "<p>This is a sample listing for the Sprint 3 demonstration. The photographs are stock images "
-                        "and do not show this address.</p>"
-                    ),
+                    description=demo_description(street),
                     features=features, bedrooms=beds, bathrooms=Decimal(baths), square_feet=sqft,
                     lot_size=lot, year_built=year, garage_spaces=garage,
                     property_type=PropertyType.objects.get(name=ptype),

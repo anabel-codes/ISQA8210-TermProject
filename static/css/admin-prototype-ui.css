@@ -38,3 +38,51 @@
 /* File inputs keep their filename inside the portrait panel on narrow screens. */
 .profile-editor .pf-port>div:last-child{width:100%}
 .profile-editor input[type="file"]{width:100%}
+
+/* Live tables keep one search field and query all records before pagination. */
+.live-data-table .tbl-top{gap:20px;flex-wrap:wrap}
+.live-data-table .tbl-top h2{font-size:1.2rem;margin-bottom:6px}
+.live-data-table .tbl-top p{color:var(--muted);line-height:1.5}
+.live-table-tools{display:flex;flex-wrap:wrap;align-items:end;gap:16px;padding:20px 24px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.live-table-tools>.fld{flex:1 1 160px;min-width:0;margin:0}
+.live-table-tools .live-table-search{order:-1;flex:2 1 280px}
+.live-table-tools label{display:block;font-size:.85rem;font-weight:600;margin-bottom:8px}
+.live-table-tools input{width:100%;min-width:0;min-height:44px;border:1px solid var(--line-2);border-radius:10px;background:var(--card);color:var(--fg);padding:10px 12px;font:inherit}
+.live-table-tools .activity-dates{flex:1 1 320px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.live-table-tools .activity-dates[hidden]{display:none}
+.live-table-actions{display:flex;align-items:center;gap:12px}
+.table-errors:not(:empty){padding:16px 24px;color:var(--danger,var(--accent-text))}
+.table-errors:empty,.table-feedback:empty{display:none}
+.table-feedback,.table-help{padding:12px 24px;color:var(--muted)}
+.table-secondary{display:block;max-width:34ch;color:var(--muted);white-space:normal;margin-top:6px;line-height:1.5}
+.table-row-actions{display:flex;gap:8px;align-items:center}
+.table-row-actions form{display:inline-flex}
+tr[data-row-url]{cursor:pointer}
+tr[data-row-url]:hover{background:var(--card-2)}
+tr[data-row-url]:focus-visible{outline:2px solid var(--accent-text);outline-offset:-3px}
+.inquiry-detail-actions{margin-bottom:20px}
+.inquiry-detail h3{font-size:1rem;margin-top:24px}
+.profile-editor{width:100%;max-width:none}
+.profile-editor .pf-main,.profile-editor .card{width:100%;max-width:none;min-width:0}
+@media(max-width:700px){.live-table-tools{padding:16px;gap:16px}.live-table-tools>.fld{flex-basis:calc(50% - 8px)}.live-table-tools .live-table-search{flex-basis:100%}.live-table-tools .activity-dates{flex-basis:100%}.live-data-table .tbl-top{padding:20px 16px}.live-data-table .tbl-top>.acts{flex-wrap:wrap}.inquiry-detail .panel-heading{align-items:start;flex-direction:column;gap:16px}.profile-editor .g2{grid-template-columns:1fr}}
+@media(max-width:420px){.live-table-tools>.fld{flex-basis:100%}.live-table-tools .activity-dates{grid-template-columns:1fr}}
+
+.live-data-table th .th-sort{border:0;background:transparent;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer;text-align:left;padding:0;min-height:32px}
+.live-data-table th .th-sort:focus-visible{outline:2px solid var(--accent-text);outline-offset:4px}
+
+/* Entry and category management share a 12-column row on desktop. */
+.local-entry-layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+.local-entry-layout>.ui-local-form,.local-entry-layout>.category-panel{width:100%;max-width:none;min-width:0;margin:0}
+.local-entry-layout .ui-local-form>.card{margin-bottom:0}
+@media(max-width:1000px){.local-entry-layout{grid-template-columns:minmax(0,1fr)}}
+
+.local-entry-layout>.ui-local-form{padding-top:0}
+.local-entry-layout>.category-panel{padding:24px}
+
+/* Keep profile actions available while the editor scrolls. */
+.profile-editor{padding-bottom:144px}
+.profile-editor .profile-action-bar{position:fixed;right:24px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:45;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0;padding:12px;border:1px solid var(--line-2);border-radius:16px;background:var(--card);box-shadow:var(--shadow);max-width:calc(100vw - 48px)}
+.profile-action-bar .pbtn{min-height:44px}
+.profile-editor input,.profile-editor textarea,.profile-editor .ql-editor{scroll-margin-bottom:144px}
+@media(max-width:600px){.profile-editor .profile-action-bar{left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:none;gap:12px}.profile-action-bar .pbtn{flex:1;justify-content:center}}
+@media print{.profile-editor .profile-action-bar{display:none}}

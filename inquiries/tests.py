@@ -118,7 +118,7 @@ class GeneralInquiryTests(TestCase):
         response = self.client.post(self.url, {**self.good, "email": "nope"})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "does not look right")
-        self.assertContains(response, "About the broker")
+        self.assertTemplateUsed(response, "public/about.html")
         self.assertContains(response, 'value="Pat Visitor"')
         self.assertEqual(len(mail.outbox), 0)
 

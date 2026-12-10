@@ -38,12 +38,12 @@ class SeedDemoListingsTests(IsolatedPhotoStorage, TestCase):
         call_command("seed_demo_listings", folder=str(self.path), stdout=out)
         return out.getvalue()
 
-    def test_manifest_has_sixteen_photos_with_a_floor_plan_and_exteriors_per_listing(self):
+    def test_manifest_has_sixteen_real_photos_with_three_interiors_per_listing(self):
         manifest = json.loads((DEFAULT_FOLDER / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(len(manifest["listings"]), 4)
         for item in manifest["listings"]:
             kinds = [p["kind"] for p in item["photos"]]
-            self.assertEqual(kinds, ["exterior", "interior", "interior", "floor plan"])
+            self.assertEqual(kinds, ["exterior", "interior", "interior", "interior"])
             for p in item["photos"]:
                 self.assertTrue(p["alt"] and p["credit"] and p["license"] and p["source"].startswith("https://"))
         self.assertEqual(len(set(self.files)), 16)

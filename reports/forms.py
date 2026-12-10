@@ -21,7 +21,7 @@ class ActivityFilterForm(forms.Form):
     ])
     start = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
     end = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
-    q = forms.CharField(required=False, label="Search", max_length=200)
+    q = forms.CharField(required=False, label="Search", max_length=200, widget=forms.TextInput(attrs={"type": "search", "placeholder": "Search all records", "autocomplete": "off"}))
     listing = forms.IntegerField(required=False, min_value=1, widget=forms.HiddenInput())
     per = forms.TypedChoiceField(
         required=False, coerce=int, empty_value=10, label="Rows per page",
