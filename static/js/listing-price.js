@@ -16,23 +16,28 @@
 
   if (typeof module !== 'undefined') module.exports = {previewPrice};
   if (typeof document === 'undefined') return;
-  const input = document.getElementById('id_price');
-  const output = document.getElementById('pricePreview');
-  const data = document.getElementById('priceBands');
-  if (!input || !output || !data) return;
-  const bands = JSON.parse(data.textContent);
-  const current = Number(output.dataset.currentPrice);
-  const money = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 0});
-  input.setAttribute('aria-describedby', [input.getAttribute('aria-describedby'), output.id].filter(Boolean).join(' '));
-  function update() {
-    const result = previewPrice(input.value, current, bands);
-    if (!result) {
-      output.textContent = 'Enter a valid price from $1,000 to $50,000,000 to preview its range and percentage change.';
-      return;
+  function initPricePreview(root) {
+    const input = root.querySelector('#id_price');
+    const output = root.querySelector('#pricePreview');
+    const data = root.querySelector('#priceBands');
+    if (!input || !output || !data) return;
+    const bands = JSON.parse(data.textContent);
+    const current = Number(output.dataset.currentPrice);
+    const money = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 0});
+    input.setAttribute('aria-describedby', [input.getAttribute('aria-describedby'), output.id].filter(Boolean).join(' '));
+    function update() {
+      const result = previewPrice(input.value, current, bands);
+      if (!result) {
+        output.textContent = 'Enter a valid price from $1,000 to $50,000,000 to preview its range and percentage change.';
+        return;
+      }
+      const percent = result.percent.toFixed(2);
+      output.textContent = `Proposed price: ${money.format(result.price)}. Proposed range: ${result.band}. Change: ${result.percent > 0 ? '+' : ''}${percent}% (from the current price).`;
     }
-    const percent = result.percent.toFixed(2);
-    output.textContent = `Proposed price: ${money.format(result.price)}. Proposed range: ${result.band}. Change: ${result.percent > 0 ? '+' : ''}${percent}% (from the current price).`;
+    input.addEventListener('input', update);
+    update();
   }
-  input.addEventListener('input', update);
-  update();
+
+  window.initListingPricePreview = initPricePreview;
+  initPricePreview(document);
 }());

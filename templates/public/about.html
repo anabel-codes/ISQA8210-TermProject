@@ -25,7 +25,7 @@
     <div class="broker-details">
     <figure class="ab-art portrait">
       {% if profile and profile.portrait_image_file %}<img src="{{ profile.portrait_image_file.url }}" alt="Portrait of {{ contact.broker_name }}" width="800" height="800" decoding="async" fetchpriority="high">{% else %}{% include "partials/portrait_placeholder.html" %}{% endif %}
-      <figcaption class="broker-portrait-caption"><b>{{ contact.broker_name }}</b><span>Broker, CK Real Estate</span>{% if not profile.portrait_image_file %}<small>Portrait not provided</small>{% elif "AI-edited demo portrait" in profile.biography %}<small>AI-edited demo portrait</small>{% endif %}</figcaption>
+      <figcaption class="broker-portrait-caption"><b>{{ contact.broker_name }}</b><span>Broker, CK Real Estate</span>{% if profile.portrait_image_file %}<small>Illustration</small>{% else %}<small>Portrait not provided</small>{% endif %}</figcaption>
     </figure>
     </div>
   </div>

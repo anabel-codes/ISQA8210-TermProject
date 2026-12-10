@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Q
-from django.http import HttpResponseBadRequest
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
@@ -13,7 +13,7 @@ from accounts.mixins import admin_required
 from reports.audit import record
 
 from . import photos
-from .forms import ListingForm, ListingPriceForm, ListingStatusForm, PhotoSetForm
+from .forms import ListingForm, ListingPriceForm, ListingStatusForm, PhotoSetForm, clean_rich_text
 from .models import Listing, ListingPhoto, ListingStatus, Neighborhood, PriceRange, PropertyType
 
 PER_PAGE = (10, 25, 50)
@@ -150,6 +150,34 @@ def listing_create(request):
 
 
 @admin_required
+@require_http_methods(["GET"])
+def listing_detail(request, pk):
+    """Review a listing in management, including listings hidden from the public."""
+    listing = get_object_or_404(Listing.objects.select_related(
+        "property_type", "neighborhood", "price_range", "current_status",
+        "administrator", "last_modified_by",
+    ).prefetch_related("photos"), pk=pk)
+    return listing_action_response(request, "detail", listing, description=clean_rich_text(listing.description))
+
+
+def listing_action_response(request, action, listing, **context):
+    """Render the same listing content in a dialog or a standalone page."""
+    modal = request.headers.get("X-Listing-Dialog") == "1"
+    template = "manage/partials/listing_dialog_content.html" if modal else "manage/listing_action.html"
+    status = 422 if modal and request.method == "POST" else 200
+    return render(request, template, {
+        "action": action, "listing": listing, "nav": "listings", "modal": modal, **context,
+    }, status=status)
+
+
+def listing_change_saved(request):
+    # Leave the flash message for the table reload, which retains the current filters.
+    if request.headers.get("X-Listing-Dialog") == "1":
+        return HttpResponse(status=204)
+    return redirect("listings_admin:list")
+
+
+@admin_required
 @require_http_methods(["GET", "POST"])
 def listing_status(request, pk):
     """Change an active listing's status and record the administrator's action."""
@@ -179,16 +207,14 @@ def listing_status(request, pk):
                     messages.success(request, "Listing status saved.")
                 else:
                     messages.info(request, "The listing status and sale date are unchanged.")
-                return redirect("listings_admin:list")
+                return listing_change_saved(request)
     else:
         listing = get_object_or_404(Listing.active, pk=pk)
         form = ListingStatusForm(initial={
             "status": listing.current_status_id, "date_sold": listing.date_sold,
         })
 
-    return render(request, "manage/listing_status.html", {
-        "form": form, "listing": listing, "nav": "listings",
-    })
+    return listing_action_response(request, "status", listing, form=form)
 
 
 @admin_required
@@ -272,14 +298,12 @@ def listing_price(request, pk):
                     messages.success(request, "Listing price saved.")
                 else:
                     messages.info(request, "The listing price is unchanged.")
-                return redirect("listings_admin:list")
+                return listing_change_saved(request)
     else:
         listing = get_object_or_404(Listing.active, pk=pk)
         form = ListingPriceForm(initial={"price": f"{listing.price:,.0f}"})
-    return render(request, "manage/listing_price.html", {
-        "form": form, "listing": listing, "nav": "listings",
-        "price_bands": list(PriceRange.objects.values("name", "lower_value", "upper_value")),
-    })
+    return listing_action_response(request, "price", listing, form=form,
+        price_bands=list(PriceRange.objects.values("name", "lower_value", "upper_value")))
 
 
 def save_photo_set(listing, photo_form, new_files):

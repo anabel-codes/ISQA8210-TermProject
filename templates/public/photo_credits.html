@@ -4,15 +4,15 @@
 <section class="wrap photo-credits">
   <h1>Photo credits</h1>
   <p>The home and login backgrounds use stock photography for illustration. These photographs show different properties and do not identify homes listed by CK Real Estate or represent specific Omaha neighborhoods. Uploaded listing photos belong to their respective listings.</p>
-  <p>Daylight exterior: <a href="https://unsplash.com/photos/wwqZ8CM21gg" target="_blank" rel="noopener">Zac Gudakov on Unsplash</a>. The homepage banner uses an AI-expanded version of this photograph for wider framing.</p>
-  <p>Night neighborhood: <a href="https://unsplash.com/photos/Hau9TnHS130" target="_blank" rel="noopener">Kent Rebman on Unsplash</a>, supplied by the site owner. The night view is an AI-edited version of the original twilight photograph, with changed sky and lighting.</p>
+  <p>Daylight exterior: <a href="https://unsplash.com/photos/wwqZ8CM21gg" target="_blank" rel="noopener">Zac Gudakov on Unsplash</a>. The homepage banner uses a wider version of this photograph.</p>
+  <p>Night neighborhood: <a href="https://unsplash.com/photos/Hau9TnHS130" target="_blank" rel="noopener">Kent Rebman on Unsplash</a>, supplied by the site owner. The night view adapts the sky and lighting in the original twilight photograph.</p>
   <p>Used under the <a href="https://unsplash.com/license" target="_blank" rel="noopener">Unsplash License</a>. The site uses resized, compressed copies of the photographs.</p>
   <h2>Omaha neighborhood photographs</h2>
   <p>Benson, Downtown and Dundee-Happy Hollow photographs show those areas. The Rockbrook card uses an illustrative street-level photograph of houses, not a verified Rockbrook street. These images do not advertise the photographed homes as current listings. They remain the same in both themes. The homepage broker section uses uploaded photographs from active listings.</p>
   {% for name, photo in neighborhood_photos %}<h3>{{ name }}</h3><p><a href="{{ photo.source }}" target="_blank" rel="noopener noreferrer">{{ photo.credit }}</a>. <a href="{{ photo.license_url }}" target="_blank" rel="noopener noreferrer">{{ photo.license }}</a>. {{ photo.note }}.</p>{% endfor %}
   <h2>Demonstration listing photographs</h2>
-  <p>Carlos's fictional demonstration portrait is AI-edited from a photograph supplied by the site owner. It does not depict an actual CK Real Estate broker. Property photographs below remain real stock photographs.</p>
-  <p>These real stock photographs illustrate fictional sample listings. Views may show different buildings and locations; they do not depict the sample address. Each set has one exterior photograph and three interior photographs. The demo assets contain no AI-generated images. Copies are resized and compressed, and the galleries crop them to fill their frames. The full-size link shows the complete photograph.</p>
+  <p>The portrait of Carlos is an illustration of the fictional broker, based on a photograph supplied by the site owner.</p>
+  <p>These stock photographs show real buildings and rooms. The listing addresses are fictional. Each set has one exterior photograph and three interior photographs. The galleries crop photos to fill their frames. Use the full-size link to see the complete photograph.</p>
   {% for sample in demo_photos %}<h3>{{ sample.key|title }} sample</h3><ul>
   {% for photo in sample.photos %}<li><a href="{{ photo.source }}" target="_blank" rel="noopener noreferrer">{{ photo.credit }}</a>: {{ photo.kind }}. {{ photo.license }}.</li>{% endfor %}</ul>{% endfor %}
   <p>Listing photographs are used under the <a href="https://unsplash.com/license">Unsplash License</a> or <a href="https://www.pexels.com/license/">Pexels License</a>, as credited above.</p>

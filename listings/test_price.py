@@ -76,6 +76,29 @@ class ListingPriceTests(TestCase):
                 self.assertIn("price", response.context["form"].errors)
                 self.assert_unchanged()
 
+    def test_dialog_shows_validation_and_leaves_success_message_for_the_table(self):
+        headers = {"X-Listing-Dialog": "1"}
+        self.assertContains(self.client.get(self.url, headers=headers), "pricePreview")
+        response = self.client.post(self.url, {"price": "invalid"}, headers=headers)
+        self.assertContains(response, "aria-invalid", status_code=422)
+        self.assert_unchanged()
+        response = self.client.post(self.url, {"price": "410000"}, headers=headers)
+        self.assertEqual(response.status_code, 204)
+        listing_table = self.client.get(reverse("listings_admin:list"), {"q": "Underwood"})
+        self.assertContains(listing_table, "$410,000")
+        self.assertContains(listing_table, "Listing price saved.")
+
+    def test_management_details_include_hidden_listings_and_require_admin(self):
+        self.listing.is_active = False
+        self.listing.save(update_fields=["is_active"])
+        url = reverse("listings_admin:detail", args=[self.listing.pk])
+        response = self.client.get(url, headers={"X-Listing-Dialog": "1"})
+        for detail in ("Hidden", "Fireplace", "Original description", "Front of home"):
+            self.assertContains(response, detail)
+        self.assertContains(self.client.get(url), "4812 Underwood Avenue")
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.get(url).status_code, 403)
+
     def test_unchanged_price_preserves_entire_listing_and_audit_history(self):
         for price in ("399999", "$399,999.00", "399999.1"):
             with self.subTest(price=price):
