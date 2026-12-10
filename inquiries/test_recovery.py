@@ -6,6 +6,7 @@ from django.contrib.auth.models import Group, User
 from django.core import mail
 from django.test import Client, TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from reports.models import AuditLog
 from .models import FailedInquiry
@@ -61,6 +62,24 @@ class InquiryRecoveryTests(TestCase):
         response = self.client.get(self.index)
         self.assertContains(response, "&lt;script&gt;bad()&lt;/script&gt;")
         self.assertNotContains(response, "<script>bad()</script>")
+
+    def test_filters_and_order_apply_before_pagination_without_sending_email(self):
+        self.client.force_login(self.admin)
+        sent = FailedInquiry.objects.create(name="Aaron", email="aaron@example.org", message="Another message", sent_at=timezone.now())
+        response = self.client.get(self.index, {"status": "sent", "q": "aaron", "order": "oldest"})
+        self.assertEqual([row.pk for row in response.context["page"]], [sent.pk])
+        self.assertIn("status=sent", response.context["keep"])
+        response = self.client.get(self.index, {"status": "pending"})
+        self.assertEqual([row.pk for row in response.context["page"]], [self.inquiry.pk])
+        response = self.client.get(self.index, {"order": "name"})
+        self.assertEqual([row.pk for row in response.context["page"]], [sent.pk, self.inquiry.pk])
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_invalid_recovery_filter_cannot_become_a_query_column(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(self.index, {"order": "email__password"})
+        self.assertEqual(response.context["page"].paginator.count, 0)
+        self.assertContains(response, "Select a valid choice")
 
     def test_successful_retry_is_recorded_and_not_sent_twice(self):
         self.client.force_login(self.admin)

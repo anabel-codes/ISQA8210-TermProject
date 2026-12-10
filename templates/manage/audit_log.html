@@ -3,19 +3,29 @@
 {% block heading %}Activity{% endblock %}
 {% block subheading %}Read-only history of administrator changes, log ins, and log outs.{% endblock %}
 {% block content %}
-<section class="card fs">
-  <form method="get" aria-label="Activity filters">
-    {{ form.as_p }}
-    <div class="ck-acts">
-      <button class="pbtn acc" type="submit">Apply filters</button>
-      <a class="pbtn ghost" href="{% url 'reports:activity' %}">Clear filters</a>
+<section class="card admin-panel activity-filters">
+  <div class="panel-heading"><div><h2>Filter activity</h2><p>Find changes by administrator, action or date.</p></div><span class="pchip">Read-only history</span></div>
+  <form method="get" aria-label="Activity filters" data-admin-controls>
+    {{ form.listing }}
+    {{ form.non_field_errors }}
+    <div class="admin-filter-grid">
+      {% include "manage/partials/filter_field.html" with field=form.administrator %}
+      {% include "manage/partials/filter_field.html" with field=form.action %}
+      {% include "manage/partials/filter_field.html" with field=form.when %}
+      {% include "manage/partials/filter_field.html" with field=form.order %}
+      <div class="activity-dates" data-date-range>
+        {% include "manage/partials/filter_field.html" with field=form.start %}
+        {% include "manage/partials/filter_field.html" with field=form.end %}
+      </div>
+      {% include "manage/partials/filter_field.html" with field=form.q %}
+      {% include "manage/partials/filter_field.html" with field=form.per %}
     </div>
+    <p class="admin-help">Dates use America/Chicago. Picked ranges include both dates. Last 7 and 30 days include today.</p>
+    <div class="admin-actions"><button class="pbtn acc" type="submit">Apply filters</button><a class="pbtn ghost" href="{% url 'reports:activity' %}">Clear filters</a><a class="pbtn ghost export-action" href="?{% if keep %}{{ keep }}&amp;{% endif %}format=csv">Export matching events as CSV</a></div>
   </form>
-  <p>Dates and times use America/Chicago. Picked ranges include both dates. Last 7 and 30 days include today.</p>
-  {% if form.listing.value %}<p>History for listing #{{ form.listing.value }}. <a href="{% url 'listings_admin:list' %}">Back to listings</a></p>{% endif %}
-  <a class="pbtn ghost" href="?{% if keep %}{{ keep }}&amp;{% endif %}format=csv">Export matching events as CSV</a>
+  {% if form.listing.value %}<p class="admin-help">History for listing #{{ form.listing.value }}. <a href="{% url 'listings_admin:list' %}">Back to listings</a></p>{% endif %}
 </section>
-<section class="card c-table pg-card">
+<section class="card c-table pg-card activity-results">
   <div class="tbl-wrap">
     <table class="tbl">
       <thead><tr><th>When (America/Chicago)</th><th>Who</th><th>Action</th><th>Item</th><th>What changed</th></tr></thead>

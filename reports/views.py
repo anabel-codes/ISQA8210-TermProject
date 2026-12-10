@@ -46,6 +46,13 @@ def audit_log(request):
     events = AuditLog.objects.select_related("administrator").order_by("-date_time", "-pk")
     if form.is_valid():
         data = form.cleaned_data
+        # Only these fixed column names may control ordering, including CSV export.
+        ordering = {
+            "oldest": ("date_time", "pk"),
+            "administrator": ("administrator__username", "-date_time", "-pk"),
+            "action": ("action", "-date_time", "-pk"),
+        }.get(data["order"], ("-date_time", "-pk"))
+        events = events.order_by(*ordering)
         if data["administrator"]:
             events = events.filter(administrator=data["administrator"])
         if data["action"] == "sessions":

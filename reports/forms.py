@@ -27,8 +27,17 @@ class ActivityFilterForm(forms.Form):
         required=False, coerce=int, empty_value=10, label="Rows per page",
         choices=[(n, str(n)) for n in (5, 10, 25, 50)],
     )
+    order = forms.ChoiceField(required=False, label="Sort events", choices=[
+        ("", "Newest first"), ("oldest", "Oldest first"),
+        ("administrator", "Administrator A–Z"), ("action", "Action A–Z"),
+    ])
 
     def __init__(self, *args, **kwargs):
+        # The selected page size must agree with the paginator's default.
+        if args and args[0] is not None and not args[0].get("per"):
+            data = args[0].copy()
+            data["per"] = "10"
+            args = (data, *args[1:])
         super().__init__(*args, **kwargs)
         self.fields["administrator"].queryset = get_user_model().objects.filter(
             auditlog__isnull=False,

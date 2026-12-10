@@ -25,7 +25,7 @@ The administrator accounts are shared privately. Ask the team if you need one. N
 | Sprint 3 integration | Listing details, filters, photos, price/status changes, reactivation, activity history and broker profile | Merged to main at `6787719` and deployed to gigson2; 183 hosted tests pass. Final photo-upload browser verification remains open |
 | Sprint 3 navigation | US-14 Site menu | Home, Listings, About the Broker and Local Area are connected on desktop and phone in this branch |
 | December 10 integration | Protected featured selection, inquiries/recovery, monthly report, Local Area and real demo photos | Merged at `fd3421f` and tested on gigson2: 254 Django tests pass; real email delivery and recovery verified |
-| December 10 UI restoration | Property gallery, mobile contact action, About/Local Area layouts, report charts and admin controls | Verified locally: 257 Django tests pass. Hosted verification follows this merge |
+| December 10 UI restoration | Property gallery, mobile contact action, About/Local Area layouts, report charts and admin controls | Public UI verified on gigson2 at `ede9526`; admin refinement verified locally with 260 Django tests. Hosted refinement checks follow the merge |
 
 I updated this status on December 10, 2026. The final submission and presentation to Paul are Friday, December 11. I handle review, pull requests, merging and testing on gigson2. Ethan is the Sprint 3 Scrum Master and deploys the verified release to `ejvincent10`. The [December release notes](markdown/SPRINT3_RELEASE.md) record the current scope and validation; they supersede the older blueprint notes about maps and email-only inquiries.
 
