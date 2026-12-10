@@ -390,7 +390,7 @@ function initAdd(){
     if (artKind() !== lastKind){ lastKind = artKind(); art.innerHTML = houseThumb(lastKind === 'condo' ? 2 : 1); }
     const pr = price();
     $('#pvPrice').textContent = pr ? money(pr) : '$0';
-    $('#pvType').textContent = `${typeName() || 'Home type'} · Available`;
+    $('#pvType').textContent = `${typeName() || 'Home type'} \u00b7 Available`;
     $('#pvSpecs').innerHTML = `<li>${ico('bed')}${v('aBeds').value || '0'} beds</li><li>${ico('bath')}${v('aBaths').value || '0'} baths</li><li>${ico('area')}${v('aSqft').value ? (+v('aSqft').value).toLocaleString('en-US') : '0'} sqft</li>`;
     $('#pvName').textContent = v('aStreet').value.trim() || 'Street address';
     $('#pvAddr').textContent = `${hoodName() || 'Neighborhood'}, ${v('aCity').value.trim() || 'City'}, NE ${v('aZip').value || ''}`.trim();
@@ -481,6 +481,45 @@ function initProfile(){
 }
 
 const INIT = {listings: initListings, add: initAdd, profile: initProfile};
+document.addEventListener('click', (e) => { if (e.target.closest('[data-print]')) window.print(); });
+// Feature changes use the themed confirmation shared with publishing and logout.
+$$('form[data-feature-confirm]').forEach(form => form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (form.dataset.confirming === '1') return;
+  form.dataset.confirming = '1';
+  const removing = form.dataset.featureConfirm === 'remove';
+  try {
+    if (await confirmBox({title: removing ? 'Remove featured home?' : 'Feature this home?',
+      text: removing ? 'The landing page will have no featured home until another is selected.' : 'This home will replace the current featured property on the landing page.',
+      ok: removing ? 'Remove featured' : 'Feature home', danger: removing})) form.submit();
+  } finally { form.dataset.confirming = '0'; }
+}));
+$$('form[data-inquiry-retry]').forEach(form => form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (form.dataset.confirming === '1') return;
+  form.dataset.confirming = '1';
+  try {
+    if (await confirmBox({title:'Resend this inquiry?', text:'Send the retained visitor message to the office inbox.', ok:'Resend inquiry'})) form.submit();
+  } finally { form.dataset.confirming = '0'; }
+}));
+// Preview the chosen file in its numbered slot before publishing or replacement.
+$$('.photo-slot input[type="file"]').forEach(input => input.addEventListener('change', () => {
+  const slot = input.closest('.photo-slot');
+  let preview = slot.querySelector('[data-photo-preview]');
+  if (!preview) { preview = document.createElement('img'); preview.dataset.photoPreview = ''; preview.width = 120; preview.className = 'photo-cur'; input.after(preview); }
+  if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
+  const file = input.files[0];
+  preview.hidden = !file || !['image/jpeg','image/png'].includes(file.type) || file.size > 5 * 1024 * 1024;
+  if (!preview.hidden) { preview.src = URL.createObjectURL(file); preview.dataset.objectUrl = preview.src; preview.alt = 'Selected photo preview'; }
+}));
+$$('form[data-photo-replace]').forEach(form => form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!form.reportValidity() || form.dataset.confirming === '1') return;
+  form.dataset.confirming = '1';
+  try {
+    if (await confirmBox({title:'Replace all four photos?', text:'The current set will be replaced after the new photos pass validation.', ok:'Replace photos'})) form.submit();
+  } finally { form.dataset.confirming = '0'; }
+}));
 bindShell();
 (INIT[$('#adm') ? $('#adm').dataset.page : ''] || (() => {}))();
 paintIcons();

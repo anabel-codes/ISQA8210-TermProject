@@ -7,6 +7,7 @@ from django.db import transaction
 from django.shortcuts import redirect, render
 
 from accounts.mixins import admin_required
+from inquiries.forms import InquiryForm
 from reports.audit import record
 
 from .forms import SiteProfileForm, clean_biography_html
@@ -23,11 +24,15 @@ PLACEHOLDER = {
 }
 
 
-def broker_profile(request):
-    """Handle GET /about/: the broker's bio, portrait, address, phone, website and email."""
+def broker_profile(request, extra=None):
+    """Handle GET /about/: the broker's bio, portrait, address, phone, website and email.
+
+    extra lets the US-18 contact form show its errors on this same page.
+    """
+    extra = {"inquiry_form": InquiryForm(), **(extra or {})}
     profile = SiteProfile.load()
     if profile is None:
-        return render(request, "public/about.html", {"profile": None, "contact": PLACEHOLDER})
+        return render(request, "public/about.html", {"profile": None, "contact": PLACEHOLDER, **extra})
     contact = {
         "broker_name": profile.broker_name,
         "office_address": profile.office_address,
@@ -40,6 +45,7 @@ def broker_profile(request):
         "contact": contact,
         "bio_html": clean_biography_html(profile.biography),
         "phone_href": re.sub(r"[^\d+]", "", profile.phone),
+        **extra,
     })
 
 

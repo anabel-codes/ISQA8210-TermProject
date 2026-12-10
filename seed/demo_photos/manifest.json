@@ -1,0 +1,73 @@
+{
+  "note": "Demo photos for the four sample listings. Exterior and interior photos are from Unsplash (Unsplash License). Floor plans are from Wikimedia Commons under the licenses listed. The photos are stock images and do not show the sample addresses. Slot order follows listing sites: exterior, living area, kitchen or second room, floor plan.",
+  "listings": [
+    {
+      "key": "ranch",
+      "photos": [
+        {"file": "ranch-1-exterior.jpg", "kind": "exterior", "alt": "Front of a brick ranch home with a green lawn and covered entry",
+         "source": "https://unsplash.com/photos/a-modern-brick-house-with-a-green-lawn-_jh0Rx42TzQ", "download": "https://images.unsplash.com/photo-1773427614314-6bd0b6115a40?auto=format&fit=max&fm=jpg&q=82&w=1600",
+         "credit": "Roger Starnes Sr on Unsplash", "license": "Unsplash License"},
+        {"file": "ranch-2-living.jpg", "kind": "interior", "alt": "Living room with a fireplace, bay window and wood furniture",
+         "source": "https://unsplash.com/photos/elegant-living-room-with-fireplace-wooden-dresser-and-bay-window-DpSTeVlaJw4", "download": "https://images.unsplash.com/photo-1780547300423-c6a539738adb?auto=format&fit=max&fm=jpg&q=82&w=1600",
+         "credit": "Clay Banks on Unsplash", "license": "Unsplash License"},
+        {"file": "ranch-3-kitchen.jpg", "kind": "interior", "alt": "Kitchen with wood cabinets and a center island",
+         "source": "https://unsplash.com/photos/modern-kitchen-with-wooden-cabinets-and-island-XU_ODlSO9ac", "download": "https://images.unsplash.com/photo-1764526624453-db32c24eca55?auto=format&fit=max&fm=jpg&q=82&w=1600",
+         "credit": "Clay Banks on Unsplash", "license": "Unsplash License"},
+        {"file": "ranch-4-floorplan.jpg", "kind": "floor plan", "alt": "Floor plan drawing of a single-level ranch home",
+         "source": "https://commons.wikimedia.org/wiki/File:Ranch_Style_house_plans_Arlington_Texas.jpg", "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Ranch_Style_house_plans_Arlington_Texas.jpg?width=1600",
+         "credit": "Usernet123u, Wikimedia Commons", "license": "CC BY-SA 4.0"}
+      ]
+    },
+    {
+      "key": "tudor",
+      "photos": [
+        {"file": "tudor-1-exterior.jpg", "kind": "exterior", "alt": "Front of a Tudor-style home with a landscaped yard",
+         "source": "https://unsplash.com/photos/a-charming-tudor-style-home-with-a-beautiful-yard-VcWqA204WWY", "download": "https://images.unsplash.com/photo-1751050743813-03d46859896c?auto=format&fit=max&fm=jpg&q=82&w=1600",
+         "credit": "Avi Werde on Unsplash", "license": "Unsplash License"},
+        {"file": "tudor-2-living.jpg", "kind": "interior", "alt": "Living room with a fireplace and wood flooring",
+         "source": "https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-fire-place-TPzXRLb64XM", "download": "https://images.unsplash.com/photo-1633330977020-2bdfb8530cc2?auto=format&fit=max&fm=jpg&q=82&w=1600",
+         "credit": "Tile Merchant Ireland on Unsplash", "license": "Unsplash License"},
+        {"file": "tudor-3-family-room.jpg", "kind": "interior", "alt": "Bright room with hardwood floors and white walls",
+         "source": "https://unsplash.com/photos/a-living-room-with-hard-wood-floors-and-white-walls-B-HL2Y6HUnc", "download": "https://images.unsplash.com/photo-1722604828977-395d52c3cd23?auto=format&fit=max&fm=jpg&q=82&w=1600",
+         "credit": "Alex Tyson on Unsplash", "license": "Unsplash License"},
+        {"file": "tudor-4-floorplan.jpg", "kind": "floor plan", "alt": "Floor plan drawing of a two-story house",
+         "source": "https://commons.wikimedia.org/wiki/File:Simon_house_floor_plan.jpg", "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Simon_house_floor_plan.jpg?width=1600",
+         "credit": "Samuelchin, Wikimedia Commons", "license": "CC BY-SA 3.0"}
+      ]
+    },
+    {
+      "key": "townhome",
+      "photos": [
+        {"file": "townhome-1-exterior.jpg", "kind": "exterior", "alt": "Row of brick townhomes along a sidewalk",
+         "source": "https://unsplash.com/photos/row-of-traditional-brick-houses-along-a-sidewalk-zLHAMgiiois", "download": "https://images.unsplash.com/photo-1782116987589-046f4908e130?auto=format&fit=max&fm=jpg&q=82&w=1600",
+         "credit": "Tanya Barrow on Unsplash", "license": "Unsplash License"},
+        {"file": "townhome-2-kitchen.jpg", "kind": "interior", "alt": "Kitchen with white cabinets and an island beside a glass door",
+         "source": "https://unsplash.com/photos/white-wooden-kitchen-island-and-cupboard-cabinets-near-glass-panel-door-AQl-J19ocWE", "download": "https://images.unsplash.com/photo-1502005097973-6a7082348e28?auto=format&fit=max&fm=jpg&q=82&w=1600",
+         "credit": "Jason Briscoe on Unsplash", "license": "Unsplash License"},
+        {"file": "townhome-3-living.jpg", "kind": "interior", "alt": "Living room with a fireplace and comfortable seating",
+         "source": "https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-fire-place-D-IPwXyS9J4", "download": "https://images.unsplash.com/photo-1680703486830-1b5af60635d7?auto=format&fit=max&fm=jpg&q=82&w=1600",
+         "credit": "Clay Banks on Unsplash", "license": "Unsplash License"},
+        {"file": "townhome-4-floorplan.jpg", "kind": "floor plan", "alt": "First floor plan drawing of a compact home",
+         "source": "https://commons.wikimedia.org/wiki/File:Birdcage_first_floor_plan.JPG", "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Birdcage_first_floor_plan.JPG?width=1600",
+         "credit": "William H. Arthur IV, Wikimedia Commons", "license": "CC0 1.0"}
+      ]
+    },
+    {
+      "key": "splitentry",
+      "photos": [
+        {"file": "splitentry-1-exterior.jpg", "kind": "exterior", "alt": "Front of a two-story suburban home with an attached garage",
+         "source": "https://unsplash.com/photos/modern-two-story-house-with-a-dark-garage-door-HckCpdBDeDk", "download": "https://images.unsplash.com/photo-1777106322601-578dc9213ace?auto=format&fit=max&fm=jpg&q=82&w=1600",
+         "credit": "Troy Mortier on Unsplash", "license": "Unsplash License"},
+        {"file": "splitentry-2-living.jpg", "kind": "interior", "alt": "Open living room with a stone fireplace and kitchen beyond",
+         "source": "https://unsplash.com/photos/spacious-living-room-with-stone-fireplace-and-open-kitchen-q6OZdkVVCPA", "download": "https://images.unsplash.com/photo-1757023177496-131ded651c01?auto=format&fit=max&fm=jpg&q=82&w=1600",
+         "credit": "Clay Banks on Unsplash", "license": "Unsplash License"},
+        {"file": "splitentry-3-lower-level.jpg", "kind": "interior", "alt": "Lower-level family room with a wood-burning fireplace",
+         "source": "https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-fire-place-aElkU0KsLsU", "download": "https://images.unsplash.com/photo-1723750787814-72ddbcd155ad?auto=format&fit=max&fm=jpg&q=82&w=1600",
+         "credit": "Clay Banks on Unsplash", "license": "Unsplash License"},
+        {"file": "splitentry-4-floorplan.jpg", "kind": "floor plan", "alt": "Floor plan drawing of a small bungalow",
+         "source": "https://commons.wikimedia.org/wiki/File:Bungalow_drawing_--_Floor_Plan_MET_DP804276.jpg", "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Bungalow_drawing_--_Floor_Plan_MET_DP804276.jpg?width=1600",
+         "credit": "Ernest Geldart, The Metropolitan Museum of Art, via Wikimedia Commons", "license": "CC0 1.0"}
+      ]
+    }
+  ]
+}

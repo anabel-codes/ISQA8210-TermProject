@@ -6,7 +6,7 @@
 {% block content %}
 <section class="card fs">
   <p>Choose all four photos in the order you want them shown. JPEG or PNG, up to 5 MB each. Saving replaces the current photos.</p>
-  <form method="post" enctype="multipart/form-data" novalidate>
+  <form method="post" enctype="multipart/form-data" data-photo-replace novalidate>
     {% csrf_token %}
     {% include "manage/partials/photo_slots.html" %}
     <div class="ck-acts">

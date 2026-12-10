@@ -47,7 +47,8 @@
       <aside class="pd-side">
         <div class="side-card" id="contact"><h3>Ask about this home</h3>
           <p>Write to the office and Carlos or Janet will get back to you.</p>
-          {% if "@" in office.email %}<a class="btn btn-accent lg" href="mailto:{{ office.email }}?subject={{ l.street_address|urlencode }}">{% icon 'mail' %}Email the office</a>{% endif %}
+          {% url 'public:listing_inquiry' l.pk as ask_url %}{% include "partials/inquiry_form.html" with action=ask_url anchor="contact" %}
+          {% if "@" in office.email %}<p class="inq-alt">Or <a href="mailto:{{ office.email }}?subject={{ l.street_address|urlencode }}">email the office directly</a>.</p>{% endif %}
           {% if office.demo_email %}<p class="photo-note">Demo email address for testing. This inbox is not monitored.</p>{% endif %}
           <div class="copy-row">{% icon 'phone' %}<span>{{ office.phone }}</span></div>
           <div class="copy-row">{% icon 'mail' %}<span>{{ office.email }}</span></div>

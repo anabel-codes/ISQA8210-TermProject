@@ -14,6 +14,11 @@ def site(request):
         from .models import Listing
 
         extra["sb_count"] = Listing.objects.filter(is_active=True).count()
+    return {"office": office_details(), **extra}
+
+
+def office_details():
+    """Office email, phone and hours: the Site Profile if saved, else OFFICE_EMAIL, else the example address."""
     profile = SiteProfile.load()
     office = dict(PLACEHOLDER)
     if profile:
@@ -21,4 +26,4 @@ def site(request):
     elif getattr(settings, "OFFICE_EMAIL", "") and "example" not in settings.OFFICE_EMAIL:
         office["email"] = settings.OFFICE_EMAIL
         office["demo_email"] = False
-    return {"office": office, **extra}
+    return office

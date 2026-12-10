@@ -1,21 +1,23 @@
 """Read-only administrator activity history and filtered CSV export."""
 
 import csv
-from datetime import timedelta
+import calendar
+from datetime import date, datetime, timedelta
 
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Count, Q
+from django.db.models.functions import TruncMonth
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_GET
 
 from accounts.mixins import admin_required
-from listings.models import Listing
+from listings.models import Listing, Neighborhood, PriceRange, PropertyType
 
 from .audit import who
 from .forms import ActivityFilterForm
-from .models import AuditLog
+from .models import AuditLog, SearchLog
 
 
 def label_items(events):
@@ -97,4 +99,68 @@ def audit_log(request):
     keep.pop("format", None)
     return render(request, "manage/audit_log.html", {
         "form": form, "page": page, "keep": keep.urlencode(), "nav": "activity",
+    })
+
+
+def month_choices():
+    """Months that have completed searches, newest first, always including the current month."""
+    current = timezone.localdate().replace(day=1)
+    months = {current}
+    for stamp in (SearchLog.objects.filter(is_completed=True)
+                  .annotate(m=TruncMonth("date_time")).values_list("m", flat=True).distinct()):
+        months.add(timezone.localtime(stamp).date().replace(day=1))
+    return sorted(months, reverse=True)
+
+
+def parse_month(text):
+    """Return the first day of the month in `text` (YYYY-MM), or this month when it is blank or invalid."""
+    try:
+        picked = datetime.strptime(text or "", "%Y-%m").date()
+    except ValueError:
+        return timezone.localdate().replace(day=1)
+    return picked.replace(day=1)
+
+
+def tally(rows, field, everything):
+    """Count completed searches per lookup row, listing every row even when its count is zero."""
+    counts = {row[field]: row["n"] for row in rows.exclude(**{field: None}).values(field).annotate(n=Count("pk"))}
+    return [(item.name, counts.get(item.pk, 0)) for item in everything]
+
+
+@admin_required
+@require_GET
+def search_report(request):
+    """US-21 and US-22: completed visitor searches for one month, by home type, neighborhood and price range."""
+    choices = month_choices()
+    month = parse_month(request.GET.get("month"))
+    first = timezone.make_aware(datetime.combine(month, datetime.min.time()))
+    days = calendar.monthrange(month.year, month.month)[1]
+    last = timezone.make_aware(datetime.combine(month + timedelta(days=days), datetime.min.time()))
+    rows = SearchLog.objects.filter(is_completed=True, date_time__gte=first, date_time__lt=last)
+    by_type = tally(rows, "property_type", PropertyType.objects.order_by("name"))
+    by_hood = tally(rows, "neighborhood", Neighborhood.objects.order_by("name"))
+    by_price = tally(rows, "price_range", PriceRange.objects.order_by("lower_value"))
+    per_day = [0] * days
+    for stamp in rows.values_list("date_time", flat=True):
+        per_day[timezone.localtime(stamp).day - 1] += 1
+    total = sum(per_day)
+    label = month.strftime("%B %Y")
+    if request.GET.get("format") == "csv":
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = f'attachment; filename="search-report-{month:%Y-%m}.csv"'
+        writer = csv.writer(response)
+        writer.writerow(["Month", label])
+        writer.writerow(["Completed searches", total])
+        writer.writerow([])
+        for title, table in (("Home type", by_type), ("Neighborhood", by_hood), ("Price range", by_price)):
+            writer.writerow([title, "Searches"])
+            writer.writerows(table)
+            writer.writerow([])
+        writer.writerow(["Day", "Searches"])
+        writer.writerows((date(month.year, month.month, d + 1).isoformat(), n) for d, n in enumerate(per_day))
+        return response
+    return render(request, "manage/search_report.html", {
+        "nav": "searches", "month": month, "label": label, "months": choices, "total": total,
+        "tables": [("Home type", by_type), ("Neighborhood", by_hood), ("Price range", by_price)],
+        "per_day": [(d + 1, n) for d, n in enumerate(per_day)], "busiest": max(per_day) if total else 0,
     })

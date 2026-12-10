@@ -1,0 +1,156 @@
+{% extends "base_admin.html" %}
+
+{% block title %} {% if editing %}Edit Local Area Entry{% else %}Add Local Area Entry{% endif %} {% endblock %}
+{% block heading %}{% if editing %}Edit Local Area Entry{% else %}Add Local Area Entry{% endif %}{% endblock %}
+{% block subheading %}
+Create entries and manage categories used by the public Local Area page.
+{% endblock %}
+
+{% block content %}
+
+<form method="post">
+    {% csrf_token %}
+
+    <section class="card fs">
+        <div class="fs-h">
+            <div>
+                <h2>Local Area Entry</h2>
+                <p>
+                    Create and manage content that appears on the public Local Area page.
+                </p>
+            </div>
+        </div>
+        <div class="fld{% if form.category.errors %} err{% endif %}">
+            <label for="{{ form.category.id_for_label }}">Category</label>
+            {{ form.category }}
+            {% for error in form.category.errors %}
+                <small class="f-err">{{ error }}</small>
+            {% endfor %}
+        </div>
+        <div class="fld{% if form.title.errors %} err{% endif %}">
+            <label for="{{ form.title.id_for_label }}">Title</label>
+            {{ form.title }}
+            {% for error in form.title.errors %}
+                <small class="f-err">{{ error }}</small>
+            {% endfor %}
+        </div>
+        <div class="fld{% if form.description.errors %} err{% endif %}">
+            <label for="{{ form.description.id_for_label }}">Description</label>
+            {{ form.description }}
+            {% for error in form.description.errors %}
+                <small class="f-err">{{ error }}</small>
+            {% endfor %}
+        </div>
+        <div class="fld{% if form.web_link.errors %} err{% endif %}">
+            <label for="{{ form.web_link.id_for_label }}">
+                Website
+            </label>
+            {{ form.web_link }}
+            {% for error in form.web_link.errors %}
+                <small class="f-err">{{ error }}</small>
+            {% endfor %}
+        </div>
+        <div class="fld{% if form.is_active.errors %} err{% endif %}">
+            <label class="check">
+                {{ form.is_active }}
+                Active
+            </label>
+            {% for error in form.is_active.errors %}
+                <small class="f-err">{{ error }}</small>
+            {% endfor %}
+        </div>
+        <div class="pf-acts" style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="submit" class="pbtn acc">
+                {% if editing %}
+                    Save Changes
+                {% else %}
+                    Save Entry
+                {% endif %}
+            </button>
+            <a href="{% url 'localarea:list' %}" class="pbtn ghost">
+                Cancel
+            </a>
+        </div>
+    </section>
+</form>
+
+<hr style="margin:2rem 0;">
+
+<section class="card pg-card">
+
+    <h2>Categories</h2>
+
+    <p>
+        Categories determine how entries are grouped on the public Local Area page.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div style="display:flex;gap:12px;align-items:center;">
+            <input
+                type="text"
+                name="category_name"
+                maxlength="60"
+                placeholder="New category name"
+                required>
+
+            <button
+                type="submit"
+                name="action"
+                value="add_category"
+                class="pbtn acc">
+                Add Category
+            </button>
+        </div>
+    </form>
+
+    <table class="tbl" style="margin-top:1rem;">
+
+        <thead>
+            <tr>
+                <th>Category</th>
+                <th>Entries</th>
+                <th style="width:120px;">Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for category in categories %}
+                <tr>
+                    <td>{{ category.name }}</td>
+                    <td>{{ category.entries.count }}</td>
+                    <td>
+                        <form method="post">
+                            {% csrf_token %}
+
+                            <input
+                                type="hidden"
+                                name="category_id"
+                                value="{{ category.id }}">
+
+                            <button
+                                type="submit"
+                                name="action"
+                                value="delete_category"
+                                class="pbtn ghost"
+                                onclick="return confirm(
+                                    'WARNING: This will permanently delete the category and ALL Local Area entries assigned to it. This action cannot be undone. Continue?'
+                                );">
+                                Remove
+                            </button>
+
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr class="empty-row">
+                    <td colspan="2">
+                        No categories have been created.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+{% endblock %}

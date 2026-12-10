@@ -1,0 +1,22 @@
+{% extends "base_admin.html" %}
+{% block title %}Inquiry recovery{% endblock %}
+{% block heading %}Inquiry recovery{% endblock %}
+{% block subheading %}Messages kept when office email could not be delivered{% endblock %}
+{% block content %}
+<section class="card">
+  <p>Only administrators can see these messages. Check the email configuration before retrying.</p>
+  {% for inquiry in page %}
+  <article class="card" style="padding:1.25rem;margin:1rem 0">
+    <h2>{{ inquiry.name }}</h2>
+    <p><a href="mailto:{{ inquiry.email }}">{{ inquiry.email }}</a> · {{ inquiry.created_at|date:"M j, Y, g:i a" }}</p>
+    {% if inquiry.listing %}<p>Property: {{ inquiry.listing.street_address }}</p>{% else %}<p>General office inquiry</p>{% endif %}
+    <div style="white-space:pre-wrap;overflow-wrap:anywhere">{{ inquiry.message }}</div>
+    {% if inquiry.sent_at %}<p>Resent {{ inquiry.sent_at|date:"M j, Y, g:i a" }} by {{ inquiry.resent_by }}.</p>
+    {% else %}<form method="post" action="{% url 'inquiries:retry' inquiry.pk %}" data-inquiry-retry>{% csrf_token %}<button class="pbtn acc" type="submit">Resend to office</button></form>{% endif %}
+  </article>
+  {% empty %}<p>No failed inquiries to recover.</p>{% endfor %}
+  {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  {% if page.paginator.num_pages > 1 %}<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% endif %}
+  {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+</section>
+{% endblock %}
