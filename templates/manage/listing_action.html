@@ -1,0 +1,14 @@
+{% extends "base_admin.html" %}
+{% load static %}
+{% block title %}{% if action == 'price' %}Change listing price{% elif action == 'status' %}Change listing status{% else %}Listing details{% endif %}{% endblock %}
+{% block heading %}{{ listing.street_address }}{% endblock %}
+{% block vendor_css %}<link rel="stylesheet" href="{% static 'css/listing-dialogs.css' %}?v=1">{% endblock %}
+{% block content %}
+<section class="card fs">
+  {% include "manage/partials/listing_dialog_content.html" %}
+  {% if action == 'detail' %}<a class="pbtn ghost" href="{% url 'listings_admin:list' %}">Back to listings</a>{% endif %}
+</section>
+{% endblock %}
+{% block vendor_js %}
+{% if action == 'price' %}<script src="{% static 'js/listing-price.js' %}?v=dialogs1" defer></script>{% endif %}
+{% endblock %}

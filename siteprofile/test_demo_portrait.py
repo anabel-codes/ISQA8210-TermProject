@@ -8,23 +8,21 @@ from django.test import TestCase
 from django.urls import reverse
 
 from reports.models import AuditLog
-from .management.commands.install_demo_portrait import NOTICE
 from .tests import MediaMixin, ProfileDataMixin
 
 
 class DemoPortraitTests(MediaMixin, ProfileDataMixin, TestCase):
     def test_preview_apply_and_repeat_preserve_contact_details(self):
         profile = self.make_profile()
-        before = (profile.email, profile.office_address, profile.phone)
+        before = (profile.email, profile.office_address, profile.phone, profile.biography)
         call_command("install_demo_portrait", stdout=StringIO())
         profile.refresh_from_db()
         self.assertFalse(profile.portrait_image_file)
         call_command("install_demo_portrait", apply=True, stdout=StringIO())
         profile.refresh_from_db()
         self.assertTrue(Path(profile.portrait_image_file.path).exists())
-        self.assertEqual((profile.email, profile.office_address, profile.phone), before)
-        self.assertIn(NOTICE, profile.biography)
-        self.assertContains(self.client.get(reverse("public:about")), "AI-edited demo portrait")
+        self.assertEqual((profile.email, profile.office_address, profile.phone, profile.biography), before)
+        self.assertContains(self.client.get(reverse("public:about")), "<small>Illustration</small>")
         call_command("install_demo_portrait", apply=True, stdout=StringIO())
         self.assertEqual(AuditLog.objects.filter(entity_name="SiteProfile").count(), 1)
 
@@ -40,5 +38,5 @@ class DemoPortraitTests(MediaMixin, ProfileDataMixin, TestCase):
                 call_command("install_demo_portrait", apply=True, stdout=StringIO())
         profile.refresh_from_db()
         self.assertFalse(profile.portrait_image_file)
-        self.assertNotIn(NOTICE, profile.biography)
+        self.assertEqual(AuditLog.objects.filter(entity_name="SiteProfile").count(), 0)
         self.assertEqual(list(Path(settings.MEDIA_ROOT).rglob("*.jpg")), [])

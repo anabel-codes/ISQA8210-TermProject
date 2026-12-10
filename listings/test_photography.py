@@ -31,8 +31,9 @@ class PhotographyTests(TestCase):
         for name in ("Zac Gudakov", "Kent Rebman"):
             self.assertContains(response, name)
         self.assertContains(response, "different properties")
-        self.assertContains(response, "AI-edited")
-        self.assertContains(response, "AI-expanded")
+        self.assertContains(response, "illustration of the fictional broker")
+        self.assertNotContains(response, "AI-edited")
+        self.assertNotContains(response, "AI-expanded")
         self.assertContains(response, "https://unsplash.com/license")
 
     def test_real_property_photo_is_preserved_when_available(self):

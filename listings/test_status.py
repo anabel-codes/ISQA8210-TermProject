@@ -64,3 +64,13 @@ class ListingStatusTests(TestCase):
         response = self.client.post(self.url, {"status": self.sold.pk, "date_sold": timezone.localdate()})
         self.assertEqual(response.status_code, 403)
         self.assertFalse(AuditLog.objects.filter(action="status_changed").exists())
+
+    def test_status_dialog_requires_sale_date_and_can_save_after_correction(self):
+        headers = {"X-Listing-Dialog": "1"}
+        self.assertContains(self.client.get(self.url, headers=headers), "Save status")
+        response = self.client.post(self.url, {"status": self.sold.pk}, headers=headers)
+        self.assertContains(response, "Enter the date the listing sold.", status_code=422)
+        response = self.client.post(self.url, {"status": self.sold.pk, "date_sold": timezone.localdate()}, headers=headers)
+        self.assertEqual(response.status_code, 204)
+        self.listing.refresh_from_db()
+        self.assertEqual(self.listing.current_status, self.sold)

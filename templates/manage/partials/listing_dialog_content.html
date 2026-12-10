@@ -1,0 +1,65 @@
+{% load ck humanize l10n %}
+<div data-listing-content>
+{% if action == 'detail' %}
+  <p class="listing-dialog-address">{{ listing.city }}, {{ listing.state }} {{ listing.zip_code }} · {{ listing.neighborhood }}</p>
+  <div class="listing-dialog-overview">
+    <strong>{{ listing.price|money }}</strong>
+    <span class="st {{ listing.current_status|status_class }}">{{ listing.current_status }}</span>
+    {% if not listing.is_active %}<span class="listing-dialog-badge">Hidden</span>{% endif %}
+    {% if listing.is_featured %}<span class="listing-dialog-badge">Featured</span>{% endif %}
+  </div>
+  {% with photos=listing.photos.all %}
+  {% if photos %}
+  <div class="listing-dialog-photos" aria-label="Property photos">
+    {% for photo in photos %}<a href="{{ photo.image_file.url }}" target="_blank" rel="noopener"><img src="{{ photo.image_file.url }}" alt="{{ photo.alternative_text }}" loading="lazy"></a>{% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+  <dl class="listing-dialog-facts">
+    <div><dt>Home type</dt><dd>{{ listing.property_type }}</dd></div>
+    <div><dt>Bedrooms</dt><dd>{{ listing.bedrooms }}</dd></div>
+    <div><dt>Bathrooms</dt><dd>{{ listing.bathrooms|floatformat:"-1" }}</dd></div>
+    <div><dt>Living area</dt><dd>{{ listing.square_feet|intcomma }} sq ft</dd></div>
+    <div><dt>Lot size</dt><dd>{% if listing.lot_size %}{{ listing.lot_size|intcomma }} sq ft{% else %}—{% endif %}</dd></div>
+    <div><dt>Garage spaces</dt><dd>{{ listing.garage_spaces }}</dd></div>
+    <div><dt>Year built</dt><dd>{{ listing.year_built|default_if_none:"—" }}</dd></div>
+    <div><dt>Price range</dt><dd>{{ listing.price_range|default:"Above the listed ranges" }}</dd></div>
+    {% if listing.date_sold %}<div><dt>Sale date</dt><dd>{{ listing.date_sold|date:"M j, Y" }}</dd></div>{% endif %}
+  </dl>
+  <section class="listing-dialog-section"><h3>Description</h3><div>{{ description|safe }}</div></section>
+  <section class="listing-dialog-section"><h3>Features</h3><ul>{% for feature in listing.features %}<li>{{ feature }}</li>{% empty %}<li>No features recorded</li>{% endfor %}</ul></section>
+  <dl class="listing-dialog-facts">
+    <div><dt>Added by</dt><dd>{{ listing.administrator.get_full_name|default:listing.administrator.username }}<br>{{ listing.date_created|date:"M j, Y, g:i A" }}</dd></div>
+    <div><dt>Last changed by</dt><dd>{{ listing.last_modified_by.get_full_name|default:listing.last_modified_by.username }}<br>{{ listing.date_updated|date:"M j, Y, g:i A" }}</dd></div>
+  </dl>
+  <div class="listing-dialog-actions">
+    <a class="pbtn ghost" href="{% url 'reports:activity' %}?listing={{ listing.pk }}">View activity</a>
+    <a class="pbtn ghost" href="{% url 'listings_admin:photos' listing.pk %}">Manage photos</a>
+  </div>
+{% else %}
+  <p class="listing-dialog-address">{{ listing.street_address }}</p>
+  {% if action == 'price' %}
+  <p>Current price <strong>{{ listing.price|money }}</strong> · {{ listing.price_range|default:"Above the listed ranges" }}</p>
+  {% url 'listings_admin:price' listing.pk as action_url %}
+  {% else %}
+  <p>Current status <span class="st {{ listing.current_status|status_class }}">{{ listing.current_status }}</span></p>
+  {% url 'listings_admin:status' listing.pk as action_url %}
+  {% endif %}
+  <form class="listing-dialog-form" action="{{ action_url }}" method="post" data-listing-edit>
+    {% csrf_token %}
+    {{ form.as_p }}
+    {% if action == 'price' %}
+    <p id="pricePreview" class="listing-price-preview" role="status" data-current-price="{{ listing.price|unlocalize }}">Enter a price to preview the change.</p>
+    {{ price_bands|json_script:"priceBands" }}
+    {% endif %}
+    <div class="listing-dialog-actions">
+      {% if modal %}
+      <button type="button" class="pbtn ghost" data-dialog-close>Cancel</button>
+      {% else %}
+      <a class="pbtn ghost" href="{% url 'listings_admin:list' %}">Cancel</a>
+      {% endif %}
+      <button class="pbtn acc" type="submit">Save {{ action }}</button>
+    </div>
+  </form>
+{% endif %}
+</div>

@@ -8,10 +8,11 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from reports.audit import record
+from reports.models import AuditLog
 from siteprofile.forms import SiteProfileForm
 from siteprofile.models import SiteProfile
 
-NOTICE = "AI-edited demo portrait of the fictional broker, based on an owner-supplied photograph."
+PORTRAIT_SUMMARY = "Added the approved broker illustration."
 
 
 class Command(BaseCommand):
@@ -26,7 +27,9 @@ class Command(BaseCommand):
         if not profile or profile.broker_name != "Carlos Kosala":
             raise CommandError("Carlos's demonstration profile must already exist.")
         if profile.portrait_image_file:
-            if NOTICE in profile.biography:
+            if AuditLog.objects.filter(
+                entity_name="SiteProfile", entity_id=profile.pk, change_summary=PORTRAIT_SUMMARY,
+            ).exists():
                 self.stdout.write("The approved demonstration portrait is already installed.")
                 return
             raise CommandError("An existing portrait is present; use the profile editor to review it.")
@@ -36,8 +39,6 @@ class Command(BaseCommand):
         data = {name: getattr(profile, name) for name in (
             "broker_name", "biography", "office_address", "phone", "website", "email",
         )}
-        if NOTICE not in data["biography"]:
-            data["biography"] += f"<p><small><em>{NOTICE}</em></small></p>"
         source = Path(settings.BASE_DIR) / "seed/profile/carlos-demo-portrait.png"
         form = SiteProfileForm(data, {"portrait_image_file": SimpleUploadedFile(
             "carlos-demo-portrait.png", source.read_bytes(), content_type="image/png",
@@ -45,14 +46,14 @@ class Command(BaseCommand):
         if not form.is_valid():
             raise CommandError(str(form.errors))
         if not options["apply"]:
-            self.stdout.write("Preview: install the approved portrait and AI disclosure. Use --apply after backup.")
+            self.stdout.write("Preview: install the approved broker illustration. Use --apply after backup.")
             return
         saved = form.save(commit=False)
         saved.editor = actor
         try:
             with transaction.atomic():
                 saved.save()
-                record(actor, "updated", "SiteProfile", saved.pk, "Added the approved AI-edited demonstration portrait.")
+                record(actor, "updated", "SiteProfile", saved.pk, PORTRAIT_SUMMARY)
         except Exception:
             if saved.portrait_image_file and saved.portrait_image_file._committed:
                 saved.portrait_image_file.storage.delete(saved.portrait_image_file.name)

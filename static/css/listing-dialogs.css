@@ -1,0 +1,62 @@
+.tbl .prop .listing-dialog-link {
+  color: var(--fg);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 3px;
+}
+.tbl .prop .listing-dialog-link:hover { color: var(--accent-text); text-decoration-color: currentColor; }
+body:has(.listing-dialog[open]) { overflow: hidden; }
+.listing-dialog {
+  width: min(510px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--card);
+  color: var(--fg);
+  box-shadow: 0 24px 72px rgba(20, 4, 7, .32);
+  overscroll-behavior: contain;
+}
+.listing-dialog-wide { width: min(840px, calc(100% - 24px)); }
+.listing-dialog::backdrop { background: rgba(20, 4, 7, .62); }
+.listing-dialog-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px clamp(16px, 4vw, 24px);
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.listing-dialog-header h2 { font-size: clamp(1.3rem, 4vw, 1.65rem); overflow-wrap: anywhere; }
+.listing-dialog-header button { flex: none; }
+.listing-dialog-body { padding: 20px clamp(16px, 4vw, 24px) 24px; }
+.listing-dialog-address { margin: 0 0 12px; color: var(--muted); }
+.listing-dialog-overview, .listing-dialog-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.listing-dialog-overview strong { font: 700 1.6rem var(--font-display); }
+.listing-dialog-badge { color: var(--muted); background: var(--card-2); padding: 4px 9px; border-radius: var(--r-xs); }
+.listing-dialog-photos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 16px 0; }
+.listing-dialog-photos a { display: block; }
+.listing-dialog-photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-xs); }
+.listing-dialog-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 14px; margin: 16px 0; padding: 14px; border-radius: var(--r-sm); background: var(--card-2); }
+.listing-dialog-facts dt { color: var(--muted); font-size: .85rem; }
+.listing-dialog-facts dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.listing-dialog-section { margin-block: 18px; overflow-wrap: anywhere; }
+.listing-dialog-section h3 { font-size: 1.15rem; }
+.listing-dialog-section ul { padding-inline-start: 20px; }
+.listing-dialog-actions { justify-content: flex-end; padding-top: 14px; border-top: 1px solid var(--line); }
+.listing-dialog-form > p { display: grid; gap: 5px; margin: 14px 0; }
+.listing-dialog-form label { font-weight: 700; }
+.listing-dialog-form :is(input:not([type="hidden"]), select) { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: var(--r-xs); background: var(--card-2); }
+.listing-dialog-form .helptext { color: var(--muted); font-size: .875rem; }
+.listing-dialog-form .errorlist { margin: 10px 0 0; padding-inline-start: 20px; color: var(--accent-text); }
+.listing-price-preview { padding: 12px; border-radius: var(--r-xs); background: var(--card-2); color: var(--muted); }
+.listing-dialog-form button:disabled, .listing-dialog-header button:disabled { cursor: wait; opacity: .6; }
+.listing-dialog-body > [role="status"] { margin: 0 0 12px; }
+@media (max-width: 540px) {
+  .listing-dialog-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

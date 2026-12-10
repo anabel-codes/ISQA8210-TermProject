@@ -13,4 +13,4 @@ python manage.py install_demo_portrait
 python manage.py install_demo_portrait --apply
 ```
 
-The command uses the profile form's JPEG/PNG validator and square-image processor. It preserves the existing contact details, adds the AI disclosure and records an audit entry. An existing portrait is preserved; use the profile editor to review a later replacement.
+The command uses the profile form's JPEG/PNG validator and square-image processor. It preserves the biography and contact details and records an audit entry. An existing portrait is preserved. Use the profile editor to review a later replacement.
