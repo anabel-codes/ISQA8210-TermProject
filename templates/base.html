@@ -20,7 +20,7 @@
 <a class="sr" href="#main">Skip to content</a>
 <header class="hdr" id="hdr"><div class="wrap hdr-in">
   <a class="logo" href="{% url 'public:home' %}" aria-label="CK Real Estate, home">{% include "partials/logo_mark.html" %}</a>
-  <span class="broker-name">Carlos Kosala, Broker</span>
+  {% if not user.is_authenticated %}<span class="broker-name">Carlos Kosala, Broker</span>{% endif %}
   <nav class="nav" aria-label="Primary"><ul>
     <li><a href="{% url 'public:home' %}"{% if page == 'home' %} class="on" aria-current="page"{% endif %}>Home</a></li>
     <li class="has-dd"><button type="button" class="dd-btn{% if page == 'listing_list' %} on{% endif %}" aria-expanded="false" aria-controls="ddListings">Listings {% icon 'chev' %}</button>
