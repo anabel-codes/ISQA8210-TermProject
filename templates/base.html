@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap">
 <link rel="stylesheet" href="{% static 'css/ck.css' %}?v=20261129-stories">
 <link rel="stylesheet" href="{% static 'css/photography.css' %}?v=20261121-kent">
-<link rel="stylesheet" href="{% static 'css/prototype-ui.css' %}?v=20261210-home2">
+<link rel="stylesheet" href="{% static 'css/prototype-ui.css' %}?v=20261210-account">
 {% block head %}{% endblock %}
 </head>
 <body>
@@ -20,7 +20,7 @@
 <a class="sr" href="#main">Skip to content</a>
 <header class="hdr" id="hdr"><div class="wrap hdr-in">
   <a class="logo" href="{% url 'public:home' %}" aria-label="CK Real Estate, home">{% include "partials/logo_mark.html" %}</a>
-  <span class="broker-name">Carlos Kosala, Broker</span>
+  {% if not user.is_authenticated %}<span class="broker-name">Carlos Kosala, Broker</span>{% endif %}
   <nav class="nav" aria-label="Primary"><ul>
     <li><a href="{% url 'public:home' %}"{% if page == 'home' %} class="on" aria-current="page"{% endif %}>Home</a></li>
     <li class="has-dd"><button type="button" class="dd-btn{% if page == 'listing_list' %} on{% endif %}" aria-expanded="false" aria-controls="ddListings">Listings {% icon 'chev' %}</button>
@@ -34,6 +34,15 @@
     {# Local Area and Contact join the menu when US-23 and US-18 are built (US-14). #}
   </ul></nav>
   <div class="hdr-act">
+    {% if user.is_authenticated %}
+    <details class="public-account" id="publicAccount">
+      <summary class="icon-btn" aria-label="Account menu">{% icon 'user' %}</summary>
+      <div class="public-account-panel">
+        <a href="{% url 'listings_admin:list' %}">{% icon 'grid' %}Dashboard</a>
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">{% icon 'logout' %}Logout</button></form>
+      </div>
+    </details>
+    {% endif %}
     <button class="icon-btn" id="themeBtn" aria-label="Switch color theme">{% icon 'moon' %}</button>
     <button class="icon-btn burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span><i></i><i></i><i></i></span></button>
   </div>
@@ -80,7 +89,7 @@
       <div><h4>CK Real Estate</h4><ul>
         <li><a href="{% url 'public:about' %}">{% icon 'chevR' %}About Carlos</a></li>
         <li><a href="{% url 'public:about' %}#write">{% icon 'chevR' %}Contact the office</a></li>
-        <li><a href="{% url 'accounts:login' %}">{% icon 'chevR' %}Log in</a></li>
+        {% if not user.is_authenticated %}<li><a href="{% url 'accounts:login' %}">{% icon 'chevR' %}Log in</a></li>{% endif %}
       </ul></div>
       <div><h4>Office</h4><ul><li class="ci">{% icon 'mail' %}{{ office.email }}</li><li class="ci">{% icon 'phone' %}{{ office.phone }}</li><li class="ci">{% icon 'clock' %}{{ office.hours }}</li></ul></div>
     </div>
@@ -90,6 +99,6 @@
 <button class="totop" id="toTop" aria-label="Back to top"><svg class="prog" viewBox="0 0 52 52" aria-hidden="true"><circle class="trk" cx="26" cy="26" r="23" pathLength="100"/><circle class="val" cx="26" cy="26" r="23" pathLength="100"/></svg>{% icon 'up' %}</button>{% endblock %}
 {% for message in messages %}<span hidden data-toast="{{ message }}"></span>{% endfor %}
 <script src="{% static 'js/ck.js' %}?v=20261209-navigation" defer></script>
-<script src="{% static 'js/prototype-ui.js' %}?v=20261210-ui" defer></script>
+<script src="{% static 'js/prototype-ui.js' %}?v=20261210-account" defer></script>
 </body>
 </html>

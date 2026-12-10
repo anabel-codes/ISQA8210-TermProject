@@ -56,3 +56,13 @@
 .office-hours{display:flex;align-items:center;gap:8px;color:var(--muted);margin-top:20px}
 .office-hours .ic{width:18px;height:18px;flex:none}
 @media(max-width:600px){.stat-hours b{font-size:2rem}.city-view-label{top:12px;left:12px}.office-hours{align-items:start}}
+/* Native disclosure keeps the account links usable before scripts load. */
+.public-account{position:relative;flex:none}
+.public-account>summary{list-style:none;cursor:pointer}
+.public-account>summary::-webkit-details-marker{display:none}
+.public-account[open]>summary{background:var(--surface-2);border-color:var(--accent-text);color:var(--accent-text)}
+.public-account-panel{position:absolute;top:calc(100% + 12px);right:0;z-index:60;width:208px;max-width:calc(100vw - 32px);padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);box-shadow:var(--shadow-pop)}
+.public-account-panel a,.public-account-panel button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:10px 12px;border:0;border-radius:8px;background:transparent;color:var(--fg);font:600 .94rem var(--font-body);text-align:left;text-decoration:none;cursor:pointer}
+.public-account-panel a:hover,.public-account-panel button:hover{background:var(--surface-2);color:var(--accent-text)}
+.public-account-panel .ic{width:18px;height:18px;flex:none}
+.public-account :focus-visible{outline:2px solid var(--accent-text);outline-offset:3px}
