@@ -26,6 +26,17 @@ from .models import FailedInquiry
 logger = logging.getLogger("inquiries")
 
 
+def within_submission_limit(request, form):
+    """Allow five valid attempts per browser session in ten minutes, across both forms."""
+    now = timezone.now().timestamp()
+    recent = [stamp for stamp in request.session.get("inquiry_attempts", []) if stamp > now - 600]
+    if len(recent) >= 5:
+        form.add_error(None, "Please wait ten minutes before sending another message.")
+        return False
+    request.session["inquiry_attempts"] = [*recent, now]
+    return True
+
+
 def send_inquiry(data, listing=None, listing_url=""):
     """Email one inquiry to the office. The visitor's address is the Reply-To, so the office can just reply.
 
@@ -75,7 +86,7 @@ def listing_inquiry(request, pk):
         return render(request, "public/listing_unavailable.html", status=404)
     form = InquiryForm(request.POST)
     failed = False
-    if form.is_valid():
+    if form.is_valid() and within_submission_limit(request, form):
         url = request.build_absolute_uri(reverse("public:listing_detail", args=[listing.pk]))
         if deliver(form, listing, url):
             return redirect(f"{reverse('public:listing_detail', args=[listing.pk])}?inquiry=sent#contact")
@@ -90,7 +101,7 @@ def general_inquiry(request):
     """US-18: the same form on the broker profile page, with no listing."""
     form = InquiryForm(request.POST)
     failed = False
-    if form.is_valid():
+    if form.is_valid() and within_submission_limit(request, form):
         if deliver(form):
             return redirect(f"{reverse('public:about')}?inquiry=sent#write")
         failed = True

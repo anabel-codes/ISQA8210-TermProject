@@ -1,0 +1,131 @@
+erDiagram
+    auth_user {
+        auto id PK
+        char username
+        char first_name
+        char last_name
+        char email
+        boolean is_active
+    }
+    PROPERTY_TYPE {
+        bigauto id PK
+        char name
+    }
+    NEIGHBORHOOD {
+        bigauto id PK
+        char name
+    }
+    LISTING_STATUS {
+        bigauto id PK
+        char name
+    }
+    PRICE_RANGE {
+        bigauto id PK
+        char name
+        decimal lower_value
+        decimal upper_value
+    }
+    LISTING {
+        bigauto id PK
+        char street_address
+        char city
+        char state
+        char zip_code
+        decimal price
+        text description
+        json features
+        positivesmallinteger bedrooms
+        decimal bathrooms
+        positivesmallinteger garage_spaces
+        positiveinteger square_feet
+        positiveinteger lot_size "nullable"
+        positivesmallinteger year_built "nullable"
+        foreignkey property_type_id FK
+        foreignkey neighborhood_id FK
+        foreignkey price_range_id FK "nullable"
+        foreignkey current_status_id FK
+        boolean is_active
+        boolean is_featured
+        foreignkey administrator_id FK
+        foreignkey last_modified_by_id FK
+        datetime date_created
+        datetime date_updated
+        date date_sold "nullable"
+    }
+    LISTING_PHOTO {
+        bigauto id PK
+        foreignkey listing_id FK
+        file image_file
+        positivesmallinteger display_order
+        char alternative_text
+    }
+    LOCAL_AREA_CATEGORY {
+        bigauto id PK
+        char name
+    }
+    LOCAL_AREA_ENTRY {
+        bigauto id PK
+        foreignkey category_id FK
+        char title
+        text description
+        char web_link
+        boolean is_active
+        foreignkey editor_id FK
+        datetime date_updated
+    }
+    SITE_PROFILE {
+        bigauto id PK
+        char broker_name
+        text biography
+        file portrait_image_file
+        char office_address
+        char phone
+        char website
+        char email
+        foreignkey editor_id FK
+        datetime date_updated
+    }
+    SEARCH_LOG {
+        bigauto id PK
+        datetime date_time
+        foreignkey property_type_id FK "nullable"
+        foreignkey neighborhood_id FK "nullable"
+        foreignkey price_range_id FK "nullable"
+        boolean is_completed
+    }
+    AUDIT_LOG {
+        bigauto id PK
+        foreignkey administrator_id FK
+        datetime date_time
+        char action
+        char entity_name
+        positiveinteger entity_id
+        text change_summary
+    }
+    inquiries_failedinquiry {
+        bigauto id PK
+        char name
+        char email
+        text message
+        foreignkey listing_id FK "nullable"
+        char listing_url
+        datetime created_at
+        datetime sent_at "nullable"
+        foreignkey resent_by_id FK "nullable"
+    }
+    PROPERTY_TYPE ||--o{ LISTING : property_type
+    NEIGHBORHOOD ||--o{ LISTING : neighborhood
+    PRICE_RANGE |o--o{ LISTING : price_range
+    LISTING_STATUS ||--o{ LISTING : current_status
+    auth_user ||--o{ LISTING : administrator
+    auth_user ||--o{ LISTING : last_modified_by
+    LISTING ||--o{ LISTING_PHOTO : listing
+    LOCAL_AREA_CATEGORY ||--o{ LOCAL_AREA_ENTRY : category
+    auth_user ||--o{ LOCAL_AREA_ENTRY : editor
+    auth_user ||--o{ SITE_PROFILE : editor
+    PROPERTY_TYPE |o--o{ SEARCH_LOG : property_type
+    NEIGHBORHOOD |o--o{ SEARCH_LOG : neighborhood
+    PRICE_RANGE |o--o{ SEARCH_LOG : price_range
+    auth_user ||--o{ AUDIT_LOG : administrator
+    LISTING |o--o{ inquiries_failedinquiry : listing
+    auth_user |o--o{ inquiries_failedinquiry : resent_by

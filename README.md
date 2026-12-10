@@ -251,6 +251,7 @@ Ethan's Sprint 3 plan covers US-04 through US-24 and five user-story test cases 
 
 - [Blueprint](markdown/BLUEPRINT.md): the scope, decisions and design system
 - [Data model mapping](markdown/DATABASE_MAPPING.md): Cole's data model and how Django implements it
+- [Current application ERD](markdown/CURRENT_ERD.md): implemented fields and relationships, including City and features, with map coordinates removed
 - [PythonAnywhere deployment](markdown/PYTHONANYWHERE.md): the full server setup
 - [Deployment handoff](markdown/DEPLOYMENT_HANDOFF.md): the notes for the person who deploys
 - [Sprint 2 status](markdown/SPRINT2_STATUS.md): the test evidence and endpoints
@@ -285,3 +286,11 @@ python manage.py collectstatic --noinput
 ```
 
 These commands preserve unrelated administrator content and can be run again. They do not create a schema migration. The content refresh records its changes in Activity; original photo files remain available for recovery. I verify the release on gigson2 before Ethan deploys it to ejvincent10. Local screenshots and detailed QA notes stay outside GitHub.
+
+## Remaining acceptance follow-up
+
+I added an owner-approved AI-edited portrait for the fictional Carlos profile. After backing up database and media, run `python manage.py install_demo_portrait` to preview and repeat with `--apply` to install it. The command preserves an existing portrait and office details, labels the image as a demo edit and records the change in Activity. The original supplied photograph and generated variants remain outside the repository; the approved asset and its provenance are in `seed/profile/`.
+
+Both inquiry forms now reject a filled hidden spam field and allow five valid submission attempts per browser session in ten minutes. Blocked requests neither send mail nor create recovery records. The limit is a basic session-based safeguard; opening a fresh session resets it. Valid inquiries still use the existing delivery and recovery workflow.
+
+The Local Area tests now check multiple category groups, ordering and hidden-entry exclusion. The current ERD is generated from model metadata and includes the City and features fields, with the removed coordinates absent. This follow-up does not require a database migration. Hosted browser acceptance is recorded on Trello after verification.

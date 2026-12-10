@@ -25,6 +25,7 @@ class RecoveryFilterForm(forms.Form):
 
 
 class InquiryForm(forms.Form):
+    contact_website = forms.CharField(required=False, max_length=200)
     name = forms.CharField(
         max_length=100, label="Your name",
         error_messages={"required": "Enter your name so the office knows who to reply to."},
@@ -40,3 +41,10 @@ class InquiryForm(forms.Form):
         max_length=2000, label="Message", widget=forms.Textarea,
         error_messages={"required": "Write a short message for the office."},
     )
+
+    def clean(self):
+        """Reject the hidden spam trap and keep delivery data limited to visitor fields."""
+        data = super().clean()
+        if data.pop("contact_website", ""):
+            raise forms.ValidationError("Your message could not be submitted. Please reload the page and try again.")
+        return data
