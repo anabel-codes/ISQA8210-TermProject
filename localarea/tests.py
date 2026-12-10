@@ -128,6 +128,31 @@ class LocalAreaAdminTests(TestCase):
 
 class LocalAreaPublicTests(TestCase):
 
+    def test_multiple_categories_keep_their_own_active_entries_in_order(self):
+        """US-23: group links under the correct heading and exclude hidden resources."""
+        leisure = LocalAreaCategory.objects.create(name="Things to do")
+        community = LocalAreaCategory.objects.create(name="Community")
+        for category, title, active in (
+            (leisure, "Zoo", True), (leisure, "Museum", True),
+            (community, "Library", True), (community, "Private resource", False),
+        ):
+            LocalAreaEntry.objects.create(category=category, title=title, description=title + " information",
+                                          web_link="https://example.org/", editor=self.admin, is_active=active)
+        response = self.client.get(reverse("localarea:local_area"))
+        groups = list(response.context["categories"])
+        self.assertEqual([group.name for group in groups], ["Community", "Schools", "Things to do"])
+        self.assertEqual({group.name: [entry.title for entry in group.public_entries] for group in groups}, {
+            "Community": ["Library"], "Schools": ["Visible Entry"], "Things to do": ["Museum", "Zoo"],
+        })
+        html = response.content.decode()
+        community_section = html.split(f'id="area-{community.pk}"', 1)[1].split('</section>', 1)[0]
+        leisure_section = html.split(f'id="area-{leisure.pk}"', 1)[1].split('</section>', 1)[0]
+        self.assertIn("Library information", community_section)
+        self.assertNotIn("Museum information", community_section)
+        self.assertIn("Museum information", leisure_section)
+        self.assertLess(leisure_section.index("Museum information"), leisure_section.index("Zoo information"))
+        self.assertNotContains(response, "Private resource")
+
     @classmethod
     def setUpTestData(cls):
         cls.admin = User.objects.create_user(

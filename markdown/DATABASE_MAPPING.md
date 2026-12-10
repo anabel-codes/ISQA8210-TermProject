@@ -2,7 +2,9 @@
 
 Cole's `CKRealEstateDatabase.sql` was merged from `origin/cole-development`
 (commit `4918b94`, containing the model merged to main in `4bd154d`).
-It is the team's standalone SQLite schema reference. Preserve that file as supplied.
+It is the team's original standalone SQLite schema reference, preserved as supplied.
+The [current application ERD](CURRENT_ERD.md) documents the integrated Django schema,
+including City, features and failed-inquiry recovery. It contains no map coordinates.
 
 The running app uses Django migrations to create its database. **Do not execute the
 reference SQL against the Django database.** It creates tables with the same names
@@ -17,7 +19,7 @@ An empty database is initialized with `python manage.py migrate`, followed by
 | NEIGHBORHOOD | listings.Neighborhood / NEIGHBORHOOD | Four Omaha neighborhoods; protected listing references. |
 | LISTING_STATUS | listings.ListingStatus / LISTING_STATUS | Available, Pending, Sold; new listings are forced to Available. |
 | PRICE_RANGE | listings.PriceRange / PRICE_RANGE | Twenty $50,000 bands, lower inclusive and upper exclusive. |
-| LISTING | listings.Listing / LISTING | Owner and modifier reference auth_user. Features and optional map coordinates are blueprint v2 additions. |
+| LISTING | listings.Listing / LISTING | Owner and modifier reference auth_user. City is entered at creation; features are a JSON list. Migration 0003 removed latitude and longitude. |
 | LISTING_PHOTO | listings.ListingPhoto / LISTING_PHOTO | Slots 1–4, unique per listing; photo upload is US-04 stretch scope. |
 | SEARCH_LOG | reports.SearchLog / SEARCH_LOG | Model exists; search-report workflows are later sprint scope. |
 | AUDIT_LOG | reports.AuditLog / AUDIT_LOG | Login, logout and new-listing events record user and timestamp. |

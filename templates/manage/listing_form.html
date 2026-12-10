@@ -47,7 +47,7 @@
       <div class="fld{% if form.description.errors %} err{% endif %}"><label for="aDesc" class="sr">Description</label><textarea id="aDesc" name="description" rows="8" placeholder="Describe the house in plain words. Leave a blank line between paragraphs.">{{ form.description.value|default:'' }}</textarea><small class="f-hint" id="dCount"></small>{% include "partials/afield.html" with field=form.description %}</div>
     </section>
     <section class="card fs" id="phSec">
-      <div class="fs-h"><span class="fs-n">5</span><div><h2>Photos</h2><p>Exactly four, JPEG or PNG, up to 5 MB each. A floor plan can be one of the four. Use Photos on the listings page to replace them later.</p></div></div>
+      <div class="fs-h"><span class="fs-n">5</span><div><h2>Photos</h2><p>Choose four exterior or interior photographs, JPEG or PNG, up to 5 MB each. Use Photos on the listings page to replace them later.</p></div></div>
       {% include "manage/partials/photo_slots.html" with photo_form=photo_form %}
     </section>
   </div>
