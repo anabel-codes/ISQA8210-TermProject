@@ -390,7 +390,7 @@ function initAdd(){
     if (artKind() !== lastKind){ lastKind = artKind(); art.innerHTML = houseThumb(lastKind === 'condo' ? 2 : 1); }
     const pr = price();
     $('#pvPrice').textContent = pr ? money(pr) : '$0';
-    $('#pvType').textContent = `${typeName() || 'Home type'} Ã‚· Available`;
+    $('#pvType').textContent = `${typeName() || 'Home type'} \u00b7 Available`;
     $('#pvSpecs').innerHTML = `<li>${ico('bed')}${v('aBeds').value || '0'} beds</li><li>${ico('bath')}${v('aBaths').value || '0'} baths</li><li>${ico('area')}${v('aSqft').value ? (+v('aSqft').value).toLocaleString('en-US') : '0'} sqft</li>`;
     $('#pvName').textContent = v('aStreet').value.trim() || 'Street address';
     $('#pvAddr').textContent = `${hoodName() || 'Neighborhood'}, ${v('aCity').value.trim() || 'City'}, NE ${v('aZip').value || ''}`.trim();

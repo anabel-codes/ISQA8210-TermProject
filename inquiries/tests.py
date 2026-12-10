@@ -7,12 +7,13 @@ from unittest.mock import patch
 from django.contrib.auth.models import User
 from django.core import mail
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from listings.models import Listing, ListingStatus, Neighborhood, PropertyType
 
 
+@override_settings(OFFICE_EMAIL="office@ckrealestate.example")
 class ListingInquiryTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -85,6 +86,7 @@ class ListingInquiryTests(TestCase):
         self.assertEqual(mail.outbox[0].to, ["front@ckrealestate.com"])
 
 
+@override_settings(OFFICE_EMAIL="office@ckrealestate.example")
 class GeneralInquiryTests(TestCase):
     """US-18: the profile page form reuses the same form and email code, with no listing."""
 

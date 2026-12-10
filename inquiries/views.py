@@ -39,7 +39,7 @@ def send_inquiry(data, listing=None, listing_url=""):
         about = "Sent from the broker profile page.\n"
     body = (
         f"New message from the CK Real Estate website.\n\n{about}"
-        f"From: {data['name']} <{data['email']}>\n\nMessage:\n{data['message']}\n"
+        f"From: {data['name']}\nEmail: {data['email']}\n\nMessage:\n{data['message']}\n"
     )
     sent = EmailMessage(
         subject=subject.replace("\n", " "),

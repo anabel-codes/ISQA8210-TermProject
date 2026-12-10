@@ -9,6 +9,7 @@ from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.core.mail.backends.base import BaseEmailBackend
 from django.core.validators import validate_email
+from django.utils.html import escape, urlize
 
 
 class BrevoDeliveryError(RuntimeError):
@@ -53,6 +54,10 @@ class BrevoEmailBackend(BaseEmailBackend):
             "sender": mailbox(message.from_email),
             "subject": message.subject,
             "textContent": message.body,
+            # Brevo's generated HTML can interpret angle-bracketed addresses as
+            # tags. Supply an escaped HTML alternative and keep property links
+            # clickable without allowing visitor text to become markup.
+            "htmlContent": '<div style="white-space:pre-wrap">' + str(urlize(escape(message.body))) + "</div>",
         }
         for field in ("to", "cc", "bcc"):
             addresses = getattr(message, field)

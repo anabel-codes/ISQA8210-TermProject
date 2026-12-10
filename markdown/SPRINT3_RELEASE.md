@@ -1,4 +1,4 @@
-# December 9 product release
+# December 10 product release
 
 I integrated Cole's Local Area and featured-property work with the existing inquiry, monthly-report and demonstration-data commits on my local `twumasi-development` branch. I resolved `reports/views.py` and `templates/base_admin.html`, retaining the activity log, monthly report and both navigation additions. Anabel's listing-management changes and Gage's broker-profile work remain included.
 
@@ -24,11 +24,13 @@ The project office inbox is `ckestate.b@gmail.com`. On December 10, I changed ou
 
 I ran 241 Django tests: all passed in 32.141 seconds. The 12 JavaScript tests and seven deployment-helper tests passed. Django checks are clean and the migration-drift check found no missing migrations.
 
-On December 10, all 253 Django tests passed in 32.796 seconds after I added Brevo delivery and private configuration. The new provider tests use simulated HTTP responses. Real Brevo account approval, sender verification and inbox receipt remain open.
+On December 10, all 253 Django tests passed in 32.796 seconds after I added Brevo delivery and private configuration. The new provider tests use simulated HTTP responses. I then added safe HTML formatting after checking actual delivery. The final local run passed all 254 Django tests in 40.877 seconds. I also fixed a Windows test cleanup issue by explicitly closing the Django image-file wrapper.
 
 I verified featured selection and cancellation, the report page, the public four-photo gallery, phone navigation, dark theme and image loading in Chrome. I backed up the local database before migrating and preserved the existing 11 sample listings. Four new sample listings added 16 stored photos.
 
-The successful four-file browser upload is still pending the Chrome extension file-access setting. The owner approved enabling it, but browser policy prevents automation from opening `chrome://extensions`; that setting requires a manual step. Brevo account/sender verification, API-key setup and real inbox delivery are also pending. These are not recorded as passes.
+On December 10, I completed four-photo replacement through the normal Windows file picker in Chrome, including cancellation and confirmed save. I published the fictional 9001 QA Demo Lane listing in Millard and verified its four images and descriptions on the public details page. No extension permission change was needed.
+
+The Brevo account and sender are verified. After private local configuration and a server restart, I received the test email, listing inquiry and general inquiry in the project Gmail inbox. I checked Reply-To, visitor email, message text and the property link. An additional formatting test confirmed that angle-bracketed visitor text displays safely as text. Hosted delivery still needs its own private configuration and inbox checks.
 
 ## Review and deployment sequence
 
@@ -42,4 +44,4 @@ To configure Brevo privately after migrations, run `python manage.py configure_b
 
 The Brevo backend uses HTTPS with a ten-second timeout and requires a 201 response containing a message ID. It preserves the visitor’s Reply-To and reports failures without logging the API key or provider response body. It does not automatically retry an uncertain request. Brevo setup needs no additional Python packages.
 
-The gigson2 Web tab reported expiry on December 11. Renew it before final hosted verification. Production deployment and its final smoke test remain Ethan's responsibility.
+I renewed gigson2 on December 10; its Web tab now shows January 10, 2027 as the next expiry. Production deployment and its final smoke test remain Ethan's responsibility.

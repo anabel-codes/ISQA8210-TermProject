@@ -56,8 +56,10 @@ class SeedDemoListingsTests(IsolatedPhotoStorage, TestCase):
             slots = list(listing.photos.values_list("display_order", flat=True))
             self.assertEqual(slots, [1, 2, 3, 4])
             self.assertTrue(listing.photos.first().alternative_text)
-        with Image.open(ListingPhoto.objects.first().image_file) as img:
-            self.assertLessEqual(max(img.size), 1600)
+        # Close Django's file wrapper too; Pillow does not own that handle.
+        with ListingPhoto.objects.first().image_file.open("rb") as photo:
+            with Image.open(photo) as img:
+                self.assertLessEqual(max(img.size), 1600)
 
     def test_running_twice_does_not_duplicate(self):
         self.make_photos()

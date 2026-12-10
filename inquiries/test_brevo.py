@@ -51,6 +51,20 @@ class BrevoEmailTests(TestCase):
         self.assertEqual(request.get_header("Api-key"), "test-brevo-key-not-a-live-credential")
 
     @patch("inquiries.backends.urlopen")
+    def test_html_alternative_preserves_email_and_escapes_visitor_markup(self, opener):
+        self.accepted(opener)
+        message = self.message()
+        message.body = 'Email: visitor@example.net\nLink: https://example.org/listings/13/\n<script>bad()</script> <img src=x onerror=bad()>'
+        message.send()
+        payload = json.loads(opener.call_args.args[0].data)
+        self.assertIn('visitor@example.net', payload["htmlContent"])
+        self.assertIn('href="https://example.org/listings/13/"', payload["htmlContent"])
+        self.assertIn('&lt;script&gt;', payload["htmlContent"])
+        self.assertNotIn('<script>', payload["htmlContent"])
+        self.assertNotIn('<img ', payload["htmlContent"])
+        self.assertEqual(payload["textContent"], message.body)
+
+    @patch("inquiries.backends.urlopen")
     def test_missing_key_stops_before_any_network_request(self, opener):
         with self.settings(BREVO_API_KEY=""):
             with self.assertRaises(ImproperlyConfigured):
