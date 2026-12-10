@@ -6,6 +6,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from accounts.mixins import admin_required
@@ -19,7 +20,7 @@ from listings.context_processors import office_details
 from listings.views_public import active_listing
 from siteprofile.views import broker_profile
 
-from .forms import InquiryForm
+from .forms import InquiryForm, RecoveryFilterForm
 from .models import FailedInquiry
 
 logger = logging.getLogger("inquiries")
@@ -101,8 +102,25 @@ def general_inquiry(request):
 def failed_inquiries(request):
     """Show retained inquiries only to administrators, with bounded pagination."""
     rows = FailedInquiry.objects.select_related("listing", "resent_by")
+    form = RecoveryFilterForm(request.GET)
+    if form.is_valid():
+        data = form.cleaned_data
+        if data["status"]:
+            rows = rows.filter(sent_at__isnull=data["status"] == "pending")
+        if data["q"]:
+            term = data["q"]
+            rows = rows.filter(Q(name__icontains=term) | Q(email__icontains=term)
+                               | Q(message__icontains=term) | Q(listing__street_address__icontains=term))
+        # Keep order stable across pages; never accept a raw query-string column.
+        rows = rows.order_by(*{"oldest": ("created_at", "pk"), "name": ("name", "-created_at", "-pk")}
+                             .get(data["order"], ("-created_at", "-pk")))
+    else:
+        rows = rows.none()
+    keep = request.GET.copy()
+    keep.pop("page", None)
     return render(request, "manage/failed_inquiries.html", {
         "nav": "inquiries", "page": Paginator(rows, 20).get_page(request.GET.get("page")),
+        "form": form, "keep": keep.urlencode(),
     })
 
 

@@ -8,7 +8,7 @@ Create entries and manage categories used by the public Local Area page.
 
 {% block content %}
 
-<form method="post" class="ui-local-form">
+<form method="post" class="ui-local-form admin-editor" data-admin-controls>
     {% csrf_token %}
 
     <section class="card fs">
@@ -20,6 +20,7 @@ Create entries and manage categories used by the public Local Area page.
                 </p>
             </div>
         </div>
+        {{ form.non_field_errors }}
         <div class="fld{% if form.category.errors %} err{% endif %}">
             <label for="{{ form.category.id_for_label }}">Category</label>
             {{ form.category }}
@@ -53,7 +54,7 @@ Create entries and manage categories used by the public Local Area page.
         <div class="fld{% if form.is_active.errors %} err{% endif %}">
             <label class="check">
                 {{ form.is_active }}
-                Active
+                Visible on the public Local Area page
             </label>
             {% for error in form.is_active.errors %}
                 <small class="f-err">{{ error }}</small>
@@ -74,9 +75,9 @@ Create entries and manage categories used by the public Local Area page.
     </section>
 </form>
 
-<hr style="margin:2rem 0;">
 
-<section class="card pg-card">
+
+<section class="card pg-card category-panel">
 
     <h2>Categories</h2>
 
@@ -104,12 +105,12 @@ Create entries and manage categories used by the public Local Area page.
         </div>
     </form>
 
-    <table class="tbl" style="margin-top:1rem;">
+    <div class="tbl-wrap"><table class="tbl compact-table" data-sort-table aria-label="Local Area categories">
 
         <thead>
             <tr>
-                <th>Category</th>
-                <th>Entries</th>
+                <th><button class="th-sort" type="button" data-sort-column="0">Category</button></th>
+                <th><button class="th-sort" type="button" data-sort-column="1" data-sort-numeric>Entries</button></th>
                 <th style="width:120px;">Actions</th>
             </tr>
         </thead>
@@ -133,9 +134,7 @@ Create entries and manage categories used by the public Local Area page.
                                 name="action"
                                 value="delete_category"
                                 class="pbtn ghost"
-                                onclick="return confirm(
-                                    'WARNING: This will permanently delete the category and ALL Local Area entries assigned to it. This action cannot be undone. Continue?'
-                                );">
+                                data-confirm-category>
                                 Remove
                             </button>
 
@@ -144,13 +143,13 @@ Create entries and manage categories used by the public Local Area page.
                 </tr>
             {% empty %}
                 <tr class="empty-row">
-                    <td colspan="2">
+                    <td colspan="3">
                         No categories have been created.
                     </td>
                 </tr>
             {% endfor %}
         </tbody>
-    </table>
+    </table></div>
 </section>
 
 {% endblock %}

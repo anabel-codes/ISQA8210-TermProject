@@ -3,6 +3,17 @@
 from django import forms
 
 
+class RecoveryFilterForm(forms.Form):
+    """Validate private recovery filters before querying or paginating messages."""
+    q = forms.CharField(required=False, max_length=200, label="Search messages")
+    status = forms.ChoiceField(required=False, choices=[
+        ("", "All messages"), ("pending", "Awaiting resend"), ("sent", "Resent to office"),
+    ])
+    order = forms.ChoiceField(required=False, label="Sort messages", choices=[
+        ("", "Newest first"), ("oldest", "Oldest first"), ("name", "Sender A–Z"),
+    ])
+
+
 class InquiryForm(forms.Form):
     name = forms.CharField(
         max_length=100, label="Your name",

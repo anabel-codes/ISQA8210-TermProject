@@ -91,3 +91,10 @@ The report now has month navigation, summary counts, comparison bars and a daily
 All 257 Django tests passed locally in 38.228 seconds, as did 12 JavaScript tests and seven deployment-helper tests. Configuration and migration checks were clean. I checked desktop and 390-pixel layouts, light/dark pages, the gallery’s fourth-image floor plan, arrow wraparound, Escape close, the phone contact action and form errors, preview metadata, report month navigation/columns, category filtering and home teaser content. The report and phone property page had no horizontal page overflow. Native touch swiping was not separately exercised in this browser run.
 
 The broker portrait and office hours still need approved content. I left their existing placeholders rather than inventing those details. The earlier real-email hosted checks passed on fd3421f. I will verify this UI revision on gigson2 after merge; Ethan retains production deployment.
+
+
+## December 10 admin page refinement
+
+I aligned Activity, Search report, Add Entry, Inquiry recovery and Profile with the existing CK admin style. Filters now use labeled, themed dropdown menus with keyboard support. Activity has date-range fields and server-side sorting; its selected page size matches the displayed rows. Recovery has status/search filters, stable sorting, clear delivery badges and readable message cards. I added sortable report/category columns, aligned month controls and mobile export actions, improved the profile editor width and file control, and replaced the category-removal browser prompt with the shared confirmation dialog. I preserved Anabel’s activity history, Cole’s Local Area editor and Gage’s broker profile behavior.
+
+All 260 Django tests passed locally with the normal password settings, alongside 12 JavaScript and seven deployment-helper tests. Configuration and migration checks passed. I checked desktop and 390-pixel phone layouts, light/dark menus, custom date fields, sorting, the category-removal cancellation and the report toolbar. No database migration is required. Hosted verification of this refinement follows the merge. Ethan retains production deployment to ejvincent10.

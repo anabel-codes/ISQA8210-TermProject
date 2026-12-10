@@ -8,7 +8,7 @@
 {% endblock %}
 {% block content %}
 {# US-17. Field names are the Django form's; admin.js turns #pBio into the rich-text editor. #}
-<form class="pf" id="pfForm" method="post" enctype="multipart/form-data" novalidate>
+<form class="pf admin-editor profile-editor" id="pfForm" method="post" enctype="multipart/form-data" novalidate>
   {% csrf_token %}
   <div class="pf-main">
     <div class="pg-intro"><h2>Broker profile</h2><p>One profile for the whole site. <a href="{% url 'public:about' %}" target="_blank" rel="noopener">See the About page</a></p></div>
@@ -18,7 +18,7 @@
       <div class="fld{% if form.portrait_image_file.errors %} err{% endif %}">
         <div class="pf-port">
           <div class="pf-ph">{% if portrait_url %}<img src="{{ portrait_url }}" alt="Current portrait">{% else %}{% icon 'user' %}{% endif %}</div>
-          <div><b>{% if portrait_url %}Current portrait{% else %}No portrait yet{% endif %}</b><small>Visitors see a placeholder until you add one.</small>
+          <div><b>{% if portrait_url %}Current portrait{% else %}No portrait yet{% endif %}</b><small>{% if portrait_url %}Choose a new photo to replace this portrait.{% else %}Visitors see a placeholder until you add one.{% endif %}</small>
             <div class="pf-pb"><label for="pPortrait" class="sr">Choose a portrait photo</label><input id="pPortrait" name="portrait_image_file" type="file" accept="image/jpeg,image/png">{% if portrait_url %}<label class="check"><input type="checkbox" name="remove_portrait" value="on"{% if form.remove_portrait.value %} checked{% endif %}> Remove the portrait</label>{% endif %}</div>
           </div>
         </div>

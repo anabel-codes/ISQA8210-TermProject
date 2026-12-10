@@ -3,20 +3,27 @@
 {% block heading %}Inquiry recovery{% endblock %}
 {% block subheading %}Messages kept when office email could not be delivered{% endblock %}
 {% block content %}
-<section class="card">
-  <p>Only administrators can see these messages. Check the email configuration before retrying.</p>
-  {% for inquiry in page %}
-  <article class="card" style="padding:1.25rem;margin:1rem 0">
-    <h2>{{ inquiry.name }}</h2>
-    <p><a href="mailto:{{ inquiry.email }}">{{ inquiry.email }}</a> · {{ inquiry.created_at|date:"M j, Y, g:i a" }}</p>
-    {% if inquiry.listing %}<p>Property: {{ inquiry.listing.street_address }}</p>{% else %}<p>General office inquiry</p>{% endif %}
-    <div style="white-space:pre-wrap;overflow-wrap:anywhere">{{ inquiry.message }}</div>
-    {% if inquiry.sent_at %}<p>Resent {{ inquiry.sent_at|date:"M j, Y, g:i a" }} by {{ inquiry.resent_by }}.</p>
-    {% else %}<form method="post" action="{% url 'inquiries:retry' inquiry.pk %}" data-inquiry-retry>{% csrf_token %}<button class="pbtn acc" type="submit">Resend to office</button></form>{% endif %}
-  </article>
-  {% empty %}<p>No failed inquiries to recover.</p>{% endfor %}
-  {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
-  {% if page.paginator.num_pages > 1 %}<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% endif %}
-  {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+<section class="card admin-panel recovery-filters">
+  <div class="panel-heading"><div><h2>Retained messages</h2><p>Check office email settings before retrying. Resent messages stay here as a receipt.</p></div><span class="pchip">Administrators only</span></div>
+  <form method="get" aria-label="Recovery filters" data-admin-controls>
+    <div class="recovery-filter-grid">
+      {% include "manage/partials/filter_field.html" with field=form.q %}
+      {% include "manage/partials/filter_field.html" with field=form.status %}
+      {% include "manage/partials/filter_field.html" with field=form.order %}
+    </div>
+    <div class="admin-actions"><button class="pbtn acc" type="submit">Apply filters</button><a class="pbtn ghost" href="{% url 'inquiries:failed' %}">Clear filters</a></div>
+  </form>
 </section>
+<p class="result-count" role="status">{{ page.paginator.count }} matching message{{ page.paginator.count|pluralize }}</p>
+<div class="recovery-list">
+{% for inquiry in page %}
+  <article class="card recovery-message">
+    <header class="panel-heading"><div><h2>{{ inquiry.name }}</h2><a href="mailto:{{ inquiry.email }}">{{ inquiry.email }}</a></div><span class="recovery-status{% if inquiry.sent_at %} is-sent{% endif %}">{% if inquiry.sent_at %}Resent to office{% else %}Awaiting resend{% endif %}</span></header>
+    <dl class="recovery-meta"><div><dt>Received</dt><dd>{{ inquiry.created_at|date:"M j, Y, g:i a T" }}</dd></div><div><dt>Regarding</dt><dd>{% if inquiry.listing %}{{ inquiry.listing.street_address }}{% else %}General office inquiry{% endif %}</dd></div></dl>
+    <div class="recovery-body">{{ inquiry.message }}</div>
+    <footer class="recovery-footer">{% if inquiry.sent_at %}<p>Resent {{ inquiry.sent_at|date:"M j, Y, g:i a T" }} by {{ inquiry.resent_by }}.</p>{% else %}<p>This message is saved until it can reach the office.</p><form method="post" action="{% url 'inquiries:retry' inquiry.pk %}" data-inquiry-retry>{% csrf_token %}<button class="pbtn acc" type="submit">Resend to office</button></form>{% endif %}</footer>
+  </article>
+{% empty %}<section class="card admin-empty"><h2>No matching messages</h2><p>No failed inquiries to recover for these filters.</p><a href="{% url 'inquiries:failed' %}" class="pbtn ghost">View all messages</a></section>{% endfor %}
+</div>
+<div class="tbl-pager"><p class="tbl-info">Page {{ page.number }} of {{ page.paginator.num_pages }}</p><nav class="pages" aria-label="Inquiry pages">{% if page.has_previous %}<a class="pg" href="?{{ keep }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}{% if page.has_next %}<a class="pg" href="?{{ keep }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}</nav></div>
 {% endblock %}

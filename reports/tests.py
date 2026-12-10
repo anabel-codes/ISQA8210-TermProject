@@ -58,6 +58,16 @@ class ActivityTests(TestCase):
         self.assertEqual(self.ids({"action": "sessions", "administrator": self.other.pk}), {self.session.pk})
         self.assertEqual(self.ids({"listing": 43}), {self.created.pk})
 
+    def test_ordering_is_applied_before_pagination_and_preserved_in_export(self):
+        response = self.client.get(self.url, {"order": "oldest", "per": 5})
+        expected = list(AuditLog.objects.order_by("date_time", "pk").values_list("pk", flat=True))
+        self.assertEqual([event.pk for event in response.context["page"]], expected)
+        self.assertIn("order=oldest", response.context["keep"])
+        response = self.client.get(self.url, {"order": "action", "format": "csv"})
+        actions = [row[2] for row in list(csv.reader(StringIO(response.content.decode())))[1:]]
+        self.assertEqual(actions, sorted(actions))
+        self.assertEqual(self.ids({"order": "not_a_column"}), set())
+
     def test_date_presets_and_inclusive_custom_range_in_local_timezone(self):
         today = timezone.localdate()
         yesterday = today - timedelta(days=1)
