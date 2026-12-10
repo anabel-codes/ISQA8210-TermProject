@@ -18,6 +18,7 @@
         <div class="copy-row">{% icon 'mail' %}<span>{% if profile %}<a href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% else %}{{ contact.email }}{% endif %}</span><button type="button" class="copy-btn" data-copy="{{ contact.email }}" data-copy-label="Email address" aria-label="Copy email address">{% icon 'copy' %}</button></div>
         {% if contact.website %}<div class="copy-row">{% icon 'globe' %}<span>{% if profile %}<a href="{{ contact.website }}" target="_blank" rel="noopener noreferrer">{{ contact.website }}</a>{% else %}{{ contact.website }}{% endif %}</span><button type="button" class="copy-btn" data-copy="{{ contact.website }}" data-copy-label="Website" aria-label="Copy website address">{% icon 'copy' %}</button></div>{% endif %}
       </div>
+      <p class="office-hours">{% icon 'clock' %} {{ office.hours }}</p>
       <a class="btn btn-accent about-contact-link" href="#write">Email the office {% icon 'arrow' 'mv' %}</a>
     </div>
     <div class="ab-art portrait">
