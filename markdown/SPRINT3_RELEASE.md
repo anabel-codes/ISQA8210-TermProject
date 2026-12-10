@@ -8,7 +8,7 @@ I confirmed on December 9 that the map and pointer are excluded. This replaces t
 
 I chose to retain failed inquiries for recovery. This replaces the older email-only/no-storage decision for failed deliveries. Successful first deliveries are emailed without creating a recovery record. Failed inquiries are kept in `FailedInquiry`, visible only to administrators at `/manage/inquiries/`. Retried messages are marked sent, attributed to the administrator and recorded in the activity log. A successful retry cannot be submitted again through the recovery action. Visitor messages and email addresses are excluded from failure logs.
 
-The project Gmail address is `ckestate.b@gmail.com`. Gmail credentials are configured privately per environment. The normal account password must not be used by the website.
+The project office inbox is `ckestate.b@gmail.com`. On December 10, I changed outgoing delivery to Brevo’s HTTPS API. The website uses a private Brevo API key; it does not use the Gmail password or a Google app password. The receiving inbox’s sign-in security is separate.
 
 ## Product changes
 
@@ -24,9 +24,11 @@ The project Gmail address is `ckestate.b@gmail.com`. Gmail credentials are confi
 
 I ran 241 Django tests: all passed in 32.141 seconds. The 12 JavaScript tests and seven deployment-helper tests passed. Django checks are clean and the migration-drift check found no missing migrations.
 
+On December 10, all 253 Django tests passed in 32.796 seconds after I added Brevo delivery and private configuration. The new provider tests use simulated HTTP responses. Real Brevo account approval, sender verification and inbox receipt remain open.
+
 I verified featured selection and cancellation, the report page, the public four-photo gallery, phone navigation, dark theme and image loading in Chrome. I backed up the local database before migrating and preserved the existing 11 sample listings. Four new sample listings added 16 stored photos.
 
-The successful four-file browser upload is still pending the Chrome extension file-access setting. The owner approved enabling it, but browser policy prevents automation from opening `chrome://extensions`; that setting requires a manual step. Gmail app-password setup and real inbox delivery are also pending. These are not recorded as passes.
+The successful four-file browser upload is still pending the Chrome extension file-access setting. The owner approved enabling it, but browser policy prevents automation from opening `chrome://extensions`; that setting requires a manual step. Brevo account/sender verification, API-key setup and real inbox delivery are also pending. These are not recorded as passes.
 
 ## Review and deployment sequence
 
@@ -36,6 +38,8 @@ Before either hosted migration, back up `db.sqlite3` and uploaded media. The new
 
 On the test site, apply migrations, collect static files, run the full suite and reload. Load the sample listings/profile/resources only in the agreed demonstration environment. Preserve existing production data; Ethan must review any proposed sample load separately.
 
-To configure Gmail privately after migrations, run `python manage.py configure_gmail --address ckestate.b@gmail.com` in an interactive terminal. The command hides the app password, writes the ignored `.env` and synchronizes the profile email. Restart the local server or reload the hosted app afterward. Verify a listing inquiry and a general inquiry in the Gmail inbox; a console email is insufficient. If sending fails, verify the recovery page and a successful retry after restoring email.
+To configure Brevo privately after migrations, run `python manage.py configure_brevo --address ckestate.b@gmail.com` in an interactive terminal. First verify that sending address in Brevo and create an API key. The command hides the key, writes the ignored `.env` and synchronizes the profile email. Use `--sender` if Brevo requires a different verified sending address. Restart the local server or reload the hosted app afterward. Verify a listing inquiry and a general inquiry in the office inbox; a console email or an API acceptance receipt is insufficient. If sending fails, verify the recovery page and a successful retry after restoring email.
+
+The Brevo backend uses HTTPS with a ten-second timeout and requires a 201 response containing a message ID. It preserves the visitor’s Reply-To and reports failures without logging the API key or provider response body. It does not automatically retry an uncertain request. Brevo setup needs no additional Python packages.
 
 The gigson2 Web tab reported expiry on December 11. Renew it before final hosted verification. Production deployment and its final smoke test remain Ethan's responsibility.

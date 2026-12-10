@@ -38,7 +38,7 @@ Carlos and Janet land on All listings after login. The Add Listing form accepts 
 
 Anabel's changes let administrators update a price or status, record a sale date, hide a Sold listing and reactivate it. Activity history records who made each change. Gage's profile editor supplies the public About the Broker page. I preserved both contributors' commits while resolving the shared routes, forms, menus and scripts.
 
-The project office inbox is `ckestate.b@gmail.com`. The listing and broker-profile forms email the office with the visitor's address as Reply-To. At my request on December 9, failed deliveries are saved for administrators to review and resend at `/manage/inquiries/`; successful first deliveries are not retained. Visitor messages are excluded from server logs. Real Gmail delivery still needs private credential setup and an inbox check.
+The project office inbox is `ckestate.b@gmail.com`. The listing and broker-profile forms send through Brevo to the office with the visitor's address as Reply-To. At my request on December 9, failed deliveries are saved for administrators to review and resend at `/manage/inquiries/`; successful first deliveries are not retained. Visitor messages are excluded from server logs. Real delivery still needs Brevo sender verification, private API-key setup and an inbox check.
 
 ## Screenshots
 
@@ -142,33 +142,41 @@ The settings live in a `.env` file, which is never committed. The `.env.example`
 | `DJANGO_SECRET_KEY` | Signs sessions and forms. Use a different long random value on every machine |
 | `DJANGO_DEBUG` | `1` for local work, `0` on PythonAnywhere |
 | `DJANGO_ALLOWED_HOSTS` | Addresses the site answers to, such as `127.0.0.1,localhost` |
-| `DJANGO_EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | Outgoing email. Locally, emails print in the terminal |
-| `OFFICE_EMAIL` | The real office contact address once agreed. The current demo fallback cannot receive mail |
+| `DJANGO_EMAIL_BACKEND` | Console email during local development; `inquiries.backends.BrevoEmailBackend` for real delivery |
+| `BREVO_API_KEY`, `DEFAULT_FROM_EMAIL` | Private Brevo credential and verified sending address |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | Optional legacy SMTP configuration; unused by the Brevo backend |
+| `OFFICE_EMAIL` | Receiving office inbox: `ckestate.b@gmail.com` after private setup |
 | `CK_CARLOS_PASSWORD`, `CK_JANET_PASSWORD` | Optional, for the non-interactive `create_admins` command only |
 
 The `.env` file, `seed/admins.json`, `db.sqlite3` and uploaded media are never committed to the repository.
 
-## Email setup (Gmail)
+## Email setup (Brevo)
 
-The inquiry forms (US-16 and US-18) use the project Gmail account for outgoing mail. Configure each environment separately; the local and hosted settings are not committed.
+I switched website delivery to Brevo's HTTPS API. The office receives inquiries at `ckestate.b@gmail.com`; Gmail is the receiving inbox only. The website does not need the Gmail password or a Google app password. Both visitor forms and administrator retries use the same backend.
 
-1. Create a Gmail account used only for this project, for example one named for CK Real Estate. Turn on 2-Step Verification for it.
-2. At myaccount.google.com/apppasswords, create an app password named "CK Real Estate". Google shows a 16-character code once. Do not use the normal account password in the settings.
-3. In the `.env` file on the server, set these values and reload the web app:
+1. Create a free Brevo account and complete its verification. In Settings > Senders, Domains, IPs > Senders, add `CK Real Estate` with `ckestate.b@gmail.com` and verify the code sent to that inbox. Confirm that transactional sending is enabled for the account.
+2. Create a Brevo API key in the account's API-key settings. Keep it private and enter it only through the command below, which hides input:
 
-```
-DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
-EMAIL_HOST=smtp.gmail.com
-EMAIL_PORT=587
-EMAIL_USE_TLS=1
-EMAIL_HOST_USER=the-project-account@gmail.com
-EMAIL_HOST_PASSWORD=the 16-character app password
-OFFICE_EMAIL=the-project-account@gmail.com
+```bash
+python manage.py configure_brevo --address ckestate.b@gmail.com
 ```
 
-4. Check it from the server console with `python manage.py sendtestemail the-project-account@gmail.com`, then send a message from a listing page and open the Gmail inbox to confirm it arrived.
+If Brevo requires a different verified sending address, pass it with `--sender verified-address@your-domain.com`; the office inbox stays unchanged. The command saves these values in this checkout's ignored `.env`:
 
-I created a private setup command, `python manage.py configure_gmail --address ckestate.b@gmail.com`, that asks for the app password without displaying it and updates only the ignored `.env` file and office email. Reload the app afterward. Google requires 2-Step Verification to create an [app password](https://support.google.com/accounts/answer/185833). Keep both Gmail credentials out of GitHub and shared documents. Each inquiry uses the visitor's address as Reply-To. If sending fails, the visitor sees an explanation and an administrator can recover the saved message. Resending requires administrator access, CSRF protection and a themed confirmation, and records who resent it.
+```
+DJANGO_EMAIL_BACKEND=inquiries.backends.BrevoEmailBackend
+BREVO_API_KEY=your-private-api-key
+DEFAULT_FROM_EMAIL=ckestate.b@gmail.com
+OFFICE_EMAIL=ckestate.b@gmail.com
+```
+
+3. Restart the local server or reload the PythonAnywhere web app. Run `python manage.py sendtestemail ckestate.b@gmail.com`, then submit one property inquiry and one general inquiry. Open the office inbox and verify each message, its property link where applicable and the visitor's Reply-To address. API acceptance alone does not prove inbox receipt.
+
+The backend uses the Python standard library and sends HTTPS requests to `api.brevo.com`, which is on [PythonAnywhere's free-account allowlist](https://www.pythonanywhere.com/whitelist/). It has a ten-second network timeout. HTTP errors, invalid receipts and connection failures trigger the existing failed-inquiry recovery flow. The app does not automatically retry an uncertain send.
+
+Brevo's [free plan](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan) currently includes 300 sends per day. A Gmail sender may be replaced by a Brevo-managed sending address under its [sender-authentication rules](https://help.brevo.com/hc/en-us/articles/14925263522578-Comply-with-Gmail-Yahoo-and-Microsoft-s-requirements-for-email-senders); the visitor's Reply-To stays intact. Account/sender approval and actual delivery must be checked before the presentation.
+
+Paul can inspect the receiving Gmail inbox. Its sign-in security is separate from website delivery. Share inbox access privately; the API key belongs only in server configuration. Configure local, gigson2 and production environments separately. I handle review, merging and gigson2 testing; Ethan configures production and deploys the verified release.
 
 ## Tests
 
@@ -181,6 +189,8 @@ python manage.py makemigrations --check --dry-run
 ```
 
 I ran all 241 Django tests for the December 9 local release; all passed in 32.141 seconds. All 12 JavaScript tests and seven deployment-helper tests passed. Django's check was clean and no uncreated migrations were detected. The previous gigson2 release passed 183 tests in 97.948 seconds; that result does not establish acceptance of this new release. Hosted checks for the December 9 changes remain pending.
+
+On December 10, I ran the full suite after adding Brevo: all 253 Django tests passed in 32.796 seconds. The 12 new tests cover request/Reply-To mapping, provider failures, timeouts, invalid receipts, inquiry recovery and private setup. These use simulated provider responses; real inbox receipt remains pending.
 
 The tests cover login and logout, listing validation and ownership, photo count/type/size validation, image resizing, damaged JPEG rejection and rollback cleanup, public visibility, filters and completed-search logging, price/status changes, reactivation, audit history and broker-profile editing. In Chrome, I checked the missing-photo errors, price changes, Sold status and date, hide/reactivate confirmations, the resulting public listing and activity history, and the public broker profile. For the December 9 release, I also checked the mobile Local Area link, featured-property cancel/confirm actions, the monthly report page and real public listing photos in Chrome. The successful four-file browser upload and Gmail inbox receipt remain pending. The server upload and rollback tests pass.
 
