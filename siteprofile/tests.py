@@ -102,7 +102,7 @@ class PublicProfilePageTests(MediaMixin, ProfileDataMixin, TestCase):
         self.make_profile()
         response = self.client.get(ABOUT)
         self.assertContains(response, "Portrait placeholder")
-        self.assertNotContains(response, "<img")  # no photo element, and no stray image
+        self.assertNotContains(response, 'alt="Portrait of Carlos Kosala"')  # Decorative hero photos are separate from the broker portrait.
 
     def test_bio_is_cleaned_even_when_saved_around_the_form(self):
         self.make_profile(biography="<p>Safe text</p><script>alert(1)</script><strong>bold</strong>")

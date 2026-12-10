@@ -24,7 +24,8 @@ The administrator accounts are shared privately. Ask the team if you need one. N
 | Sprint 2 fixes | Editable City, map pin and database coordinates removed, dashboard removed | Merged and deployed to gigson2 after a verified database backup. Editable City and direct login verified on gigson2; the new four-photo Millard listing passed locally on December 10 |
 | Sprint 3 integration | Listing details, filters, photos, price/status changes, reactivation, activity history and broker profile | Merged to main at `6787719` and deployed to gigson2; 183 hosted tests pass. Final photo-upload browser verification remains open |
 | Sprint 3 navigation | US-14 Site menu | Home, Listings, About the Broker and Local Area are connected on desktop and phone in this branch |
-| December 9 local release | Protected featured selection, inquiries and recovery, monthly report, Local Area and real demonstration photos | Integrated locally. Hosted acceptance and production deployment remain open |
+| December 10 integration | Protected featured selection, inquiries/recovery, monthly report, Local Area and real demo photos | Merged at `fd3421f` and tested on gigson2: 254 Django tests pass; real email delivery and recovery verified |
+| December 10 UI restoration | Property gallery, mobile contact action, About/Local Area layouts, report charts and admin controls | Verified locally: 257 Django tests pass. Hosted verification follows this merge |
 
 I updated this status on December 10, 2026. The final submission and presentation to Paul are Friday, December 11. I handle review, pull requests, merging and testing on gigson2. Ethan is the Sprint 3 Scrum Master and deploys the verified release to `ejvincent10`. The [December release notes](markdown/SPRINT3_RELEASE.md) record the current scope and validation; they supersede the older blueprint notes about maps and email-only inquiries.
 
@@ -38,7 +39,7 @@ Carlos and Janet land on All listings after login. The Add Listing form accepts 
 
 Anabel's changes let administrators update a price or status, record a sale date, hide a Sold listing and reactivate it. Activity history records who made each change. Gage's profile editor supplies the public About the Broker page. I preserved both contributors' commits while resolving the shared routes, forms, menus and scripts.
 
-The project office inbox is `ckestate.b@gmail.com`. The listing and broker-profile forms send through Brevo to the office with the visitor's address as Reply-To. At my request on December 9, failed deliveries are saved for administrators to review and resend at `/manage/inquiries/`; successful first deliveries are not retained. Visitor messages are excluded from server logs. I verified the Brevo sender, configured the local key privately and received both forms in the office inbox on December 10. Hosted email setup remains open.
+The project office inbox is `ckestate.b@gmail.com`. The listing and broker-profile forms send through Brevo to the office with the visitor's address as Reply-To. At my request on December 9, failed deliveries are saved for administrators to review and resend at `/manage/inquiries/`; successful first deliveries are not retained. Visitor messages are excluded from server logs. I verified the Brevo sender, configured the local key privately and received both forms in the office inbox on December 10. I also verified both hosted forms and a recovered inquiry in the inbox from gigson2; Carlos’s resend is recorded in Activity. Production setup remains Ethan’s responsibility.
 
 ## Screenshots
 
@@ -180,6 +181,8 @@ Paul can inspect the receiving Gmail inbox. Its sign-in security is separate fro
 
 ## Tests
 
+I restored the prototype’s in-scope UI details on December 10: an accessible real-photo gallery and full-size floor-plan viewer, mobile inquiry shortcut, About/Local Area page composition, category navigation, home/footer links, report summary bars/daily chart and consistent admin controls. I fixed the Add Listing preview image and help text. The removed dashboard, maps and pointers stay excluded. The broker portrait and office hours still require approved content.
+
 Run these three checks before every push:
 
 ```
@@ -188,11 +191,11 @@ python manage.py test
 python manage.py makemigrations --check --dry-run
 ```
 
-I ran all 241 Django tests for the December 9 local release; all passed in 32.141 seconds. All 12 JavaScript tests and seven deployment-helper tests passed. Django's check was clean and no uncreated migrations were detected. The previous gigson2 release passed 183 tests in 97.948 seconds; that result does not establish acceptance of this new release. Hosted checks for the December 9 changes remain pending.
+I ran all 241 Django tests for the December 9 local release; all passed in 32.141 seconds. All 12 JavaScript tests and seven deployment-helper tests passed. Django's check was clean and no uncreated migrations were detected. The previous gigson2 release passed 183 tests in 97.948 seconds; that result does not establish acceptance of this new release. The integrated release at `fd3421f` subsequently passed 254 tests on gigson2; I also verified hosted email receipt and recovery.
 
 On December 10, I ran the full suite after adding Brevo: all 253 Django tests passed in 32.796 seconds. The 12 new tests cover request/Reply-To mapping, provider failures, timeouts, invalid receipts, inquiry recovery and private setup. These use simulated provider responses. After checking actual delivery, I added an escaped HTML alternative to preserve visitor text and clickable property links. The final local run passed all 254 Django tests in 40.877 seconds.
 
-The tests cover login and logout, listing validation and ownership, photo count/type/size validation, image resizing, damaged JPEG rejection and rollback cleanup, public visibility, filters and completed-search logging, price/status changes, reactivation, audit history and broker-profile editing. In Chrome, I checked the missing-photo errors, price changes, Sold status and date, hide/reactivate confirmations, the resulting public listing and activity history, and the public broker profile. For the December 9 release, I also checked the mobile Local Area link, featured-property cancel/confirm actions, the monthly report page and real public listing photos in Chrome. On December 10, I also replaced all four photos through Chrome, checked cancellation and confirmed save, then published a fictional Millard listing with four real images. All four appeared on its public details page. Both inquiry forms reached the office inbox; I checked the visitor reply address, readable message text and property link. Hosted checks remain open.
+The tests cover login and logout, listing validation and ownership, photo count/type/size validation, image resizing, damaged JPEG rejection and rollback cleanup, public visibility, filters and completed-search logging, price/status changes, reactivation, audit history and broker-profile editing. In Chrome, I checked the missing-photo errors, price changes, Sold status and date, hide/reactivate confirmations, the resulting public listing and activity history, and the public broker profile. For the December 9 release, I also checked the mobile Local Area link, featured-property cancel/confirm actions, the monthly report page and real public listing photos in Chrome. On December 10, I also replaced all four photos through Chrome, checked cancellation and confirmed save, then published a fictional Millard listing with four real images. All four appeared on its public details page. Both inquiry forms reached the office inbox; I checked the visitor reply address, readable message text and property link. The UI restoration passed 257 Django tests locally in 38.228 seconds; its hosted browser checks follow the UI merge.
 
 The December 9 release adds regression coverage for featured-property authorization, POST/CSRF enforcement, rollback, navigation and failed-inquiry recovery. Its current results and remaining hosted checks are in the [release notes](markdown/SPRINT3_RELEASE.md).
 

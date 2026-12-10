@@ -45,3 +45,15 @@ To configure Brevo privately after migrations, run `python manage.py configure_b
 The Brevo backend uses HTTPS with a ten-second timeout and requires a 201 response containing a message ID. It preserves the visitor’s Reply-To and reports failures without logging the API key or provider response body. It does not automatically retry an uncertain request. Brevo setup needs no additional Python packages.
 
 I renewed gigson2 on December 10; its Web tab now shows January 10, 2027 as the next expiry. Production deployment and its final smoke test remain Ethan's responsibility.
+
+## December 10 UI restoration: local verification
+
+I restored the prototype’s in-scope presentation around the integrated application. Property pages now have photo thumbnails, a lightbox, labels/counts, full-size image links, keyboard navigation, a facts strip, copy-details and a phone inquiry shortcut. Images use contain sizing so floor plans remain uncropped. The original inquiry forms, validations and recovery flow remain in place.
+
+I added real-photo About/Local Area banners, breadcrumbs, category-jump links, responsive resource rows, a paired About contact section and browse/contact calls to action. The home teaser uses active Local Area records only. Footer links connect the existing pages. I kept the approved real-photograph direction and did not add scheduling, newsletters, maps, pointers or the removed dashboard.
+
+The report now has month navigation, summary counts, comparison bars and a daily chart with a table alternative. These use the existing completed-search data, including zero rows; no abandoned-search count is invented. Admin Local Area has category filtering and a public-page link. I fixed preview-photo containment, consistent select/category controls and outdated Add Listing guidance.
+
+All 257 Django tests passed locally in 38.228 seconds, as did 12 JavaScript tests and seven deployment-helper tests. Configuration and migration checks were clean. I checked desktop and 390-pixel layouts, light/dark pages, the gallery’s fourth-image floor plan, arrow wraparound, Escape close, the phone contact action and form errors, preview metadata, report month navigation/columns, category filtering and home teaser content. The report and phone property page had no horizontal page overflow. Native touch swiping was not separately exercised in this browser run.
+
+The broker portrait and office hours still need approved content. I left their existing placeholders rather than inventing those details. The earlier real-email hosted checks passed on fd3421f. I will verify this UI revision on gigson2 after merge; Ethan retains production deployment.

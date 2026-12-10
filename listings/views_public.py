@@ -46,6 +46,9 @@ def _search_options():
 
 def home(request):
     """Handle GET / with featured and recent active listings and neighborhood listing counts."""
+    from localarea.models import LocalAreaEntry
+
+    local_entries = LocalAreaEntry.objects.filter(is_active=True).select_related("category").order_by("category__name", "title")[:3]
     listings = _cards()
     featured = listings.filter(is_featured=True).first()
     hoods = Neighborhood.objects.annotate(
@@ -54,7 +57,7 @@ def home(request):
     for h in hoods:
         h.area = HOOD_AREA.get(h.name, "Omaha")
     return render(request, "public/home.html", {
-        "featured": featured,
+        "featured": featured, "local_entries": local_entries,
         "listings": listings[:12],
         "total": listings.count(),
         "hood_cards": hoods,

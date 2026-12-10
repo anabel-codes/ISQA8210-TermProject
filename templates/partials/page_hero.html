@@ -1,0 +1,8 @@
+{% load ck %}
+<section class="page-hero photo-page-hero">
+  <div class="hero-bg" aria-hidden="true">{% include "partials/estate_photo.html" %}</div>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'public:home' %}">{% icon 'home' %}Home</a>{% icon 'chevR' 'sep' %}<span aria-current="page">{{ eyebrow }}</span></nav>
+    <h1>{{ headline }}</h1><p>{{ introduction }}</p>
+  </div>
+</section>

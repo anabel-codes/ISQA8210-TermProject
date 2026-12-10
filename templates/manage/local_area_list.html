@@ -9,6 +9,10 @@ Manage categories and entries displayed on the public Local Area page.
 
 {% block content %}
 
+<div class="local-admin-toolbar">
+  <div class="seg" data-local-filters role="group" aria-label="Filter by category"><button type="button" data-category-filter="" aria-pressed="true">All categories</button>{% for category in categories %}<button type="button" data-category-filter="{{ category.pk }}" aria-pressed="false">{{ category.name }}</button>{% endfor %}</div>
+  <div class="acts"><a class="pbtn ghost" href="{% url 'localarea:local_area' %}" target="_blank" rel="noopener">{% icon 'ext' %}View the page</a></div>
+</div>
 <section class="card c-table pg-card">
     <div class="tbl-top">
         <div>
@@ -36,7 +40,7 @@ Manage categories and entries displayed on the public Local Area page.
 
         <tbody>
             {% for entry in entries %}
-                <tr>
+                <tr data-local-category="{{ entry.category_id }}">
                     <td>{{ entry.category.name }}</td>
                     <td>
                         <strong>{{ entry.title }}</strong>
@@ -95,6 +99,7 @@ Manage categories and entries displayed on the public Local Area page.
             {% endfor %}
         </tbody>
         </table>
+        <p class="empty-row" data-local-empty hidden>No entries in this category.</p>
     </div>
 </section>
 
