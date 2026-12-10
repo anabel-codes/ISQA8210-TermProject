@@ -57,3 +57,7 @@ The report now has month navigation, summary counts, comparison bars and a daily
 All 257 Django tests passed locally in 38.228 seconds, as did 12 JavaScript tests and seven deployment-helper tests. Configuration and migration checks were clean. I checked desktop and 390-pixel layouts, light/dark pages, the gallery’s fourth-image floor plan, arrow wraparound, Escape close, the phone contact action and form errors, preview metadata, report month navigation/columns, category filtering and home teaser content. The report and phone property page had no horizontal page overflow. Native touch swiping was not separately exercised in this browser run.
 
 The broker portrait and office hours still need approved content. I left their existing placeholders rather than inventing those details. The earlier real-email hosted checks passed on fd3421f. I will verify this UI revision on gigson2 after merge; Ethan retains production deployment.
+
+### Home-page slider follow-up
+
+I reproduced the card-photo bug: the card-wide listing link intercepted a second-photo click and opened the details page. I raised the independently interactive photo area above that link, restored direct photo links and enlarged the dot hit areas. On the local home page, photo controls and left/right keys change the active image without navigation; clicking a photo still opens its listing. This fix applies to the shared home/browse listing cards. It adds no autoplay or new data behavior.

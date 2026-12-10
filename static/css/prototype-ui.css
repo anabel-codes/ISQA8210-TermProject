@@ -29,3 +29,10 @@
 @media(max-width:900px){.contact-composition{grid-template-columns:1fr}.local-teasers{grid-template-columns:1fr}.property-gallery .gallery{grid-template-columns:1fr}.property-gallery .g-thumbs{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:82px;gap:8px}.property-facts{grid-template-columns:repeat(3,1fr)}.property-facts .fact:nth-child(4){border-left:0}.property-facts .fact:nth-child(n+4){border-top:1px solid var(--line)}.property-mobile-contact{position:sticky;bottom:0;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -8px 25px #0001}.property-mobile-contact b{font:800 1.3rem var(--font-display)}.property-mobile-contact small{display:block;color:var(--muted)}.property-mobile-contact .btn{font-size:.85rem}.photo-page-hero{padding:44px 0 54px}.photo-lightbox{padding:14px}.lightbox-toolbar{align-items:start}.lightbox-toolbar h2{font-size:1rem}.local-link{padding:20px}}
 @media(prefers-reduced-motion:reduce){.local-link{transition:none}}
 @media print{.property-mobile-contact,.g-enlarge,.g-nav,.photo-lightbox{display:none!important}}
+
+/* Keep the card-wide link below the independently interactive photo slider. */
+.grid .card-art{z-index:2}
+.c-dots button{position:relative;width:28px;height:24px;background:none}
+.c-dots button::after{content:"";position:absolute;left:2px;right:2px;top:10px;height:4px;border-radius:3px;background:rgba(255,255,255,.55)}
+.c-dots button[aria-current]{width:36px;background:none}
+.c-dots button[aria-current]::after{background:#fff}
