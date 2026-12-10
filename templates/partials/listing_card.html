@@ -5,10 +5,10 @@
     <div class="c-track" tabindex="0" aria-label="Photos of {{ name }}. Swipe or use the arrow keys for the next photo.">
       {% with photos=l.photos.all %}
       {% if photos %}
-        {% for ph in photos|slice:":2" %}<div class="c-slide"{% if not forloop.first %} tabindex="-1"{% endif %}><img src="{{ ph.image_file.url }}" alt="{{ ph.alternative_text }}" loading="lazy" draggable="false"></div>{% endfor %}
+        {% for ph in photos|slice:":2" %}<a class="c-slide" href="{% url 'public:listing_detail' l.pk %}" aria-label="{{ name }}, photo {{ forloop.counter }}, open the listing"{% if not forloop.first %} tabindex="-1"{% endif %}><img src="{{ ph.image_file.url }}" alt="{{ ph.alternative_text }}" loading="lazy" draggable="false"></a>{% endfor %}
       {% else %}
-        <div class="c-slide">{% include "partials/estate_photo.html" %}</div>
-        <div class="c-slide" tabindex="-1">{% include "partials/estate_photo.html" with secondary=True %}</div>
+        <a class="c-slide" href="{% url 'public:listing_detail' l.pk %}" aria-label="{{ name }}, open the listing">{% include "partials/estate_photo.html" %}</a>
+        <a class="c-slide" href="{% url 'public:listing_detail' l.pk %}" aria-label="{{ name }}, second photo, open the listing" tabindex="-1">{% include "partials/estate_photo.html" with secondary=True %}</a>
       {% endif %}
       {% endwith %}
     </div>
