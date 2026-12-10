@@ -35,3 +35,6 @@
 .profile-editor{display:block;width:min(1040px,100%)}
 @media(max-width:900px){.report-toolbar{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}.report-toolbar .r-acts{flex:auto;margin:0;align-items:center;min-width:0}.report-toolbar .r-acts .pbtn{flex:none}}
 @media(max-width:600px){.report-toolbar .r-acts .pbtn{flex:1}}
+/* File inputs keep their filename inside the portrait panel on narrow screens. */
+.profile-editor .pf-port>div:last-child{width:100%}
+.profile-editor input[type="file"]{width:100%}
