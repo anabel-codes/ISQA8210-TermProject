@@ -36,3 +36,23 @@
 .c-dots button::after{content:"";position:absolute;left:2px;right:2px;top:10px;height:4px;border-radius:3px;background:rgba(255,255,255,.55)}
 .c-dots button[aria-current]{width:36px;background:none}
 .c-dots button[aria-current]::after{background:#fff}
+/* Homepage polish: each photograph stays inside its own slider frame. */
+.c-slide{min-width:0;overflow:hidden;border-radius:inherit}
+.card:hover .c-slide img,.card:hover .c-slide svg{transform:none}
+.neighborhood-photo{display:block;position:absolute;inset:0;overflow:hidden}
+.neighborhood-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.neighborhood-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,2,4,.88),transparent 72%)}
+.city:hover .neighborhood-photo img{transform:none}
+.city-view-label{position:absolute;top:16px;left:16px;z-index:1;background:rgba(10,2,4,.7);color:#fff;padding:6px 10px;border-radius:8px;font-size:.75rem}
+.about-art .a1>img,.about-art .a2>img{width:100%;height:100%;display:block;object-fit:cover}
+.about-art.single-photo .a1{width:88%;height:90%}
+.about-without-photos{grid-template-columns:1fr;max-width:900px}
+#about .stamp svg.ring{animation:none}
+#about .feat:hover{transform:none}
+#about .feat{transition:background .2s,border-color .2s}
+#about .feat .fi .ic{width:20px;height:20px}
+.band::before{display:none}
+.stat-hours b{font-size:clamp(1.8rem,3.4vw,3rem);line-height:1.3;letter-spacing:0;white-space:nowrap}
+.office-hours{display:flex;align-items:center;gap:8px;color:var(--muted);margin-top:20px}
+.office-hours .ic{width:18px;height:18px;flex:none}
+@media(max-width:600px){.stat-hours b{font-size:2rem}.city-view-label{top:12px;left:12px}.office-hours{align-items:start}}

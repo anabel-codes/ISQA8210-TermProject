@@ -4,7 +4,8 @@ from django.conf import settings
 
 from siteprofile.models import SiteProfile
 
-PLACEHOLDER = {"email": "office@ckrealestate.example", "demo_email": True, "phone": "[Office phone]", "hours": "[Office hours]"}
+OFFICE_HOURS = "Monday to Friday, 8 am to 4 pm"
+PLACEHOLDER = {"email": "office@ckrealestate.example", "demo_email": True, "phone": "[Office phone]", "hours": OFFICE_HOURS}
 
 
 def site(request):

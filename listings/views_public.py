@@ -11,6 +11,7 @@ from inquiries.forms import InquiryForm
 from reports.models import SearchLog
 
 from .models import Listing, Neighborhood, PriceRange, PropertyType
+from .neighborhood_photos import NEIGHBORHOOD_PHOTOS
 
 BAND = Decimal("50000")
 TYPE_ORDER = ["Ranch", "Tudor", "Split-Entry", "Townhome", "Condominium"]
@@ -56,9 +57,13 @@ def home(request):
     ).order_by("name")
     for h in hoods:
         h.area = HOOD_AREA.get(h.name, "Omaha")
+        h.photo = NEIGHBORHOOD_PHOTOS.get(h.name)
+    # Reuse the prefetched cover photos of distinct active homes in the broker section.
+    recent = list(listings[:12])
+    about_photos = [listing.cover_photo for listing in recent if listing.cover_photo][:2]
     return render(request, "public/home.html", {
         "featured": featured, "local_entries": local_entries,
-        "listings": listings[:12],
+        "listings": recent, "about_photos": about_photos,
         "total": listings.count(),
         "hood_cards": hoods,
         **_search_options(),
@@ -86,7 +91,9 @@ def listing_detail(request, pk):
 def photo_credits(request):
     """Render the stock-photo credits without implying that those homes are active listings."""
     manifest = json.loads((settings.BASE_DIR / "seed/demo_photos/manifest.json").read_text(encoding="utf-8"))
-    return render(request, "public/photo_credits.html", {"demo_photos": manifest["listings"]})
+    return render(request, "public/photo_credits.html", {
+        "demo_photos": manifest["listings"], "neighborhood_photos": NEIGHBORHOOD_PHOTOS.items(),
+    })
 
 
 def listing_list(request):
