@@ -1,7 +1,7 @@
 {# US-16 (listing page) and US-18 (broker profile page): one inquiry form. Needs action, anchor, inquiry_form. #}
 {% load ck %}
 {% if request.GET.inquiry == "sent" %}<p class="inq-note ok" role="status">Thanks. Your message was sent to the office. They will get back to you soon.</p>{% endif %}
-{% if inquiry_failed %}<p class="inq-note bad" role="alert">Your message could not be sent. Please call the office at {{ office.phone }} or email {{ office.email }}.</p>{% endif %}
+{% if inquiry_failed %}<p class="inq-note bad" role="alert">Your message could not be sent. It has been saved for the office to recover. Please call the office at {{ office.phone }} or email {{ office.email }}.</p>{% endif %}
 <form class="form inq" method="post" action="{{ action }}#{{ anchor }}" novalidate>
   {% csrf_token %}
   <div><label for="iqName">Your name</label><input id="iqName" name="name" maxlength="100" autocomplete="name" value="{{ inquiry_form.name.value|default:'' }}"{% if inquiry_form.name.errors %} aria-invalid="true" aria-describedby="iqNameErr"{% endif %}>{% if inquiry_form.name.errors %}<small class="f-err" id="iqNameErr">{{ inquiry_form.name.errors.0 }}</small>{% endif %}</div>

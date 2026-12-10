@@ -3,16 +3,24 @@
 import logging
 
 from django.conf import settings
+from django.contrib import messages
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from accounts.mixins import admin_required
+from reports.audit import record
 from django.core.mail import EmailMessage
 from django.shortcuts import redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from listings.context_processors import office_details
 from listings.views_public import active_listing
 from siteprofile.views import broker_profile
 
 from .forms import InquiryForm
+from .models import FailedInquiry
 
 logger = logging.getLogger("inquiries")
 
@@ -33,28 +41,27 @@ def send_inquiry(data, listing=None, listing_url=""):
         f"New message from the CK Real Estate website.\n\n{about}"
         f"From: {data['name']} <{data['email']}>\n\nMessage:\n{data['message']}\n"
     )
-    EmailMessage(
+    sent = EmailMessage(
         subject=subject.replace("\n", " "),
         body=body,
         from_email=settings.DEFAULT_FROM_EMAIL,
         to=[office_details()["email"]],
         reply_to=[data["email"]],
     ).send(fail_silently=False)
+    if sent != 1:
+        raise RuntimeError("The email backend did not accept the inquiry.")
 
 
 def deliver(form, listing=None, listing_url=""):
-    """Email a valid form to the office. Return False, after logging the whole inquiry, if sending fails.
-
-    Paul confirmed inquiries are never stored, so the server log is the only copy when email is down.
-    """
+    """Send an inquiry; retain its contents privately if delivery fails."""
     try:
         send_inquiry(form.cleaned_data, listing, listing_url)
     except Exception:
-        logger.exception(
-            "Inquiry email failed. Listing %s. From %s <%s>. Message: %s",
-            listing.pk if listing else "none", form.cleaned_data["name"],
-            form.cleaned_data["email"], form.cleaned_data["message"],
+        inquiry = FailedInquiry.objects.create(
+            **form.cleaned_data, listing=listing, listing_url=listing_url,
         )
+        # Do not put visitor names, addresses or message contents in server logs.
+        logger.error("Inquiry email failed; saved recovery record %s.", inquiry.pk)
         return False
     return True
 
@@ -87,3 +94,38 @@ def general_inquiry(request):
             return redirect(f"{reverse('public:about')}?inquiry=sent#write")
         failed = True
     return broker_profile(request, {"inquiry_form": form, "inquiry_failed": failed})
+
+
+@admin_required
+@require_GET
+def failed_inquiries(request):
+    """Show retained inquiries only to administrators, with bounded pagination."""
+    rows = FailedInquiry.objects.select_related("listing", "resent_by")
+    return render(request, "manage/failed_inquiries.html", {
+        "nav": "inquiries", "page": Paginator(rows, 20).get_page(request.GET.get("page")),
+    })
+
+
+@admin_required
+@require_POST
+def retry_inquiry(request, pk):
+    """Resend one pending inquiry once; keep its recovery record and audit receipt."""
+    with transaction.atomic():
+        inquiry = get_object_or_404(FailedInquiry.objects.select_for_update().select_related("listing"), pk=pk)
+        if inquiry.sent_at:
+            messages.info(request, "This inquiry has already been resent.")
+        else:
+            try:
+                send_inquiry({"name": inquiry.name, "email": inquiry.email, "message": inquiry.message},
+                             inquiry.listing, inquiry.listing_url)
+            except Exception:
+                logger.error("Inquiry retry failed for recovery record %s.", inquiry.pk)
+                messages.error(request, "Email is still unavailable. The inquiry is kept here for recovery.")
+            else:
+                inquiry.sent_at = timezone.now()
+                inquiry.resent_by = request.user
+                inquiry.save(update_fields=["sent_at", "resent_by"])
+                record(request.user, "inquiry_resent", "FailedInquiry", inquiry.pk,
+                       "Resent a retained inquiry to the office.")
+                messages.success(request, "Inquiry resent to the office.")
+    return redirect("inquiries:failed")

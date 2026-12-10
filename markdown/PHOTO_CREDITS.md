@@ -59,3 +59,5 @@ The four sample listings made by `python manage.py seed_demo_listings` each have
 | 11540 Oakmont Circle | 4, floor plan | [Ernest Geldart, The Metropolitan Museum of Art, via Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bungalow_drawing_--_Floor_Plan_MET_DP804276.jpg) | CC0 1.0 |
 
 Unsplash photographs use the [Unsplash License](https://unsplash.com/license). The floor plans marked CC BY-SA need the author's name, a link to the source and the license kept with any public copy, and any adapted copy must keep the same license. The seed folder holds `manifest.json` (the full list with alt text) and `download.py`, which fetches the files on your own computer.
+
+I verified and downloaded all 16 demo assets on December 9. The JPEGs are included in `seed/demo_photos/` with their manifest so a test deployment can use them without external downloads. The public photo-credits page lists their authors, source links and licenses. The interiors and plans are illustrative and may show different buildings.

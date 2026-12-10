@@ -1,6 +1,8 @@
 """Public pages. Every query uses Listing.active (is_active=True)."""
 
 from decimal import Decimal
+import json
+from django.conf import settings
 
 from django.db.models import Count, Q
 from django.shortcuts import render
@@ -80,7 +82,8 @@ def listing_detail(request, pk):
 
 def photo_credits(request):
     """Render the stock-photo credits without implying that those homes are active listings."""
-    return render(request, "public/photo_credits.html")
+    manifest = json.loads((settings.BASE_DIR / "seed/demo_photos/manifest.json").read_text(encoding="utf-8"))
+    return render(request, "public/photo_credits.html", {"demo_photos": manifest["listings"]})
 
 
 def listing_list(request):

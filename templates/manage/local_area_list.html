@@ -1,0 +1,101 @@
+{% extends "base_admin.html" %}
+{% load ck %}
+
+{% block title %}Local Area{% endblock %}
+{% block heading %}Local Area{% endblock %}
+{% block subheading %}
+Manage categories and entries displayed on the public Local Area page.
+{% endblock %}
+
+{% block content %}
+
+<section class="card c-table pg-card">
+    <div class="tbl-top">
+        <div>
+            <strong>Local Area Entries</strong>
+        </div>
+        <a class="pbtn acc"
+           href="{% url 'localarea:add' %}">
+            {% icon 'plus' %}
+            Add Entry
+        </a>
+    </div>
+    <div class="tbl-wrap">
+        <table class="tbl">
+            <thead>
+            <tr>
+                <th>Category</th>
+                <th>Title</th>
+                <th>Link</th>
+                <th>Active</th>
+                <th>Editor</th>
+                <th>Last Updated</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for entry in entries %}
+                <tr>
+                    <td>{{ entry.category.name }}</td>
+                    <td>
+                        <strong>{{ entry.title }}</strong>
+                        <br>
+                        <small>{{ entry.description|truncatechars:80 }}</small>
+                    </td>
+                    <td>
+                        {% if entry.web_link %}
+                            <a href="{{ entry.web_link }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                View Link
+                            </a>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if entry.is_active %}
+                            Yes{% else %}
+                            No{% endif %}
+                    </td>
+                    <td>
+                        {{ entry.editor }}
+                    </td>
+                    <td>
+                        {{ entry.date_updated }}
+                    </td>
+                    <td>
+                        <a class="pbtn ghost"
+                           href="{% url 'localarea:edit' entry.pk %}">
+                            Edit
+                        </a>
+                        <form method="post"
+                              action="{% url 'localarea:delete_entry' entry.pk %}"
+                              style="display:inline;">
+                            {% csrf_token %}
+                            <button
+                                type="submit"
+                                class="pbtn ghost"
+                                onclick="return confirm('WARNING: This will permanently delete this Local Area entry. This action cannot be undone. Continue?');">
+                                Remove
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr class="empty-row">
+                    <td colspan="7">
+                        No local area entries found.
+                        <a href="{% url 'localarea:add' %}">
+                            Add the first one
+                        </a>.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

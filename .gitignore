@@ -30,5 +30,4 @@ designs/template2/
 docs/sprint2/
 docs/sprint3/
 
-# Demo listing photos (download with seed/demo_photos/download.py)
-seed/demo_photos/*.jpg
+# Demo photos are versioned with source/license information in their manifest.

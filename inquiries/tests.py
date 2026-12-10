@@ -76,7 +76,8 @@ class ListingInquiryTests(TestCase):
                 response = self.client.post(self.url, self.good)
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "could not be sent")
-        self.assertIn("Is the house still available", logs.output[0])
+        self.assertIn("saved recovery record", logs.output[0])
+        self.assertNotIn("Is the house still available", logs.output[0])
 
     def test_office_address_follows_the_setting_when_no_profile_exists(self):
         with self.settings(OFFICE_EMAIL="front@ckrealestate.com"):
@@ -125,7 +126,8 @@ class GeneralInquiryTests(TestCase):
                 response = self.client.post(self.url, self.good)
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "could not be sent")
-        self.assertIn("Do you work in Papillion?", logs.output[0])
+        self.assertIn("saved recovery record", logs.output[0])
+        self.assertNotIn("Do you work in Papillion?", logs.output[0])
 
     def test_only_post_is_accepted(self):
         self.assertEqual(self.client.get(self.url).status_code, 405)

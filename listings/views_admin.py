@@ -7,7 +7,7 @@ from django.db.models import Count, Q
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 from accounts.mixins import admin_required
 from reports.audit import record
@@ -326,3 +326,50 @@ def listing_photos(request, pk):
         "listing": listing, "photo_form": photo_form, "existing": {p.display_order: p for p in existing},
         "nav": "listings",
     })
+
+
+@admin_required
+@require_POST
+def set_featured(request, pk):
+    """Atomically feature one Available home and audit every changed listing."""
+    with transaction.atomic():
+        # Lock in a consistent order so simultaneous administrator requests cannot
+        # clear a newer selection. The database also enforces one featured home.
+        list(Listing.objects.select_for_update().order_by("pk").values_list("pk", flat=True))
+        listing = get_object_or_404(
+            Listing.objects.filter(is_active=True, current_status__name=ListingStatus.AVAILABLE), pk=pk,
+        )
+        if listing.is_featured:
+            messages.info(request, "This home is already featured.")
+        else:
+            for previous in Listing.objects.filter(is_featured=True):
+                previous.is_featured = False
+                previous.last_modified_by = request.user
+                previous.save(update_fields=["is_featured", "last_modified_by", "date_updated"])
+                record(request.user, "featured_removed", "Listing", previous.pk,
+                       f"Replaced {previous.street_address} as the featured home.")
+            listing.is_featured = True
+            listing.last_modified_by = request.user
+            listing.save(update_fields=["is_featured", "last_modified_by", "date_updated"])
+            record(request.user, "featured_set", "Listing", listing.pk,
+                   f"Selected {listing.street_address} as the featured home.")
+            messages.success(request, f"{listing.street_address} is now the featured home.")
+    return redirect("listings_admin:list")
+
+
+@admin_required
+@require_POST
+def remove_featured(request, pk):
+    """Remove the selected home through a protected POST and record the actor."""
+    with transaction.atomic():
+        listing = get_object_or_404(Listing.objects.select_for_update(), pk=pk)
+        if listing.is_featured:
+            listing.is_featured = False
+            listing.last_modified_by = request.user
+            listing.save(update_fields=["is_featured", "last_modified_by", "date_updated"])
+            record(request.user, "featured_removed", "Listing", listing.pk,
+                   f"Removed {listing.street_address} as the featured home.")
+            messages.success(request, "The home is no longer featured.")
+        else:
+            messages.info(request, "This home is not featured.")
+    return redirect("listings_admin:list")

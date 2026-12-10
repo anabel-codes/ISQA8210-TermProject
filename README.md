@@ -23,22 +23,22 @@ The administrator accounts are shared privately. Ask the team if you need one. N
 | Sprint 2 stretch | US-05 Browse all listings | Review / Test. Photo uploads depend on US-04; the course test record and project-site performance check remain open |
 | Sprint 2 fixes | Editable City, map pin and database coordinates removed, dashboard removed | Merged and deployed to gigson2 after a verified database backup. Editable City and direct login verified; final Add Listing browser save remains open |
 | Sprint 3 integration | Listing details, filters, photos, price/status changes, reactivation, activity history and broker profile | Merged to main at `6787719` and deployed to gigson2; 183 hosted tests pass. Final photo-upload browser verification remains open |
-| Sprint 3 navigation | US-14 Site menu | About the Broker opens the profile page. Local Area still depends on US-23 |
-| Remaining Sprint 3 work | Featured selection (US-15), inquiry forms, monthly search report and Local Area | Acceptance and deployment remain open; see Trello for ownership |
+| Sprint 3 navigation | US-14 Site menu | Home, Listings, About the Broker and Local Area are connected on desktop and phone in this branch |
+| December 9 local release | Protected featured selection, inquiries and recovery, monthly report, Local Area and real demonstration photos | Integrated locally. Hosted acceptance and production deployment remain open |
 
-I updated this status on December 7, 2026. The final submission and presentation to Paul are Friday, December 11. Ethan is the Sprint 3 Scrum Master and owns production deployment to `ejvincent10` after I test the merged changes on gigson2.
+I updated this status on December 9, 2026. The final submission and presentation to Paul are Friday, December 11. I handle review, pull requests, merging and testing on gigson2. Ethan is the Sprint 3 Scrum Master and deploys the verified release to `ejvincent10`. The [December release notes](markdown/SPRINT3_RELEASE.md) record the current scope and validation; they supersede the older blueprint notes about maps and email-only inquiries.
 
 ## What this integration includes
 
-Visitors can browse active listings and open a details page with the address, price, status, description, features, home type, neighborhood and stored photographs. The landing page displays the selected active featured home when one exists. Administrator selection of that home still depends on US-15. Existing listings without photos use labeled stock images.
+Visitors can browse active listings and open a details page with the address, price, status, description, features, home type, neighborhood and stored photographs. The landing page displays the selected active featured home when one exists. Administrators can select one active, Available home through a protected POST form. Each changed featured flag is recorded in the activity log. Existing listings without photos use labeled stock images.
 
-The shared menu includes Home, Listings, About the Broker and the broker's name. About the Broker now opens Gage's profile page. Visitors can filter by neighborhood, home type and $50,000 price range. A submitted Show homes search with a valid filter records a completed search. Local Area remains open. The site has phone layouts and light and dark themes.
+The shared menu includes Home, Listings, About the Broker, Local Area and the broker's name. About the Broker now opens Gage's profile page. Visitors can filter by neighborhood, home type and $50,000 price range. A submitted Show homes search with a valid filter records a completed search. Cole's Local Area page and editor are included. The site has phone layouts and light and dark themes.
 
 Carlos and Janet land on All listings after login. The Add Listing form accepts an editable city, so a home can be listed in Millard or Papillion. Publishing now requires exactly four JPEG or PNG photographs, each at most 5 MB, with a description for each. The server fully decodes the images before saving, resizes them to a maximum long side of 1600 pixels, and removes new files if the database transaction fails. The Photos page replaces all four together and retains the previous set if replacement fails.
 
 Anabel's changes let administrators update a price or status, record a sale date, hide a Sold listing and reactivate it. Activity history records who made each change. Gage's profile editor supplies the public About the Broker page. I preserved both contributors' commits while resolving the shared routes, forms, menus and scripts.
 
-The office address is still undecided. `office@ckrealestate.example` is a demo address and cannot receive email. Inquiry-form work remains separate from this integration while the team resolves the difference between Trello's failed-inquiry retention requirement and the blueprint's email-only design. Real email delivery remains unverified.
+The project office inbox is `ckestate.b@gmail.com`. The listing and broker-profile forms email the office with the visitor's address as Reply-To. At my request on December 9, failed deliveries are saved for administrators to review and resend at `/manage/inquiries/`; successful first deliveries are not retained. Visitor messages are excluded from server logs. Real Gmail delivery still needs private credential setup and an inbox check.
 
 ## Screenshots
 
@@ -72,7 +72,7 @@ listings/      listings, lookup tables, admin and public pages
 reports/       activity log and search log
 siteprofile/   broker profile (Sprint 3)
 localarea/     local area page (Sprint 3)
-inquiries/     email-only inquiry forms (Sprint 3)
+inquiries/     inquiry forms and failed-delivery recovery (Sprint 3)
 templates/     page templates
 static/        CSS, JavaScript, images and vendor libraries
 prototype/     clickable HTML design reference
@@ -150,7 +150,7 @@ The `.env` file, `seed/admins.json`, `db.sqlite3` and uploaded media are never c
 
 ## Email setup (Gmail)
 
-The inquiry forms (US-16 and US-18) send mail through Gmail. PythonAnywhere free accounts can reach only Gmail's SMTP servers, so Gmail is the free option that works on our hosting.
+The inquiry forms (US-16 and US-18) use the project Gmail account for outgoing mail. Configure each environment separately; the local and hosted settings are not committed.
 
 1. Create a Gmail account used only for this project, for example one named for CK Real Estate. Turn on 2-Step Verification for it.
 2. At myaccount.google.com/apppasswords, create an app password named "CK Real Estate". Google shows a 16-character code once. Do not use the normal account password in the settings.
@@ -168,7 +168,7 @@ OFFICE_EMAIL=the-project-account@gmail.com
 
 4. Check it from the server console with `python manage.py sendtestemail the-project-account@gmail.com`, then send a message from a listing page and open the Gmail inbox to confirm it arrived.
 
-The professor can sign in to the same Gmail account to see every inquiry. Each message uses the visitor's address as Reply-To, so replying goes to the visitor. Keep the app password out of GitHub. If Gmail refuses the connection, the form still tells the visitor to call or email the office, and the full message is written to the server log.
+I created a private setup command, `python manage.py configure_gmail --address ckestate.b@gmail.com`, that asks for the app password without displaying it and updates only the ignored `.env` file and office email. Reload the app afterward. Google requires 2-Step Verification to create an [app password](https://support.google.com/accounts/answer/185833). Keep both Gmail credentials out of GitHub and shared documents. Each inquiry uses the visitor's address as Reply-To. If sending fails, the visitor sees an explanation and an administrator can recover the saved message. Resending requires administrator access, CSRF protection and a themed confirmation, and records who resent it.
 
 ## Tests
 
@@ -180,9 +180,11 @@ python manage.py test
 python manage.py makemigrations --check --dry-run
 ```
 
-I ran all 183 Django tests locally and on gigson2; all passed. The hosted run took 97.948 seconds. All 12 local JavaScript tests and seven deployment-helper tests also passed; the helper tests passed on gigson2 as well. Django's configuration check was clean and the migration check found no missing migrations. The integration includes the existing migrations from the reviewed branches.
+I ran all 241 Django tests for the December 9 local release; all passed in 32.141 seconds. All 12 JavaScript tests and seven deployment-helper tests passed. Django's check was clean and no uncreated migrations were detected. The previous gigson2 release passed 183 tests in 97.948 seconds; that result does not establish acceptance of this new release. Hosted checks for the December 9 changes remain pending.
 
-The tests cover login and logout, listing validation and ownership, photo count/type/size validation, image resizing, damaged JPEG rejection and rollback cleanup, public visibility, filters and completed-search logging, price/status changes, reactivation, audit history and broker-profile editing. In Chrome, I checked the missing-photo errors, price changes, Sold status and date, hide/reactivate confirmations, the resulting public listing and activity history, and the public broker profile. Browser file uploads remain pending the Chrome extension's file-access setting. The server upload and rollback tests pass.
+The tests cover login and logout, listing validation and ownership, photo count/type/size validation, image resizing, damaged JPEG rejection and rollback cleanup, public visibility, filters and completed-search logging, price/status changes, reactivation, audit history and broker-profile editing. In Chrome, I checked the missing-photo errors, price changes, Sold status and date, hide/reactivate confirmations, the resulting public listing and activity history, and the public broker profile. For the December 9 release, I also checked the mobile Local Area link, featured-property cancel/confirm actions, the monthly report page and real public listing photos in Chrome. The successful four-file browser upload and Gmail inbox receipt remain pending. The server upload and rollback tests pass.
+
+The December 9 release adds regression coverage for featured-property authorization, POST/CSRF enforcement, rollback, navigation and failed-inquiry recovery. Its current results and remaining hosted checks are in the [release notes](markdown/SPRINT3_RELEASE.md).
 
 Run JavaScript tests with `node --test tests/*.test.cjs` and deployment-helper tests with `python -m unittest discover -s deploy -p "test_*.py"`. I kept browser screenshots and course-template test records local in `docs/sprint3/`, as requested. Hosted results are recorded separately in the [verification report](markdown/SPRINT3_VERIFICATION.md); a local pass does not establish hosted or production acceptance.
 
@@ -190,7 +192,7 @@ Every new story comes with its own tests, and all of the tests must pass before 
 
 ## Deployment
 
-Ethan deploys to the live site, and he deploys from `main` only. New work is tried on the testing site first.
+I review and merge changes and test the release on gigson2. Ethan deploys the verified `main` release to the live site. The new `inquiries/0001_initial` migration adds failed-inquiry recovery storage, so both database and media must be backed up before deployment.
 
 On the server, an update looks like this:
 
@@ -220,9 +222,9 @@ A story is done when its tests pass, it matches the mockup, it works on a phone,
 | Member | Contribution |
 | --- | --- |
 | Gage Heithold | Scrum Master (Sprint 2), Gantt chart, contact with the product owner and broker-profile editor/page (US-17) |
-| Twumasi Adomako | Frontend and interface design, prototype and mockups, Kanban board, US-01 to US-03 build, Sprint 2 corrections, US-05, US-06, US-12, US-13 and US-14 integration, photo-upload validation and branch review/merge |
+| Twumasi Adomako | Frontend and interface design, prototype and mockups, Kanban board, US-01 to US-03 build, Sprint 2 corrections, US-05, US-06, US-12, US-13 and US-14 integration, photo-upload validation, inquiries/recovery and monthly-report integration, security fixes, branch review/merge and gigson2 testing |
 | Ethan Vincent | Scrum Master for Sprint 3, sprint administration and final deployment to PythonAnywhere; product backlog and first live listings |
-| Cole Beiermann | Data model and SQL |
+| Cole Beiermann | Data model and SQL; home-type/neighborhood filtering, Local Area page/editor and featured-property implementation |
 | Anabel Diaz | Repository owner and cost-benefit analysis; assigned US-07 Update a Listing's Status, US-08 Update a Listing's Price, US-09 Deactivate a Sold Listing, US-19 Reactivate a Previously Deactivated Listing and US-20 Record Which Administrator Made Each Change for Sprint 3 |
 | Jake Madison | User descriptions and user stories (Sprint 0) |
 

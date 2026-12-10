@@ -45,11 +45,21 @@
       {% for l in page %}
         <tr>
           <td class="ck"><input type="checkbox" class="rck" aria-label="Select {{ l.street_address }}"></td>
-          <td><div class="prop"><span class="thumb" data-thumb="{{ l|thumb_seed }}"></span><span><b>{{ l.street_address }}</b><small>{{ l.neighborhood }}, {{ l.city }}, {{ l.state }} {{ l.zip_code }}</small><a href="{% url 'reports:activity' %}?listing={{ l.pk }}" aria-label="Activity for {{ l.street_address }}">History</a> <a href="{% url 'listings_admin:photos' l.pk %}" aria-label="Photos for {{ l.street_address }}">Photos</a></span></div></td>
+          <td><div class="prop">{% with cover=l.cover_photo %}{% if cover %}<span class="thumb"><img src="{{ cover.image_file.url }}" alt="{{ cover.alternative_text }}" loading="lazy" style="width:100%;height:100%;object-fit:cover"></span>{% else %}<span class="thumb" data-thumb="{{ l|thumb_seed }}"></span>{% endif %}{% endwith %}<span><b>{{ l.street_address }}</b><small>{{ l.neighborhood }}, {{ l.city }}, {{ l.state }} {{ l.zip_code }}</small><a href="{% url 'reports:activity' %}?listing={{ l.pk }}" aria-label="Activity for {{ l.street_address }}">History</a> <a href="{% url 'listings_admin:photos' l.pk %}" aria-label="Photos for {{ l.street_address }}">Photos</a></span></div></td>
           <td>{{ l.property_type }}</td>
           <td class="price">{{ l.price|money }}{% if l.is_active %}<br><a href="{% url 'listings_admin:price' l.pk %}" aria-label="Change price for {{ l.street_address }}">Change price</a>{% endif %}</td>
           <td><span class="st {{ l.current_status|status_class }}">{{ l.current_status }}</span>{% if l.is_active %}<br><a href="{% url 'listings_admin:status' l.pk %}" aria-label="Change status for {{ l.street_address }}">Change status</a>{% if l.current_status.name == "Sold" %}<br><a href="{% url 'listings_admin:hide' l.pk %}" aria-label="Hide {{ l.street_address }} from public site">Hide from public site</a>{% endif %}{% else %}<br><a href="{% url 'listings_admin:reactivate' l.pk %}" aria-label="Show {{ l.street_address }} again">Show again</a>{% endif %}</td>
-          <td class="cn">{% if l.is_featured %}<span class="star-btn" aria-label="Featured" title="The featured home" aria-pressed="true">{% icon 'star' %}</span>{% else %}<span class="muted-cell" aria-label="Not featured">–</span>{% endif %}</td>
+          <td class="cn">
+            {% if l.is_featured %}
+              <form method="post" action="{% url 'listings_admin:remove_featured' l.pk %}" data-feature-confirm="remove">
+                {% csrf_token %}<button type="submit" class="pbtn sm danger" aria-label="Remove featured home {{ l.street_address }}">{% icon 'star' %}Remove featured</button>
+              </form>
+            {% elif l.is_active and l.current_status.name == "Available" %}
+              <form method="post" action="{% url 'listings_admin:set_featured' l.pk %}" data-feature-confirm="set">
+                {% csrf_token %}<button type="submit" class="pbtn sm" aria-label="Feature {{ l.street_address }}">{% icon 'star' %}Make featured</button>
+              </form>
+            {% else %}<span class="muted">—</span>{% endif %}
+        </td>
           <td><span class="who"><span class="av sm{% if l.last_modified_by.username == 'janet' %} j{% endif %}">{{ l.last_modified_by|initials }}</span><span>{{ l.last_modified_by.first_name|default:l.last_modified_by.username|capfirst }}<small class="sub">{{ l.date_updated|naturaltime|capfirst }}</small></span></span></td>
         </tr>
       {% empty %}

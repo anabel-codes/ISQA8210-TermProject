@@ -28,6 +28,10 @@
       <a class="sb-a{% if nav == 'add' %} on{% endif %}" href="{% url 'listings_admin:create' %}" data-tip="Add listing"{% if nav == 'add' %} aria-current="page"{% endif %}><span class="ib">{% icon 'plus' %}</span><span class="sb-lbl">Add listing</span></a>
       <a class="sb-a{% if nav == 'activity' %} on{% endif %}" href="{% url 'reports:activity' %}" data-tip="Activity"{% if nav == 'activity' %} aria-current="page"{% endif %}><span class="ib">{% icon 'clock' %}</span><span class="sb-lbl">Activity</span></a>
       <a class="sb-a{% if nav == 'searches' %} on{% endif %}" href="{% url 'reports:searches' %}" data-tip="Search report"{% if nav == 'searches' %} aria-current="page"{% endif %}><span class="ib">{% icon 'search' %}</span><span class="sb-lbl">Search report</span></a>
+      <div class="sb-grp">Local Area</div>
+      <a class="sb-a{% if nav == 'local_area' %} on{% endif %}" href="{% url 'localarea:list' %}" data-tip="Local Area"{% if nav == 'local_area' %} aria-current="page"{% endif %}><span class="ib">{% icon 'map' %}</span><span class="sb-lbl">Local Area</span></a>
+      <a class="sb-a{% if nav == 'local_area_add' %} on{% endif %}" href="{% url 'localarea:add' %}" data-tip="Add Local Area Entry"{% if nav == 'local_area_add' %} aria-current="page"{% endif %}><span class="ib">{% icon 'plus' %}</span><span class="sb-lbl">Add Entry</span></a>
+      <a class="sb-a{% if nav == 'inquiries' %} on{% endif %}" href="{% url 'inquiries:failed' %}" data-tip="Inquiry recovery"{% if nav == 'inquiries' %} aria-current="page"{% endif %}><span class="ib">{% icon 'mail' %}</span><span class="sb-lbl">Inquiry recovery</span></a>
       <div class="sb-grp">Site</div>
       <a class="sb-a{% if nav == 'profile' %} on{% endif %}" href="{% url 'listings_admin:profile' %}" data-tip="Profile"{% if nav == 'profile' %} aria-current="page"{% endif %}><span class="ib">{% icon 'idcard' %}</span><span class="sb-lbl">Profile</span></a>
     </nav>
@@ -62,6 +66,6 @@
 <script src="{% static 'js/admin-feedback.js' %}?v=20261121-timers" defer></script>
 <script src="{% static 'vendor/tom-select.complete.min.js' %}" defer></script>
 {% block vendor_js %}{% endblock %}
-<script src="{% static 'js/admin.js' %}?v=20261207-report" defer></script>
+<script src="{% static 'js/admin.js' %}?v=20261209-featured" defer></script>
 </body>
 </html>

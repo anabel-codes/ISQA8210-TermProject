@@ -1,4 +1,4 @@
-"""US-16 and US-18: the visitor inquiry form. Inquiries are emailed, never stored (decision D9)."""
+"""US-16 and US-18: the visitor inquiry form. Failed email deliveries are retained for administrator recovery."""
 
 from django import forms
 
