@@ -163,11 +163,25 @@ class ListingPhotoTests(TestCase):
         self.assertEqual(self.listing.photos.count(), 4)
         self.assertEqual(self.listing.photos.get(display_order=1).pk, first.pk)
 
-    def test_replacement_still_requires_a_description(self):
+    def test_replacing_a_file_with_a_blank_description_keeps_the_saved_description(self):
         self.client.post(self.url, four("old"))
+        before = self.listing.photos.get(display_order=2)
+        response = self.client.post(self.url, {
+            "photo_2": picture(size=(400, 300)), "alt_2": "  ",
+        })
+        self.assertRedirects(response, reverse("listings_admin:list"))
+        after = self.listing.photos.get(display_order=2)
+        self.assertNotEqual(after.image_file.name, before.image_file.name)
+        self.assertEqual(after.alternative_text, before.alternative_text)
+        self.assertEqual(self.listing.photos.count(), 4)
+
+    def test_replacement_requires_a_description_if_none_is_saved(self):
+        self.client.post(self.url, four("old"))
+        self.listing.photos.filter(display_order=2).update(alternative_text="")
+        before = self.listing.photos.get(display_order=2)
         response = self.client.post(self.url, {"photo_2": picture(size=(400, 300))})
         self.assertContains(response, "Describe photo 2")
-        self.assertEqual(self.listing.photos.get(display_order=2).alternative_text, "oldView 2")
+        self.assertEqual(self.listing.photos.get(display_order=2).image_file.name, before.image_file.name)
 
     def test_truncated_jpeg_is_a_field_error_and_keeps_existing_files(self):
         self.client.post(self.url, four("old"))

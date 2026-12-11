@@ -509,7 +509,7 @@ $$('.photo-slot input[type="file"]').forEach(input => input.addEventListener('ch
   if (!preview) { preview = document.createElement('img'); preview.dataset.photoPreview = ''; preview.width = 120; preview.className = 'photo-cur'; input.after(preview); }
   if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
   const file = input.files[0];
-  if (input.hasAttribute('data-optional-replacement')) slot.querySelector('textarea').required = Boolean(file);
+  if (input.hasAttribute('data-requires-description')) slot.querySelector('textarea').required = Boolean(file);
   preview.hidden = !file || !['image/jpeg','image/png'].includes(file.type) || file.size > 5 * 1024 * 1024;
   if (!preview.hidden) { preview.src = URL.createObjectURL(file); preview.dataset.objectUrl = preview.src; preview.alt = 'Selected photo preview'; }
 }));

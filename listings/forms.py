@@ -258,15 +258,15 @@ class ListingPriceForm(forms.Form):
 class PhotoSetForm(forms.Form):
     """US-04: four photos in display order, each with a short description (alt text).
 
-    Existing slots can keep their stored photos. Empty slots need an upload.
+    Existing slots can keep their stored photo or description. Empty slots need an upload.
     """
 
     SLOTS = (1, 2, 3, 4)
 
-    def __init__(self, *args, require_all=True, existing_slots=(), **kwargs):
+    def __init__(self, *args, require_all=True, existing_descriptions=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.require_all = require_all
-        self.existing_slots = set(existing_slots)
+        self.existing_descriptions = existing_descriptions or {}
         for n in self.SLOTS:
             self.fields[f"photo_{n}"] = forms.FileField(required=False, label=f"Photo {n}")
             self.fields[f"alt_{n}"] = forms.CharField(
@@ -303,10 +303,15 @@ class PhotoSetForm(forms.Form):
         for n in self.SLOTS:
             if f"photo_{n}" in self.errors:
                 continue
-            if n not in sent and n not in self.existing_slots:
+            alt_key = f"alt_{n}"
+            if n not in sent and n not in self.existing_descriptions:
                 self.add_error(f"photo_{n}", f"Choose a JPEG or PNG for photo {n}. All four photos are needed.")
-            elif n in sent and not cleaned.get(f"alt_{n}"):
-                self.add_error(f"alt_{n}", f"Describe photo {n} in a few words, for example 'Front of the house'.")
+            elif n in sent and alt_key not in self.errors and not cleaned.get(alt_key):
+                saved = self.existing_descriptions.get(n, "")
+                if saved.strip():
+                    cleaned[alt_key] = saved
+                else:
+                    self.add_error(alt_key, f"Describe photo {n} in a few words, for example 'Front of the house'.")
         return cleaned
 
     def has_photos(self):
