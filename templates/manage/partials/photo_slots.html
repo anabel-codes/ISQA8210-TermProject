@@ -12,10 +12,10 @@
       <figcaption class="muted">{{ cur.alternative_text }}</figcaption>
     </figure>
     {% endif %}
-    <input id="photo{{ s.n }}" name="photo_{{ s.n }}" type="file" accept="image/jpeg,image/png"{% if cur %} data-optional-replacement{% else %} required{% endif %}>
+    <input id="photo{{ s.n }}" name="photo_{{ s.n }}" type="file" accept="image/jpeg,image/png"{% if cur %} data-optional-replacement{% if not cur.alternative_text.strip %} data-requires-description{% endif %}{% else %} required{% endif %}>
     {% include "partials/afield.html" with field=s.photo %}
     <label for="alt{{ s.n }}">{% if cur %}New photo description{% else %}Photo description{% endif %}<span class="sr"> for photo {{ s.n }}</span></label>
-    <textarea id="alt{{ s.n }}" name="alt_{{ s.n }}" rows="3" maxlength="150" placeholder="For example, Front of the house"{% if not cur %} required{% endif %}{% if s.alt.errors %} aria-invalid="true" aria-describedby="{{ s.alt.auto_id }}Err"{% endif %}>{{ s.alt.value|default:'' }}</textarea>
+    <textarea id="alt{{ s.n }}" name="alt_{{ s.n }}" rows="3" maxlength="150" placeholder="{% if cur.alternative_text.strip %}Leave blank to keep the saved description{% else %}For example, Front of the house{% endif %}"{% if not cur %} required{% endif %}{% if s.alt.errors %} aria-invalid="true" aria-describedby="{{ s.alt.auto_id }}Err"{% endif %}>{{ s.alt.value|default:'' }}</textarea>
     {% include "partials/afield.html" with field=s.alt %}
     {% endwith %}
   </div>

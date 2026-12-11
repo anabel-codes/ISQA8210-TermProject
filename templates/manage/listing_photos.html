@@ -5,7 +5,7 @@
 {% block subheading %}{{ listing.street_address }}{% endblock %}
 {% block content %}
 <section class="card fs">
-  <p>Choose a new photo and add a description for each slot you want to update. Leave a file field empty to keep its current photo. JPEG or PNG, up to 5 MB each.</p>
+  <p>Choose a new file for each slot you want to update. Leave the description blank to keep the saved one. JPEG or PNG, up to 5 MB each.</p>
   <form method="post" enctype="multipart/form-data" data-photo-replace novalidate>
     {% csrf_token %}
     {% include "manage/partials/photo_slots.html" with editing_photos=True %}

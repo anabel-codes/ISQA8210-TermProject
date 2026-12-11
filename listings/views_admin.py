@@ -324,7 +324,7 @@ def save_photo_set(listing, photo_form, new_files):
     for n, image in prepared.items():
         photo = ListingPhoto(
             listing=listing, display_order=n,
-            alternative_text=photo_form.cleaned_data[f"alt_{n}"].strip(),
+            alternative_text=photo_form.cleaned_data[f"alt_{n}"],
         )
         photo.image_file.save(f"listing-{listing.pk}-photo-{n}.jpg", image, save=False)
         new_files.append((photo.image_file.storage, photo.image_file.name))
@@ -341,7 +341,9 @@ def listing_photos(request, pk):
         with photos.photo_transaction() as new_files:
             listing = get_object_or_404(Listing.objects.select_for_update(), pk=pk)
             existing = {p.display_order: p for p in listing.photos.all() if p.image_file}
-            photo_form = PhotoSetForm(request.POST, request.FILES, existing_slots=existing)
+            photo_form = PhotoSetForm(request.POST, request.FILES, existing_descriptions={
+                slot: photo.alternative_text for slot, photo in existing.items()
+            })
             if photo_form.is_valid():
                 saved = save_photo_set(listing, photo_form, new_files)
                 if saved:
@@ -358,7 +360,7 @@ def listing_photos(request, pk):
     else:
         listing = get_object_or_404(Listing, pk=pk)
         existing = {p.display_order: p for p in listing.photos.all() if p.image_file}
-        photo_form = PhotoSetForm(existing_slots=existing)
+        photo_form = PhotoSetForm()
     return render(request, "manage/listing_photos.html", {
         "listing": listing, "photo_form": photo_form, "existing": existing,
         "nav": "listings",
