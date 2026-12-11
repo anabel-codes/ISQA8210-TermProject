@@ -6,7 +6,7 @@
   const title = dialog.querySelector('#listingDialogTitle');
   const feedback = dialog.querySelector('[data-dialog-feedback]');
   const content = dialog.querySelector('[data-dialog-content]');
-  let trigger, controller, saving = false;
+  let trigger, controller, statusForm, saving = false;
 
   function showFeedback(message) {
     feedback.textContent = message;
@@ -18,11 +18,20 @@
     if (signal.aborted) return;
     const fragment = page.querySelector('[data-listing-content]');
     if (!fragment) throw new Error('Listing content missing');
+    statusForm?.destroy();
     content.replaceChildren(fragment);
+    statusForm = window.initListingStatusForm?.(content);
     showFeedback('');
     window.initListingPricePreview?.(content);
-    if (response.status === 422) {
+    const invalid = response.status === 422;
+    if (invalid) {
       showFeedback('Check the marked fields and try again.');
+    }
+    if (statusForm && invalid) {
+      statusForm.focusError();
+    } else if (statusForm) {
+      dialog.querySelector('[data-dialog-close]').focus();
+    } else if (invalid) {
       content.querySelector('[aria-invalid="true"]')?.focus();
     } else {
       content.querySelector('form input:not([type="hidden"]), form select')?.focus();
@@ -57,6 +66,8 @@
   dialog.addEventListener('cancel', event => { if (saving) event.preventDefault(); });
   dialog.addEventListener('close', () => {
     controller?.abort();
+    statusForm?.destroy();
+    statusForm = undefined;
     if (trigger?.isConnected) trigger.focus();
     else document.querySelector('#lSearch')?.focus();
   });

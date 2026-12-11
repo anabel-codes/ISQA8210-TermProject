@@ -1,14 +1,14 @@
 {% extends "base_admin.html" %}
 {% load ck %}
-{% block title %}Replace photos{% endblock %}
-{% block heading %}Replace photos{% endblock %}
+{% block title %}Update photos{% endblock %}
+{% block heading %}Update photos{% endblock %}
 {% block subheading %}{{ listing.street_address }}{% endblock %}
 {% block content %}
 <section class="card fs">
-  <p>Choose all four photos in the order you want them shown. JPEG or PNG, up to 5 MB each. Saving replaces the current photos.</p>
+  <p>Choose a new photo and add a description for each slot you want to update. Leave a file field empty to keep its current photo. JPEG or PNG, up to 5 MB each.</p>
   <form method="post" enctype="multipart/form-data" data-photo-replace novalidate>
     {% csrf_token %}
-    {% include "manage/partials/photo_slots.html" %}
+    {% include "manage/partials/photo_slots.html" with editing_photos=True %}
     <div class="ck-acts">
       <a class="pbtn ghost" href="{% url 'listings_admin:list' %}">Cancel</a>
       <button class="pbtn acc" type="submit">Save photos</button>

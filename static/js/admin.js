@@ -509,15 +509,20 @@ $$('.photo-slot input[type="file"]').forEach(input => input.addEventListener('ch
   if (!preview) { preview = document.createElement('img'); preview.dataset.photoPreview = ''; preview.width = 120; preview.className = 'photo-cur'; input.after(preview); }
   if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
   const file = input.files[0];
+  if (input.hasAttribute('data-optional-replacement')) slot.querySelector('textarea').required = Boolean(file);
   preview.hidden = !file || !['image/jpeg','image/png'].includes(file.type) || file.size > 5 * 1024 * 1024;
   if (!preview.hidden) { preview.src = URL.createObjectURL(file); preview.dataset.objectUrl = preview.src; preview.alt = 'Selected photo preview'; }
 }));
 $$('form[data-photo-replace]').forEach(form => form.addEventListener('submit', async event => {
   event.preventDefault();
   if (!form.reportValidity() || form.dataset.confirming === '1') return;
+  const count = $$('input[type="file"]', form).filter(input => input.files.length).length;
+  if (!count) { form.submit(); return; }
   form.dataset.confirming = '1';
   try {
-    if (await confirmBox({title:'Replace all four photos?', text:'The current set will be replaced after the new photos pass validation.', ok:'Replace photos'})) form.submit();
+    const label = count === 1 ? 'photo' : 'photos';
+    const text = count < 4 ? 'Slots without a new file will stay as they are.' : 'The four selected photos will be saved in slot order.';
+    if (await confirmBox({title:`Save ${count} new ${label}?`, text, ok:`Save ${label}`})) form.submit();
   } finally { form.dataset.confirming = '0'; }
 }));
 bindShell();

@@ -3,7 +3,10 @@
 {% block title %}All listings{% endblock %}
 {% block heading %}All listings{% endblock %}
 {% block subheading %}Every listing, on the site or hidden.{% endblock %}
-{% block vendor_css %}<link rel="stylesheet" href="{% static 'css/listing-dialogs.css' %}?v=1">{% endblock %}
+{% block vendor_css %}
+<link rel="stylesheet" href="{% static 'vendor/flatpickr.min.css' %}">
+<link rel="stylesheet" href="{% static 'css/listing-dialogs.css' %}?v=status-theme">
+{% endblock %}
 {% block content %}
 <div class="kpis" id="kpis">
   <a class="kpi rv{% if tab == 'active' and not filters.status %} on{% endif %}" href="?"><span class="kpi-ic">{% icon 'list' %}</span><span class="kpi-t"><small>Active listings</small><b>{{ counts.active }}</b><em>On the public site</em></span></a>
@@ -94,5 +97,7 @@
 {% endblock %}
 {% block vendor_js %}
 <script src="{% static 'js/listing-price.js' %}?v=dialogs1" defer></script>
-<script src="{% static 'js/listing-dialogs.js' %}?v=1" defer></script>
+<script src="{% static 'vendor/flatpickr.min.js' %}" defer></script>
+<script src="{% static 'js/listing-status.js' %}?v=status-theme" defer></script>
+<script src="{% static 'js/listing-dialogs.js' %}?v=status-theme" defer></script>
 {% endblock %}

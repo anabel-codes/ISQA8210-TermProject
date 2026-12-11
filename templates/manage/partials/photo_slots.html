@@ -1,16 +1,23 @@
 {# US-04. Four slots in display order. Photo 1 is the cover shown on listing cards. #}
 {% load ck %}
-<p class="muted" style="margin:0 0 12px">Choose all four photos and describe each one. Photo 1 is the cover.</p>
+<p class="muted" style="margin:0 0 12px">{% if not editing_photos %}Choose all four photos and describe each one. {% endif %}Photo 1 is the cover.</p>
 <div class="photo-slots">
   {% for s in photo_form.slots %}
   <div class="fld photo-slot{% if s.photo.errors or s.alt.errors %} err{% endif %}">
-    <label for="photo{{ s.n }}">Photo {{ s.n }}{% if s.n == 1 %} (cover){% endif %}</label>
-    {% with cur=existing|get_item:s.n %}{% if cur %}<img class="photo-cur" src="{{ cur.image_file.url }}" alt="{{ cur.alternative_text }}" width="120">{% endif %}{% endwith %}
-    <input id="photo{{ s.n }}" name="photo_{{ s.n }}" type="file" accept="image/jpeg,image/png" required>
+    {% with cur=existing|get_item:s.n %}
+    <label for="photo{{ s.n }}">{% if cur %}Replace {% endif %}Photo {{ s.n }}{% if s.n == 1 %} (cover){% endif %}</label>
+    {% if cur %}
+    <figure class="photo-current">
+      <img class="photo-cur" src="{{ cur.image_file.url }}" alt="{{ cur.alternative_text }}" width="120">
+      <figcaption class="muted">{{ cur.alternative_text }}</figcaption>
+    </figure>
+    {% endif %}
+    <input id="photo{{ s.n }}" name="photo_{{ s.n }}" type="file" accept="image/jpeg,image/png"{% if cur %} data-optional-replacement{% else %} required{% endif %}>
     {% include "partials/afield.html" with field=s.photo %}
-    <label for="alt{{ s.n }}" class="sr">Description of photo {{ s.n }}</label>
-    <input id="alt{{ s.n }}" name="alt_{{ s.n }}" maxlength="150" placeholder="Short description, for example Front of the house" value="{{ s.alt.value|default:'' }}" required>
+    <label for="alt{{ s.n }}">{% if cur %}New photo description{% else %}Photo description{% endif %}<span class="sr"> for photo {{ s.n }}</span></label>
+    <textarea id="alt{{ s.n }}" name="alt_{{ s.n }}" rows="3" maxlength="150" placeholder="For example, Front of the house"{% if not cur %} required{% endif %}{% if s.alt.errors %} aria-invalid="true" aria-describedby="{{ s.alt.auto_id }}Err"{% endif %}>{{ s.alt.value|default:'' }}</textarea>
     {% include "partials/afield.html" with field=s.alt %}
+    {% endwith %}
   </div>
   {% endfor %}
 </div>
