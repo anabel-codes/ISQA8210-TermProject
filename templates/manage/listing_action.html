@@ -2,7 +2,10 @@
 {% load static %}
 {% block title %}{% if action == 'price' %}Change listing price{% elif action == 'status' %}Change listing status{% else %}Listing details{% endif %}{% endblock %}
 {% block heading %}{{ listing.street_address }}{% endblock %}
-{% block vendor_css %}<link rel="stylesheet" href="{% static 'css/listing-dialogs.css' %}?v=1">{% endblock %}
+{% block vendor_css %}
+{% if action == 'status' %}<link rel="stylesheet" href="{% static 'vendor/flatpickr.min.css' %}">{% endif %}
+<link rel="stylesheet" href="{% static 'css/listing-dialogs.css' %}?v=status-theme">
+{% endblock %}
 {% block content %}
 <section class="card fs">
   {% include "manage/partials/listing_dialog_content.html" %}
@@ -11,4 +14,8 @@
 {% endblock %}
 {% block vendor_js %}
 {% if action == 'price' %}<script src="{% static 'js/listing-price.js' %}?v=dialogs1" defer></script>{% endif %}
+{% if action == 'status' %}
+<script src="{% static 'vendor/flatpickr.min.js' %}" defer></script>
+<script src="{% static 'js/listing-status.js' %}?v=status-theme" defer></script>
+{% endif %}
 {% endblock %}

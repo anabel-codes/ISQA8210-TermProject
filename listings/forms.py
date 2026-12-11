@@ -221,8 +221,12 @@ class ListingStatusForm(forms.Form):
     date_sold = forms.DateField(
         required=False,
         widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
-        help_text="Required for Sold listings. Use today or an earlier date.",
+        help_text="Use today or an earlier date.",
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["date_sold"].widget.attrs["max"] = timezone.localdate().isoformat()
 
     def clean(self):
         cleaned = super().clean()
@@ -254,14 +258,15 @@ class ListingPriceForm(forms.Form):
 class PhotoSetForm(forms.Form):
     """US-04: four photos in display order, each with a short description (alt text).
 
-    New listings and replacement sets require all four photographs and alt texts.
+    Existing slots can keep their stored photos. Empty slots need an upload.
     """
 
     SLOTS = (1, 2, 3, 4)
 
-    def __init__(self, *args, require_all=True, **kwargs):
+    def __init__(self, *args, require_all=True, existing_slots=(), **kwargs):
         super().__init__(*args, **kwargs)
         self.require_all = require_all
+        self.existing_slots = set(existing_slots)
         for n in self.SLOTS:
             self.fields[f"photo_{n}"] = forms.FileField(required=False, label=f"Photo {n}")
             self.fields[f"alt_{n}"] = forms.CharField(
@@ -298,9 +303,9 @@ class PhotoSetForm(forms.Form):
         for n in self.SLOTS:
             if f"photo_{n}" in self.errors:
                 continue
-            if n not in sent:
+            if n not in sent and n not in self.existing_slots:
                 self.add_error(f"photo_{n}", f"Choose a JPEG or PNG for photo {n}. All four photos are needed.")
-            elif not (cleaned.get(f"alt_{n}") or "").strip():
+            elif n in sent and not cleaned.get(f"alt_{n}"):
                 self.add_error(f"alt_{n}", f"Describe photo {n} in a few words, for example 'Front of the house'.")
         return cleaned
 

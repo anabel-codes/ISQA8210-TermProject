@@ -1250,6 +1250,12 @@ a.kpi{color:inherit}
 .tbl tr[hidden]{display:none}
 
 /* US-04 photo slots */
-.photo-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.photo-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;align-items:start}
+.photo-slot{min-width:0}
 .photo-slot input[type=file]{width:100%;padding:8px 0}
 .photo-slot .photo-cur{display:block;margin:6px 0;border-radius:6px;max-width:100%;height:auto}
+.photo-current{display:flex;align-items:center;gap:12px;margin:0}
+.photo-current .photo-cur{flex:none;width:120px;max-width:40%;aspect-ratio:4/3;object-fit:cover}
+.photo-current figcaption{font-size:.875rem;overflow-wrap:anywhere}
+.photo-slot textarea{min-height:96px}
+@media (max-width:640px){.photo-slots{grid-template-columns:1fr}}

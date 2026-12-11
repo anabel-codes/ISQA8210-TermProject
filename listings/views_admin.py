@@ -214,7 +214,7 @@ def listing_status(request, pk):
             "status": listing.current_status_id, "date_sold": listing.date_sold,
         })
 
-    return listing_action_response(request, "status", listing, form=form)
+    return listing_action_response(request, "status", listing, form=form, sold_status=ListingStatus.SOLD)
 
 
 @admin_required
@@ -307,15 +307,21 @@ def listing_price(request, pk):
 
 
 def save_photo_set(listing, photo_form, new_files):
-    """Replace a listing's photos with the four validated uploads, resized, in slot order.
+    """Save the validated uploads and keep every slot that has no new file.
 
     Call inside photos.photo_transaction(). Track new files for rollback cleanup;
     remove the old files only after the database commit succeeds.
     """
-    prepared = [(n, photos.resized_jpeg(photo_form.cleaned_data[f"photo_{n}"])) for n in PhotoSetForm.SLOTS]
-    old_files = [photo.image_file for photo in listing.photos.all()]
-    listing.photos.all().delete()
-    for n, image in prepared:
+    prepared = {
+        n: photos.resized_jpeg(photo_form.cleaned_data[f"photo_{n}"])
+        for n in PhotoSetForm.SLOTS if photo_form.cleaned_data.get(f"photo_{n}")
+    }
+    if not prepared:
+        return ()
+    replaced = listing.photos.filter(display_order__in=prepared)
+    old_files = [photo.image_file for photo in replaced]
+    replaced.delete()
+    for n, image in prepared.items():
         photo = ListingPhoto(
             listing=listing, display_order=n,
             alternative_text=photo_form.cleaned_data[f"alt_{n}"].strip(),
@@ -324,30 +330,37 @@ def save_photo_set(listing, photo_form, new_files):
         new_files.append((photo.image_file.storage, photo.image_file.name))
         photo.save()
     transaction.on_commit(lambda: [f.delete(save=False) for f in old_files if f.name], robust=True)
+    return tuple(prepared)
 
 
 @admin_required
 @require_http_methods(["GET", "POST"])
 def listing_photos(request, pk):
-    """US-04 Replace photos page: swap or reorder the four photos of one listing."""
-    listing = get_object_or_404(Listing, pk=pk)
-    existing = list(listing.photos.all())
-    initial = {f"alt_{p.display_order}": p.alternative_text for p in existing}
+    """Update selected photo slots while preserving a complete gallery."""
     if request.method == "POST":
-        photo_form = PhotoSetForm(request.POST, request.FILES, require_all=True)
-        if photo_form.is_valid():
-            with photos.photo_transaction() as new_files:
-                save_photo_set(listing, photo_form, new_files)
-                listing.last_modified_by = request.user
-                listing.save(update_fields=["last_modified_by", "date_updated"])
-                record(request.user, "photos_saved", "Listing", listing.pk, f"Replaced the four photos for {listing.street_address}.")
-            messages.success(request, "Photos saved.")
-            return redirect("listings_admin:list")
+        with photos.photo_transaction() as new_files:
+            listing = get_object_or_404(Listing.objects.select_for_update(), pk=pk)
+            existing = {p.display_order: p for p in listing.photos.all() if p.image_file}
+            photo_form = PhotoSetForm(request.POST, request.FILES, existing_slots=existing)
+            if photo_form.is_valid():
+                saved = save_photo_set(listing, photo_form, new_files)
+                if saved:
+                    listing.last_modified_by = request.user
+                    listing.save(update_fields=["last_modified_by", "date_updated"])
+                    slots = ", ".join(map(str, saved))
+                    record(request.user, "photos_saved", "Listing", listing.pk,
+                           f"Saved photo slots {slots} for {listing.street_address}.")
+                    messages.success(request, "Photo saved." if len(saved) == 1 else "Photos saved.")
+                else:
+                    messages.info(request, "No new photos were selected.")
+                return redirect("listings_admin:list")
         messages.error(request, "The photos were not saved. Check the marked fields and try again.")
     else:
-        photo_form = PhotoSetForm(initial=initial, require_all=True)
+        listing = get_object_or_404(Listing, pk=pk)
+        existing = {p.display_order: p for p in listing.photos.all() if p.image_file}
+        photo_form = PhotoSetForm(existing_slots=existing)
     return render(request, "manage/listing_photos.html", {
-        "listing": listing, "photo_form": photo_form, "existing": {p.display_order: p for p in existing},
+        "listing": listing, "photo_form": photo_form, "existing": existing,
         "nav": "listings",
     })
 

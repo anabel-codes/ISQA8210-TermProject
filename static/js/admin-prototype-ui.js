@@ -17,19 +17,25 @@
 /* Enhance management selects without changing the underlying GET/POST fields. */
 (() => {
   'use strict';
-  document.querySelectorAll('[data-admin-controls] select').forEach(select => {
-    if (!window.TomSelect || select.tomselect) return;
-    const searchable = select.options.length > 7;
-    const control = new TomSelect(select, {
-      allowEmptyOption: true, create: false, maxOptions: null, closeAfterSelect: true,
-      controlInput: searchable ? undefined : null,
-      plugins: searchable ? ['dropdown_input'] : [],
-      searchField: ['text'],
+  window.initAdminSelects = root => {
+    const controls = [];
+    root.querySelectorAll('[data-admin-controls] select').forEach(select => {
+      if (!window.TomSelect || select.tomselect) return;
+      const searchable = select.options.length > 7;
+      const control = new TomSelect(select, {
+        allowEmptyOption: true, create: false, maxOptions: null, closeAfterSelect: true,
+        controlInput: searchable ? undefined : null,
+        plugins: searchable ? ['dropdown_input'] : [],
+        searchField: ['text'],
+      });
+      control.wrapper.classList.add('admin-select');
+      const label = select.labels?.[0];
+      if (label) control.control.setAttribute('aria-label', label.textContent.trim());
+      controls.push(control);
     });
-    control.wrapper.classList.add('admin-select');
-    const label = document.querySelector(`label[for="${select.id}"]`);
-    if (label) control.control.setAttribute('aria-label', label.textContent.trim());
-  });
+    return controls;
+  };
+  window.initAdminSelects(document);
 
   // Date bounds are relevant only to the explicitly selected custom range.
   const when = document.getElementById('id_when');

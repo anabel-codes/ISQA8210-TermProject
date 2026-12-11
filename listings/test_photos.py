@@ -125,12 +125,49 @@ class ListingPhotoTests(TestCase):
         import os
         self.assertFalse(any(os.path.exists(path) for path in first))
 
-    def test_failed_replace_keeps_the_current_photos(self):
+    def test_one_replacement_keeps_the_other_three_files_and_captions(self):
         self.client.post(self.url, four("old"))
+        before = {p.display_order: p for p in self.listing.photos.all()}
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(self.url, {
+                "photo_2": picture("replacement.jpg", size=(400, 300)),
+                "alt_2": "Updated living room",
+            })
+        self.assertRedirects(response, reverse("listings_admin:list"))
+        after = {p.display_order: p for p in self.listing.photos.all()}
+        self.assertEqual(set(after), {1, 2, 3, 4})
+        self.assertEqual(after[2].alternative_text, "Updated living room")
+        self.assertFalse(Path(before[2].image_file.path).exists())
+        for slot in (1, 3, 4):
+            self.assertEqual(after[slot].pk, before[slot].pk)
+            self.assertEqual(after[slot].image_file.name, before[slot].image_file.name)
+            self.assertEqual(after[slot].alternative_text, before[slot].alternative_text)
+            self.assertTrue(Path(after[slot].image_file.path).is_file())
+        self.assertContains(self.client.get(reverse("public:listing_detail", args=[self.listing.pk])), "Updated living room")
+        self.assertTrue(AuditLog.objects.filter(entity_id=self.listing.pk, change_summary__contains="slots 2 ").exists())
+
+    def test_existing_slots_can_be_kept_when_filling_missing_photos(self):
+        first = ListingPhoto.objects.create(
+            listing=self.listing, display_order=1, image_file="kept.jpg", alternative_text="Existing cover",
+        )
+        editor = self.client.get(self.url)
+        self.assertContains(editor, 'name="photo_1" type="file" accept="image/jpeg,image/png" data-optional-replacement')
+        self.assertContains(editor, 'name="photo_4" type="file" accept="image/jpeg,image/png" required')
         data = four("new")
-        del data["photo_2"]
-        self.client.post(self.url, data)
-        self.assertEqual(self.listing.photos.get(display_order=1).alternative_text, "oldView 1")
+        del data["photo_1"]
+        missing_one = {key: value for key, value in four().items() if key not in {"photo_1", "photo_4"}}
+        response = self.client.post(self.url, missing_one)
+        self.assertContains(response, "Choose a JPEG or PNG for photo 4")
+        self.assertEqual(self.listing.photos.count(), 1)
+        self.assertRedirects(self.client.post(self.url, data), reverse("listings_admin:list"))
+        self.assertEqual(self.listing.photos.count(), 4)
+        self.assertEqual(self.listing.photos.get(display_order=1).pk, first.pk)
+
+    def test_replacement_still_requires_a_description(self):
+        self.client.post(self.url, four("old"))
+        response = self.client.post(self.url, {"photo_2": picture(size=(400, 300))})
+        self.assertContains(response, "Describe photo 2")
+        self.assertEqual(self.listing.photos.get(display_order=2).alternative_text, "oldView 2")
 
     def test_truncated_jpeg_is_a_field_error_and_keeps_existing_files(self):
         self.client.post(self.url, four("old"))

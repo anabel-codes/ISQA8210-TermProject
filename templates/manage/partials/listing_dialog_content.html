@@ -47,10 +47,28 @@
   {% endif %}
   <form class="listing-dialog-form" action="{{ action_url }}" method="post" data-listing-edit>
     {% csrf_token %}
-    {{ form.as_p }}
     {% if action == 'price' %}
+    {{ form.as_p }}
     <p id="pricePreview" class="listing-price-preview" role="status" data-current-price="{{ listing.price|unlocalize }}">Enter a price to preview the change.</p>
     {{ price_bands|json_script:"priceBands" }}
+    {% else %}
+    <div class="listing-status-fields" data-listing-status="{{ sold_status }}">
+      {{ form.non_field_errors }}
+      <div class="listing-status-field" data-admin-controls>
+        <label for="{{ form.status.id_for_label }}">Status</label>
+        {{ form.status }}
+        {{ form.status.errors }}
+      </div>
+      <div class="listing-status-field listing-status-date" data-listing-sale-date>
+        <label for="{{ form.date_sold.id_for_label }}">Sale date</label>
+        <div class="status-date-input">
+          {{ form.date_sold }}
+          {% icon 'calendar' %}
+        </div>
+        <small class="helptext" id="{{ form.date_sold.auto_id }}_helptext">{{ form.date_sold.help_text }}</small>
+        {{ form.date_sold.errors }}
+      </div>
+    </div>
     {% endif %}
     <div class="listing-dialog-actions">
       {% if modal %}

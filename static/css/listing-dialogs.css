@@ -51,9 +51,22 @@ body:has(.listing-dialog[open]) { overflow: hidden; }
 .listing-dialog-actions { justify-content: flex-end; padding-top: 14px; border-top: 1px solid var(--line); }
 .listing-dialog-form > p { display: grid; gap: 5px; margin: 14px 0; }
 .listing-dialog-form label { font-weight: 700; }
-.listing-dialog-form :is(input:not([type="hidden"]), select) { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: var(--r-xs); background: var(--card-2); }
+.listing-dialog-form > p > input:not([type="hidden"]) { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: var(--r-xs); background: var(--card-2); }
 .listing-dialog-form .helptext { color: var(--muted); font-size: .875rem; }
 .listing-dialog-form .errorlist { margin: 10px 0 0; padding-inline-start: 20px; color: var(--accent-text); }
+.listing-status-fields { display: grid; gap: 16px; margin: 16px 0 20px; }
+.listing-status-field { display: grid; gap: 6px; min-width: 0; }
+.listing-status-field[hidden] { display: none; }
+.status-date-input { position: relative; }
+.status-date-input input:not([type="hidden"]):not(.cur-year) { width: 100%; min-height: 48px; padding: 12px 38px 12px 14px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card); color: var(--fg); font-weight: 600; }
+.status-date-input > .ic { display: none; position: absolute; top: 14px; right: 14px; color: var(--muted); pointer-events: none; }
+.calendar-enhanced > .ic { display: block; }
+.calendar-enhanced input[readonly]:not([type="hidden"]) { cursor: pointer; }
+.listing-dialog-form .listing-status-field .errorlist { margin-top: 0; }
+.listing-status-date .flatpickr-wrapper { display: block; }
+.listing-status-date .flatpickr-calendar.static.open { position: relative; inset: auto; margin-top: 8px; max-width: 100%; }
+.listing-status-date :is(.flatpickr-innerContainer, .flatpickr-rContainer, .flatpickr-days, .dayContainer) { width: 100%; min-width: 0; max-width: 100%; }
+.listing-status-date .flatpickr-day { max-width: none; }
 .listing-price-preview { padding: 12px; border-radius: var(--r-xs); background: var(--card-2); color: var(--muted); }
 .listing-dialog-form button:disabled, .listing-dialog-header button:disabled { cursor: wait; opacity: .6; }
 .listing-dialog-body > [role="status"] { margin: 0 0 12px; }
